@@ -1,4 +1,4 @@
-"""Train and fine-tune the question Transformer with the EAIoT training loop."""
+"""Train, fine-tune and prune the question Transformer with EAIoT."""
 
 import argparse
 import json
@@ -87,9 +87,62 @@ def baseline(output, train, validation, test, vocab):
     print(f"Train accuracy: {train_accuracy:.2%}; test accuracy: {test_accuracy:.2%}; selected: {best_row}")
 
 
+def prune_model(output, train, validation, test):
+    from converters.export_onnx import export_to_onnx
+    from pruning.pruner import PruningConfig, apply_pruning, finalize_pruning, pruning_sparsity
+    from trainers.evaluation import evaluate_classification
+
+    reference = json.loads((output / "baseline.json").read_text(encoding="utf-8"))
+    minimum_validation_accuracy = reference["selected"]["validation_accuracy"] - 0.01
+    checkpoint = torch.load(output / "baseline.pt", map_location="cpu", weights_only=True)
+    validation_loader = DataLoader(validation, batch_size=128)
+    trials = []
+    models = []
+    for rate in (0.20, 0.40):
+        model = get_model()
+        model.load_state_dict(checkpoint)
+        model.to(DEVICE)
+        linear_names = [name for name, layer in model.named_modules() if isinstance(layer, nn.Linear)]
+        targets = [name for name in linear_names if name.endswith((".ffn_in", ".ffn_out"))]
+        config = PruningConfig(mode="after", amount=rate, layers="linear",
+                               exclude=tuple(name for name in linear_names if name not in targets))
+        apply_pruning(model, config)
+        finalize_pruning(model, config)
+        zeros, weights, sparsity = pruning_sparsity(model, config)
+        accuracy = evaluate_classification(model, validation_loader, DEVICE)
+        row = {"amount": rate, "validation_accuracy": accuracy, "zeros": zeros,
+               "weights": weights, "sparsity": sparsity}
+        trials.append(row)
+        models.append(model)
+        print(row, flush=True)
+
+    passed = [i for i, row in enumerate(trials) if row["validation_accuracy"] >= minimum_validation_accuracy]
+    if passed:
+        selected = max(passed, key=lambda i: trials[i]["amount"])
+    else:
+        selected = max(range(len(trials)), key=lambda i: trials[i]["validation_accuracy"])
+    model = models[selected]
+    train_accuracy = evaluate_classification(model, DataLoader(train, batch_size=128), DEVICE)
+    test_accuracy = evaluate_classification(model, DataLoader(test, batch_size=128), DEVICE)
+    model.cpu()
+    torch.save(model.state_dict(), output / "pruned.pt")
+    export_to_onnx(model, get_dummy_input(), str(output / "pruned.onnx"))
+    record(output / "pruning.json", {
+        "targets": targets,
+        "trials": trials,
+        "minimum_validation_accuracy": minimum_validation_accuracy,
+        "meets_validation_limit": bool(passed),
+        "selected": trials[selected],
+        "train_accuracy": train_accuracy,
+        "test_accuracy": test_accuracy,
+        "test_change_pp": (test_accuracy - reference["test_accuracy"]) * 100,
+    })
+    print(f"Selected {trials[selected]['amount']:.0%}; test accuracy: {test_accuracy:.2%}")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("stage", choices=("baseline",))
+    parser.add_argument("stage", choices=("baseline", "prune"))
     parser.add_argument("--framework-dir", type=Path, required=True)
     parser.add_argument("--data-dir", type=Path, default=Path("data"))
     parser.add_argument("--output-dir", type=Path, required=True)
@@ -98,7 +151,11 @@ def main():
     torch.manual_seed(SEED)
     torch.set_num_threads(4)
     args.output_dir.mkdir(parents=True, exist_ok=True)
-    baseline(args.output_dir, *load_datasets(args.data_dir))
+    train, validation, test, vocab = load_datasets(args.data_dir)
+    if args.stage == "baseline":
+        baseline(args.output_dir, train, validation, test, vocab)
+    else:
+        prune_model(args.output_dir, train, validation, test)
 
 
 if __name__ == "__main__":
