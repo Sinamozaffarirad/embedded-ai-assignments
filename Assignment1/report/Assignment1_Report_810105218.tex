@@ -1,0 +1,244 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[hmargin=22mm,vmargin=18mm,includefoot]{geometry}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{listings}
+\usepackage[unicode,hidelinks]{hyperref}
+\usepackage{xepersian}
+
+\settextfont{Vazirmatn}
+\setlatintextfont{Latin Modern Roman}
+\setmonofont{Consolas}
+\definecolor{phaseblue}{RGB}{13,46,99}
+\definecolor{codebg}{RGB}{247,248,251}
+\hypersetup{pdftitle={گزارش تمرین اول هوش مصنوعی نهفته},pdfauthor={سینا مظفری‌راد}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\linespread{1.08}
+\setlength{\emergencystretch}{2em}
+\graphicspath{{./}}
+
+\lstset{
+  basicstyle=\ttfamily\small,
+  backgroundcolor=\color{codebg},
+  columns=fullflexible,
+  keepspaces=true,
+  showstringspaces=false,
+  aboveskip=6pt,
+  belowskip=6pt,
+  xleftmargin=6pt,
+  xrightmargin=6pt,
+  breaklines=true
+}
+\newcommand{\code}[1]{\lr{\texttt{#1}}}
+\newcommand{\pct}[1]{\lr{#1\%}}
+
+\begin{document}
+\noindent
+\begin{minipage}[c]{0.13\textwidth}
+  \includegraphics[width=\linewidth]{university_logo.png}
+\end{minipage}\hfill
+\begin{minipage}[c]{0.70\textwidth}
+  \centering
+  {\large\bfseries دانشگاه تهران}\\[2pt]
+  {\bfseries دانشکده مهندسی برق و کامپیوتر، دانشکدگان فنی}\\[2pt]
+  {\bfseries درس هوش مصنوعی در سامانه‌های نهفته}\\[2pt]
+  {\bfseries نیمسال اول سال تحصیلی \lr{\persianfont ۱۴۰۵-۱۴۰۶}}
+\end{minipage}\hfill
+\begin{minipage}[c]{0.14\textwidth}
+  \includegraphics[width=\linewidth]{department_logo.png}
+\end{minipage}
+
+\vspace{3pt}
+{\color{phaseblue}\hrule height 1pt}
+\begin{center}
+  {\Large\bfseries\textcolor{phaseblue}{گزارش تمرین شمارهٔ ۱}}\\[4pt]
+  {\large آموزش، هرس و آماده‌سازی مدل برای سامانه‌های نهفته}
+\end{center}
+\noindent نام و نام خانوادگی: سینا مظفری‌راد \hfill شمارهٔ دانشجویی: ۸۱۰۱۰۵۲۱۸
+
+\section*{بخش اول: اجرای مدل‌های آمادهٔ فریم‌ورک}
+\subsection*{۱. اجرای مدل \lr{MNIST MLP}}
+\subsubsection*{\lr{\persianfont ۱.۱} اجرای پایه}
+
+در این بخش از مدل و \lr{data loader} آمادهٔ \lr{EAIoT-Frontend} استفاده کردم. مسئله، دسته‌بندی تصویر به یکی از ده رقم ۰ تا ۹ است. هر تصویر خاکستری \lr{$28\times28$} ابتدا به بردار ۷۸۴تایی تبدیل می‌شود. سپس سه لایهٔ خطی با ابعاد \lr{$784\to256\to128\to10$} روی آن اعمال می‌شوند. بعد از دو لایهٔ اول از \lr{ReLU} استفاده می‌شود و بزرگ‌ترین امتیاز خروجی، رقم پیش‌بینی‌شده را مشخص می‌کند.
+
+۶۰٬۰۰۰ تصویر برای آموزش و ۱۰٬۰۰۰ تصویر برای آزمون استفاده شد. \lr{data loader} فریم‌ورک با اجرای \code{ToTensor()} و سپس \code{Normalize((0.5,), (0.5,))}، شدت پیکسل‌ها را به بازهٔ \lr{$[-1,1]$} می‌برد. آموزش پایه را برای ۵ \lr{epoch} با \lr{Adam}، نرخ یادگیری \lr{0.001} و \lr{batch size} ۶۴ روی \lr{RTX 3060 Laptop GPU} اجرا کردم. در آموزش از تابع هزینهٔ \lr{CrossEntropyLoss} استفاده کردم و معیار آزمون، دقت دسته‌بندی بود.
+
+\paragraph{دستور اجرا.} دستور زیر از پوشهٔ \code{EAIoT-Frontend} در \lr{PowerShell} اجرا شد. شکست سطرها برای خوانایی است.
+\begin{latin}
+\begin{lstlisting}
+& ./.venv-cuda/Scripts/python.exe -u main.py `
+  --model-file models/mnist_mlp.py --dataset-file datasets/mnist.py `
+  --data-path 'C:/UNI/Embedded AI/Assignments/Assignment1/data' `
+  --train true --epochs 5 --classification true --device cuda `
+  --prune none --quantize none --output-dir `
+  'C:/UNI/Embedded AI/Assignments/Assignment1/output/eaiot_mlp_baseline'
+\end{lstlisting}
+\end{latin}
+
+دقت آزمون مدل پایه \pct{97.31} بود؛ یعنی ۹٬۷۳۱ تصویر از ۱۰٬۰۰۰ تصویر درست دسته‌بندی شد. پس از بارگذاری دوبارهٔ وزن‌های ذخیره‌شده، همین دقت به دست آمد. فریم‌ورک دو فایل زیر را در پوشهٔ \code{eaiot\_mlp\_baseline} ساخت.
+
+\begin{center}
+\begin{tabular}{@{}lcl@{}}
+\toprule
+فایل & اندازه (بایت) & محتوا \\
+\midrule
+\code{mnist\_mlp.pt}   & ۹۴۳٬۶۶۱ & وزن‌های مدل آموزش‌دیده \\
+\code{mnist\_mlp.onnx} & ۹۴۲٬۲۷۶ & گراف و وزن‌های مدل با ممیز شناور \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\newpage
+\subsubsection*{\lr{\persianfont ۱.۲} هرس با مقدار \lr{0.2}}
+
+در هر دو حالت از هرس نامنظمِ قدرمطلق وزن \lr{(L1 unstructured)} به‌صورت لایه‌به‌لایه استفاده کردم. در این روش وزن‌هایی که قدرمطلق کوچک‌تری دارند صفر می‌شوند. هرس فقط روی ماتریس وزن سه لایهٔ خطی انجام شد و شکل لایه‌ها و بایاس‌ها حفظ شدند. تقسیم داده و پیش‌پردازش در هر دو حالت همان تنظیم اجرای پایه بود.
+
+\textbf{پس از آموزش.} ابتدا فایل وزن مدل پایه را بارگذاری کردم. سپس هرس \lr{0.2} را یک‌بار اعمال کردم و مدل را بدون آموزش مجدد روی دادهٔ آزمون سنجیدم. بررسی وزن‌ها نشان داد که مقدار وزن‌های باقی‌مانده و بایاس‌ها با مدل پایه یکسان است.
+
+\textbf{حین آموزش.} یک اجرای تازه با ۵ \lr{epoch} انجام دادم و ماسک را در پایان \lr{epoch}های ۲ و ۴ اعمال کردم تا پس از مرحلهٔ دوم هرس، یک \lr{epoch} برای سازگار شدن وزن‌های باقی‌مانده وجود داشته باشد. فریم‌ورک در هر مرحله حدود \pct{10.56} از وزن‌های باقی‌مانده را صفر کرد تا در پایان به هرس هدفِ \pct{20} برسد.
+
+\begin{center}
+\small
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+آزمایش & دقت آزمون & تعداد وزنِ صفر & اندازهٔ \lr{PT} (بایت) & اندازهٔ \lr{ONNX} (بایت) \\
+\midrule
+پایه & \pct{97.31} & ۰ & ۹۴۳٬۶۶۱ & ۹۴۲٬۲۷۶ \\
+هرس پس از آموزش & \pct{97.41} & ۴۶٬۹۵۱ & ۹۴۳٬۶۸۱ & ۹۴۲٬۲۷۶ \\
+هرس حین آموزش & \pct{97.54} & ۴۶٬۹۵۰ & ۹۴۳٬۷۴۵ & ۹۴۲٬۲۷۶ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+از ۲۳۴٬۷۵۲ وزن خطی، در هر دو حالت تقریباً \pct{20} صفر شد. اختلاف یک وزن از گرد کردن تعداد وزن‌های حذف‌شده در هر لایه و هر مرحله می‌آید. در پوشه‌های \code{after} و \code{during}، فریم‌ورک فایل‌های \code{mnist\_mlp\_pruned.pt} و \code{mnist\_mlp\_pruned.onnx} را ساخت. وزن‌های دو خروجی \lr{ONNX} با وزن‌های ذخیره‌شده در فایل‌های \lr{PT} مطابقت داشت. اندازهٔ \lr{ONNX} تغییر نکرد، چون ماتریس‌های وزن همچنان به‌صورت متراکم ذخیره می‌شوند و خانه‌های صفر هم در فایل فضا می‌گیرند.
+
+\subsubsection*{\lr{\persianfont ۱.۳} مقایسهٔ همتا با \lr{seed} تصادفی یکسان}
+
+در اجرای اول اختلاف دقت نسبت به پایه برای هرس پس و حین آموزش به‌ترتیب \lr{+0.10} و \lr{+0.23} واحد درصد بود. اجرای حین آموزش از مقداردهی اولیهٔ تازه شروع شده بود. برای جدا کردن اثر این تفاوت از اثر هرس، آزمایش را با \lr{seed}های ۴۲، ۴۳ و ۴۴ تکرار کردم. در هر جفت، وزن اولیه، ترتیب نمونه‌ها در هر پنج \lr{epoch} و تنظیمات آموزش یکسان بود. همچنین برابری پارامترها را درست پیش از اولین ماسک بررسی کردم. در حالت پس از آموزش، هرس را روی مدل پایهٔ همان \lr{seed} اعمال کردم.
+
+\begin{center}
+\small
+\begin{tabular}{@{}lc|cc|cc@{}}
+\toprule
+\lr{seed} & دقت پایه & \multicolumn{2}{c|}{\textcolor{phaseblue}{هرس پس از آموزش}} & \multicolumn{2}{c}{\textcolor{phaseblue}{هرس حین آموزش}} \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}
+ &  & دقت & تغییر & دقت & تغییر \\
+\midrule
+۴۲ & \pct{96.83} & \pct{96.84} & \lr{+0.01} & \pct{96.54} & \lr{$-0.29$} \\
+۴۳ & \pct{97.14} & \pct{97.04} & \lr{$-0.10$} & \pct{97.22} & \lr{+0.08} \\
+۴۴ & \pct{96.14} & \pct{96.33} & \lr{+0.19} & \pct{96.39} & \lr{+0.25} \\
+\midrule
+میانگین & \pct{96.70} & \pct{96.74} & \lr{+0.033} & \pct{96.72} & \lr{+0.013} \\
+\bottomrule
+\end{tabular}
+\\[3pt]
+\footnotesize تغییرها نسبت به دقت پایه و بر حسب واحد درصد هستند.
+\end{center}
+
+در این سه جفت، بیشترین افت دقت پس از آموزش \lr{0.10} و حین آموزش \lr{0.29} واحد درصد بود. بنابراین مقدار \lr{0.2} در هر دو حالت شرط افت حداکثر \lr{0.5} واحد درصد را برآورده کرد. جهت تغییر دقت با \lr{seed} عوض شد، بنابراین از این سه جفت نمی‌توان بهبود پایدار دقت را نتیجه گرفت.
+
+\newpage
+\subsubsection*{\lr{\persianfont ۱.۴} دستورهای اجرای هرس}
+
+اسکریپت \code{run\_mlp\_pruning.py} هر دو حالت را با رابط خط فرمان فریم‌ورک اجرا کرد. دستورهای معادل برای \lr{PowerShell} از پوشهٔ \code{EAIoT-Frontend} در ادامه آمده‌اند.
+
+\lstset{basicstyle=\ttfamily\footnotesize,aboveskip=4pt,belowskip=4pt}
+\begin{latin}
+\begin{lstlisting}
+$common = @(
+  '--model-file', 'models/mnist_mlp.py', '--dataset-file', 'datasets/mnist.py',
+  '--data-path', 'C:/UNI/Embedded AI/Assignments/Assignment1/data',
+  '--classification', 'true', '--device', 'cuda',
+  '--prune-amount', '0.2', '--prune-method', 'l1_unstructured',
+  '--prune-layers', 'linear', '--prune-scope', 'local',
+  '--prune-bias', 'false', '--prune-finalize', 'true', '--quantize', 'none'
+)
+$out = 'C:/UNI/Embedded AI/Assignments/Assignment1/output'
+
+& ./.venv-cuda/Scripts/python.exe -u main.py @common `
+  --train false --weights-path "$out/eaiot_mlp_baseline/mnist_mlp.pt" `
+  --prune after --output-dir "$out/eaiot_mlp_pruning_20/after"
+
+& ./.venv-cuda/Scripts/python.exe -u main.py @common `
+  --train true --epochs 5 --prune during `
+  --prune-start-epoch 2 --prune-frequency 2 `
+  --output-dir "$out/eaiot_mlp_pruning_20/during"
+\end{lstlisting}
+\end{latin}
+
+دستور مقایسهٔ همتا از پوشهٔ \code{Assignment1} اجرا شد. فایل \code{paired\_metrics.json} دقت هر \lr{seed} و کنترل ترتیب نمونه‌ها را ثبت می‌کند.
+
+\begin{latin}
+\begin{lstlisting}
+& '../../EAIoT-Frontend/.venv-cuda/Scripts/python.exe' -u `
+  run_mlp_paired_study.py --framework-dir '../../EAIoT-Frontend'
+\end{lstlisting}
+\end{latin}
+
+\subsubsection*{\lr{\persianfont ۱.۵} تعیین بیشترین مقدار آزموده‌شدهٔ هرس}
+
+برای انتخاب نرخ هرس، با \lr{seed} برابر ۴۲، ۵٬۰۰۰ تصویر را از مجموعهٔ آموزش \lr{MNIST} برای اعتبارسنجی کنار گذاشتم. مدل پایه و همهٔ مدل‌های هرس حین آموزش با ۵۵٬۰۰۰ تصویر باقی‌مانده، وزن اولیهٔ یکسان و ترتیب دسته‌های یکسان در پنج \lr{epoch} آموزش دیدند. در روش پس از آموزش، هر نرخ را روی یک کپی از همان مدل پایه اعمال کردم. انتخاب نرخ فقط با دقت اعتبارسنجی انجام شد و در پایان، مدل پایه و مدل منتخب هر روش را روی ۱۰٬۰۰۰ تصویر آزمون سنجیدم.
+
+جست‌وجو از \pct{20} شروع شد. نرخ‌های \pct{30} تا \pct{90} با گام ۱۰ واحد درصد و نرخ \pct{99} را بررسی کردم. پس از تعیین آخرین نرخِ قبول‌شده در این مرحله، فاصلهٔ تا نرخ بعدی را با گام‌های کوچک‌تر بررسی کردم. حد قبول برابر با دقت اعتبارسنجی مدل پایه منهای \lr{0.5} واحد درصد بود.
+
+\begin{center}
+\small
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+روش & نرخ منتخب & دقت اعتبارسنجی & دقت آزمون & تغییر آزمون (واحد درصد) \\
+\midrule
+مدل پایهٔ این آزمایش & \pct{0} & \pct{96.24} & \pct{96.60} & -- \\
+هرس پس از آموزش & \pct{50} & \pct{95.80} & \pct{96.04} & \lr{$-0.56$} \\
+هرس حین آموزش & \pct{95} & \pct{96.00} & \pct{96.43} & \lr{$-0.17$} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+حد اعتبارسنجی \pct{95.74} بود. برای هرس پس از آموزش، نرخ بعدیِ آزموده‌شده یعنی \pct{51} دقت \pct{95.32} داشت. برای هرس حین آموزش، نرخ \pct{96} به \pct{95.26} رسید. نرخ \pct{50} در اعتبارسنجی قبول شد، اما افت آزمون آن \lr{0.56} واحد درصد بود و از حد آزمون \pct{96.10} عبور نکرد. نرخ \pct{95} شرط افت را در هر دو مجموعه برآورده کرد. نرخ‌ها پس از مشاهدهٔ نتیجهٔ آزمون تغییر داده نشدند.
+
+\newpage
+\subsubsection*{\lr{\persianfont ۱.۶} مقایسهٔ مدل هرس‌شده و خروجی‌های \lr{quantization}}
+
+مدل هرس حین آموزش با نرخ \pct{95} را به \code{pruned\_fp32.onnx} تبدیل کردم و هر دو خروجی را از همین فایل ساختم. در \lr{dynamic quantization}، مقیاس و نقطهٔ صفر فعال‌سازی‌ها هنگام استنتاج محاسبه می‌شوند. در \lr{static quantization}، این پارامترها با ۲۰ تصویر از هر کلاس، در مجموع ۲۰۰ تصویر از بخش آموزش، کالیبره شدند. دقت هر سه فایل روی همان ۱۰٬۰۰۰ تصویر آزمون و با \lr{CPUExecutionProvider} در \lr{ONNX Runtime} اندازه‌گیری شد.
+
+\begin{center}
+\small
+\begin{tabular}{@{}lccc@{}}
+\toprule
+فایل & اندازه (بایت) & دقت آزمون & نوع وزن لایه‌های خطی \\
+\midrule
+\code{pruned\_fp32.onnx} & ۹۴۲٬۲۷۶ & \pct{96.43} & \lr{float32} \\
+\code{pruned\_dynamic.onnx} & ۲۴۱٬۷۲۶ & \pct{96.43} & \lr{int8} \\
+\code{pruned\_static.onnx} & ۲۴۰٬۹۶۷ & \pct{96.45} & \lr{int8} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+در \lr{Netron}، گراف \lr{FP32} سه گره \code{Gemm} داشت. در مدل \lr{dynamic}، این گره‌ها با سه \code{DynamicQuantizeLinear} و سه \code{MatMulInteger} جایگزین شدند. گره‌های \code{Cast}، \code{Mul} و \code{Add} خروجی را مقیاس‌دهی می‌کنند و بایاس را اضافه می‌کنند. در مدل \lr{static}، برای هر لایهٔ خطی زنجیرهٔ \code{QuantizeLinear}، \code{QGemm} و \code{DequantizeLinear} دیده شد. هر سه گراف یک \code{Flatten} و دو \code{Relu} دارند. اندازهٔ هر فایل کوانتیزه حدود \pct{74} کمتر از فایل \lr{FP32} بود.
+
+دستور اجرای این مرحله از پوشهٔ \code{Assignment1} آمده است. نرخ‌های آزموده‌شده، دقت‌ها و شمار عملگرها در \code{metrics.json} ثبت شده‌اند.
+\begin{latin}
+\begin{lstlisting}
+& '../../EAIoT-Frontend/.venv-cuda/Scripts/python.exe' -u `
+  run_mlp_compression.py --framework-dir '../../EAIoT-Frontend' `
+  --output-dir output/eaiot_mlp_compression_results
+\end{lstlisting}
+\end{latin}
+
+\textbf{۲. مدل \lr{MNIST CNN}.} این اجرای دسته‌بندی هنوز باقی مانده است. علاوه بر دستور، تعداد \lr{epoch}ها، دقت و فایل‌ها، باید نتیجهٔ هرس و \lr{static quantization} ثبت شود. پیش و پس از \lr{quantization}، خروجی \lr{C} باید با \code{--quant-c false} ساخته و با \code{main.c} و ورودی نمونه اجرا شود.
+
+\textbf{۳. مدل \lr{Sine LSTM}.} این اجرای رگرسیون هنوز باقی مانده است. خروجی مدل مقدار پیوسته است و معیار گزارش \lr{MSE} است. دستور، تعداد \lr{epoch}ها، روند خطا، نوع خروجی، فایل‌های حاصل از \lr{static quantization} و نتیجهٔ اجرای \lr{C} باید ثبت شوند.
+
+\section*{بخش دوم: اضافه کردن یک \lr{CNN} جدید برای دیتاست \lr{CIFAR-10}}
+
+این بخش هنوز اجرا نشده است. صورت تمرین برای تصاویر رنگی \lr{$32\times32$} و ۱۰ کلاس، معماری و تعداد لایه‌ها، آماده‌سازی داده‌ها و تفکیک آموزش و آزمون، ابعاد ورودی و تعداد کلاس‌های خروجی را می‌خواهد. دقت هدف \pct{90} یا بیشتر است. پس از ثبت نتایج آموزش و آزمون باید اثر هر دو روش هرس با سقف افت یک واحد درصد، اثر \lr{static quantization} بر حجم فایل، و نتیجهٔ اجرای \lr{C} گزارش شود.
+
+\section*{بخش سوم: اجرای جریان با یک \lr{Transformer} کوچک}
+
+مجموعه‌داده و مدل این بخش هنوز انتخاب و اجرا نشده‌اند. پس از اجرا باید نام مجموعه‌داده، روش \lr{tokenization}، طول دنباله، تعداد بلوک‌ها، تعداد کلاس‌ها و نتایج آموزش و ارزیابی ثبت شوند. گزارش این بخش همچنین باید مشخص کند روی کدام لایه‌های خطی هرس انجام شده، \lr{quantization} چه نتیجه‌ای داشته و تولید خروجی \lr{C} با چه نتیجه یا خطایی همراه بوده است.
+
+\end{document}

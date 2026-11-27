@@ -53,9 +53,33 @@ The [paired results](output/eaiot_mlp_pruning_20/paired_metrics.json) record the
 "..\..\EAIoT-Frontend\.venv-cuda\Scripts\python.exe" -u run_mlp_paired_study.py --framework-dir "..\..\EAIoT-Frontend" --output "output\eaiot_mlp_pruning_20\paired_metrics_rerun.json"
 ```
 
+### Validation sweep and ONNX comparison
+
+The sweep used 55,000 MNIST training images and a seeded 5,000-image validation split. The test set was evaluated after selection. The sweep baseline scored 96.24% on validation and 96.60% on test. The acceptance threshold on validation was 95.74%.
+
+| Method | Highest tested passing rate on validation | Validation accuracy | Test accuracy |
+| --- | ---: | ---: | ---: |
+| After training | 50% | 95.80% | 96.04% |
+| During training | 95% | 96.00% | 96.43% |
+
+The after-training model lost 0.56 percentage points on test. The during-training model lost 0.17 points. Both quantized files below start from the same 95%-pruned FP32 model and were evaluated with ONNX Runtime on the same 10,000 test images. Static calibration used 20 training images per class.
+
+| ONNX | Size (bytes) | Test accuracy | Linear operators observed in Netron | Weight type |
+| --- | ---: | ---: | --- | --- |
+| FP32 | 942,276 | 96.43% | `Gemm` | float32 |
+| Dynamic | 241,726 | 96.43% | `DynamicQuantizeLinear`, `MatMulInteger`, `Cast`, `Mul`, `Add` | int8 |
+| Static | 240,967 | 96.45% | `QuantizeLinear`, `QGemm`, `DequantizeLinear` | int8 |
+
+[All tested rates and ONNX details](output/eaiot_mlp_compression_results/metrics.json) · [Persian assignment report](Assignment1_Report_810105218.pdf)
+
+From `Assignment1`, rerun the sweep and export into a new directory using the EAIoT Python environment.
+
+```cmd
+"..\..\EAIoT-Frontend\.venv-cuda\Scripts\python.exe" -u run_mlp_compression.py --framework-dir "..\..\EAIoT-Frontend" --output-dir "output\eaiot_mlp_compression_rerun"
+```
+
 ## Remaining work
 
-- **MNIST MLP** — For each method, find the highest tested pruning amount within 0.5 percentage points of the baseline. Apply static and dynamic quantization to a pruned model and compare the ONNX graphs.
 - **MNIST CNN** — Run the example, prune and statically quantize it, and test C exports from the floating-point and quantized ONNX files.
 - **Sine LSTM** — Run the regression example, report MSE, apply static quantization, and test the C export.
 - **CIFAR-10 CNN and small Transformer** — Add the models and data loaders to the framework, run the experiments, and document the results and C exports.

@@ -1,0 +1,445 @@
+{
+  "seed": 42,
+  "device": "cuda",
+  "train_size": 55000,
+  "validation_size": 5000,
+  "test_size": 10000,
+  "baseline_validation_correct": 4812,
+  "minimum_validation_correct": 4787,
+  "baseline_test_correct": 9660,
+  "pruning": {
+    "after": {
+      "trials": {
+        "20": {
+          "validation_correct": 4812,
+          "passed": true,
+          "zero_weights": 46951,
+          "weights": 234752
+        },
+        "30": {
+          "validation_correct": 4807,
+          "passed": true,
+          "zero_weights": 70425,
+          "weights": 234752
+        },
+        "40": {
+          "validation_correct": 4810,
+          "passed": true,
+          "zero_weights": 93901,
+          "weights": 234752
+        },
+        "50": {
+          "validation_correct": 4790,
+          "passed": true,
+          "zero_weights": 117376,
+          "weights": 234752
+        },
+        "51": {
+          "validation_correct": 4766,
+          "passed": false,
+          "zero_weights": 119724,
+          "weights": 234752
+        },
+        "52": {
+          "validation_correct": 4752,
+          "passed": false,
+          "zero_weights": 122071,
+          "weights": 234752
+        },
+        "54": {
+          "validation_correct": 4751,
+          "passed": false,
+          "zero_weights": 126766,
+          "weights": 234752
+        },
+        "56": {
+          "validation_correct": 4762,
+          "passed": false,
+          "zero_weights": 131461,
+          "weights": 234752
+        },
+        "58": {
+          "validation_correct": 4729,
+          "passed": false,
+          "zero_weights": 136155,
+          "weights": 234752
+        },
+        "60": {
+          "validation_correct": 4687,
+          "passed": false,
+          "zero_weights": 140851,
+          "weights": 234752
+        },
+        "70": {
+          "validation_correct": 4448,
+          "passed": false,
+          "zero_weights": 164327,
+          "weights": 234752
+        },
+        "80": {
+          "validation_correct": 3661,
+          "passed": false,
+          "zero_weights": 187801,
+          "weights": 234752
+        },
+        "90": {
+          "validation_correct": 2399,
+          "passed": false,
+          "zero_weights": 211277,
+          "weights": 234752
+        },
+        "99": {
+          "validation_correct": 868,
+          "passed": false,
+          "zero_weights": 232404,
+          "weights": 234752
+        }
+      },
+      "selected_percent": 50,
+      "test_correct": 9604
+    },
+    "during": {
+      "trials": {
+        "20": {
+          "validation_correct": 4841,
+          "passed": true,
+          "zero_weights": 46950,
+          "weights": 234752
+        },
+        "30": {
+          "validation_correct": 4843,
+          "passed": true,
+          "zero_weights": 70425,
+          "weights": 234752
+        },
+        "40": {
+          "validation_correct": 4854,
+          "passed": true,
+          "zero_weights": 93900,
+          "weights": 234752
+        },
+        "50": {
+          "validation_correct": 4850,
+          "passed": true,
+          "zero_weights": 117376,
+          "weights": 234752
+        },
+        "60": {
+          "validation_correct": 4872,
+          "passed": true,
+          "zero_weights": 140852,
+          "weights": 234752
+        },
+        "70": {
+          "validation_correct": 4882,
+          "passed": true,
+          "zero_weights": 164326,
+          "weights": 234752
+        },
+        "80": {
+          "validation_correct": 4886,
+          "passed": true,
+          "zero_weights": 187802,
+          "weights": 234752
+        },
+        "90": {
+          "validation_correct": 4850,
+          "passed": true,
+          "zero_weights": 211277,
+          "weights": 234752
+        },
+        "92": {
+          "validation_correct": 4851,
+          "passed": true,
+          "zero_weights": 215973,
+          "weights": 234752
+        },
+        "94": {
+          "validation_correct": 4828,
+          "passed": true,
+          "zero_weights": 220667,
+          "weights": 234752
+        },
+        "95": {
+          "validation_correct": 4800,
+          "passed": true,
+          "zero_weights": 223015,
+          "weights": 234752
+        },
+        "96": {
+          "validation_correct": 4763,
+          "passed": false,
+          "zero_weights": 225362,
+          "weights": 234752
+        },
+        "98": {
+          "validation_correct": 4032,
+          "passed": false,
+          "zero_weights": 230057,
+          "weights": 234752
+        },
+        "99": {
+          "validation_correct": 3534,
+          "passed": false,
+          "zero_weights": 232404,
+          "weights": 234752
+        }
+      },
+      "selected_percent": 95,
+      "test_correct": 9643
+    }
+  },
+  "onnx_source_method": "during",
+  "calibration_indices": [
+    20727,
+    28818,
+    40494,
+    18970,
+    35063,
+    36163,
+    30943,
+    29364,
+    53916,
+    39279,
+    40042,
+    14557,
+    29934,
+    27631,
+    30255,
+    43074,
+    57586,
+    25461,
+    40833,
+    35485,
+    24771,
+    44151,
+    39441,
+    54342,
+    54979,
+    43684,
+    35990,
+    56189,
+    44454,
+    19898,
+    12798,
+    47542,
+    31366,
+    49876,
+    37659,
+    29968,
+    48949,
+    28090,
+    27064,
+    37513,
+    38036,
+    38825,
+    23080,
+    45620,
+    7776,
+    19271,
+    41397,
+    40900,
+    58954,
+    31304,
+    17080,
+    23069,
+    50689,
+    47171,
+    1727,
+    21164,
+    55629,
+    55188,
+    15461,
+    37515,
+    22231,
+    31044,
+    9529,
+    59436,
+    12981,
+    53943,
+    58491,
+    15651,
+    17574,
+    50401,
+    50955,
+    31011,
+    39081,
+    6667,
+    42120,
+    17386,
+    36592,
+    13706,
+    21228,
+    2740,
+    16706,
+    26296,
+    40657,
+    576,
+    48496,
+    43398,
+    33125,
+    25575,
+    40719,
+    3074,
+    59933,
+    46503,
+    23085,
+    40910,
+    46456,
+    42042,
+    28860,
+    49479,
+    54791,
+    43219,
+    14214,
+    55905,
+    3875,
+    32394,
+    56789,
+    28949,
+    37375,
+    49568,
+    52792,
+    13862,
+    39881,
+    4462,
+    1509,
+    21588,
+    1206,
+    9464,
+    8876,
+    17217,
+    17385,
+    59790,
+    26735,
+    29028,
+    9338,
+    10930,
+    38348,
+    17273,
+    10767,
+    10484,
+    51310,
+    22940,
+    22339,
+    35808,
+    50165,
+    30916,
+    33379,
+    21485,
+    16088,
+    33135,
+    10163,
+    36895,
+    41244,
+    6566,
+    6304,
+    15998,
+    37073,
+    10377,
+    41095,
+    29238,
+    32649,
+    50910,
+    1523,
+    57858,
+    22858,
+    38329,
+    38300,
+    22314,
+    9395,
+    50046,
+    49906,
+    49691,
+    34787,
+    865,
+    42682,
+    45117,
+    27418,
+    21467,
+    45027,
+    39308,
+    24422,
+    36913,
+    31738,
+    29306,
+    41758,
+    18195,
+    36473,
+    45802,
+    38391,
+    58305,
+    59581,
+    14987,
+    9481,
+    41306,
+    40799,
+    16588,
+    51807,
+    16992,
+    6225,
+    18985,
+    27128,
+    41684,
+    44854,
+    28183,
+    28260,
+    43792,
+    55243,
+    27949,
+    52843,
+    24775,
+    36201,
+    22719
+  ],
+  "onnx": {
+    "pruned_fp32.onnx": {
+      "test_correct": 9643,
+      "bytes": 942276,
+      "operators": {
+        "Flatten": 1,
+        "Gemm": 3,
+        "Relu": 2
+      },
+      "weights": {
+        "l1.weight": "FLOAT",
+        "l2.weight": "FLOAT",
+        "l3.weight": "FLOAT"
+      }
+    },
+    "pruned_dynamic.onnx": {
+      "test_correct": 9643,
+      "bytes": 241726,
+      "operators": {
+        "Flatten": 1,
+        "DynamicQuantizeLinear": 3,
+        "Mul": 6,
+        "MatMulInteger": 3,
+        "Cast": 3,
+        "Add": 3,
+        "Relu": 2
+      },
+      "weights": {
+        "l1.weight_quantized": "INT8",
+        "l2.weight_quantized": "INT8",
+        "l3.weight_quantized": "INT8"
+      }
+    },
+    "pruned_static.onnx": {
+      "test_correct": 9645,
+      "bytes": 240967,
+      "operators": {
+        "Flatten": 1,
+        "QuantizeLinear": 3,
+        "QGemm": 3,
+        "DequantizeLinear": 3,
+        "Relu": 2
+      },
+      "weights": {
+        "l1.weight_quantized": "INT8",
+        "l2.weight_quantized": "INT8",
+        "l3.weight_quantized": "INT8"
+      }
+    }
+  }
+}
