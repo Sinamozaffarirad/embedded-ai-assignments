@@ -34,6 +34,25 @@ The one-weight difference comes from rounding each layer's pruning amount at eac
 "..\..\EAIoT-Frontend\.venv-cuda\Scripts\python.exe" run_mlp_pruning.py --framework-dir "..\..\EAIoT-Frontend" --output-dir "output\eaiot_mlp_pruning_20_rerun"
 ```
 
+### Matched-seed comparison
+
+The original during-training run used a fresh initialization. To isolate the effect of pruning at `0.2`, the [paired study](run_mlp_paired_study.py) repeats the experiment for seeds 42, 43, and 44. For each seed, the unpruned and during-training models start from identical weights and train for five epochs with the same Adam settings and minibatches. The script verifies the minibatch order for every epoch and checks that the models still have identical parameters just before the first mask, after epoch 2. The after-training model comes from the same seed's fully trained, unpruned model and is evaluated immediately after pruning.
+
+| Seed | Unpruned | After training | Change | During training | Change |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 42 | 96.83% | 96.84% | +0.01 pp | 96.54% | −0.29 pp |
+| 43 | 97.14% | 97.04% | −0.10 pp | 97.22% | +0.08 pp |
+| 44 | 96.14% | 96.33% | +0.19 pp | 96.39% | +0.25 pp |
+| Mean | 96.70% | 96.74% | +0.033 pp | 96.72% | +0.013 pp |
+
+Changes use each seed's unpruned result as its baseline. Means use the unrounded test counts. Both modes stayed within the 0.5 percentage-point loss limit for every seed. The direction of the change varied by seed for both modes, so the three pairs show no consistent accuracy gain at 20%.
+
+The [paired results](output/eaiot_mlp_pruning_20/paired_metrics.json) record the per-seed accuracy, zero counts, and order checks. To repeat the study on this machine from `Assignment1` in Command Prompt, use a new output filename.
+
+```cmd
+"..\..\EAIoT-Frontend\.venv-cuda\Scripts\python.exe" -u run_mlp_paired_study.py --framework-dir "..\..\EAIoT-Frontend" --output "output\eaiot_mlp_pruning_20\paired_metrics_rerun.json"
+```
+
 ## Remaining work
 
 - **MNIST MLP** — For each method, find the highest tested pruning amount within 0.5 percentage points of the baseline. Apply static and dynamic quantization to a pruned model and compare the ONNX graphs.

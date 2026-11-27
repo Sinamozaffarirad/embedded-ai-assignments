@@ -1,0 +1,111 @@
+{
+  "epochs": 5,
+  "prune_amount": 0.2,
+  "prune_after_epochs": [
+    2,
+    4
+  ],
+  "train_examples": 60000,
+  "test_examples": 10000,
+  "batch_size": 64,
+  "torch_version": "2.11.0+cu128",
+  "gpu": "NVIDIA GeForce RTX 3060 Laptop GPU",
+  "seed_results": [
+    {
+      "seed": 42,
+      "batch_order_sha256_by_epoch": [
+        "7f455bbc8e543f082c5e5787a6f39d0569027ff6766e60bb3417c9c7e5ac124f",
+        "42e7f1a18c6b87777e4b89a4b8ce05cbfc54ec07a9b8e175fc8efc98657c0687",
+        "1503157818631364eb437346e087d928c2a7911083a354c67aed53b0dbc3d382",
+        "de47e44a2d9439ff0b9dff7af91bba51fafe1b1f53d6a4a68da33896a56f5685",
+        "be2c1fcb35a1dbeb141aa4ba10fde7c8ba7f730351f7399e3d0987a903936e5d"
+      ],
+      "weights_identical_before_first_mask": true,
+      "baseline": {
+        "correct": 9683,
+        "accuracy_percent": 96.83,
+        "zero_weights": 0,
+        "total_weights": 234752,
+        "sparsity_percent": 0.0
+      },
+      "after_training": {
+        "correct": 9684,
+        "accuracy_percent": 96.84,
+        "zero_weights": 46951,
+        "total_weights": 234752,
+        "sparsity_percent": 20.000255588876772
+      },
+      "during_training": {
+        "correct": 9654,
+        "accuracy_percent": 96.54,
+        "zero_weights": 46950,
+        "total_weights": 234752,
+        "sparsity_percent": 19.999829607415485
+      }
+    },
+    {
+      "seed": 43,
+      "batch_order_sha256_by_epoch": [
+        "6922c7df206957ea0dde8ab6f911fe12937ce7879614e9930762952fb044e12a",
+        "490031ef2e55986bce8e20db1835f0b3ffbcf80d42b010c5550148ac539c6277",
+        "5834d7a484ac2c861ebe072a9c8377fb102b1c83c1e5655d6694cc4566c5a5d1",
+        "11a7d34840ea92653084e1257a4aa74dfef720875f521d2742e5589efdd161b3",
+        "910db923fb4399a88a7ad7c7764964d493de392978091fc25376cf3d67b855e7"
+      ],
+      "weights_identical_before_first_mask": true,
+      "baseline": {
+        "correct": 9714,
+        "accuracy_percent": 97.14,
+        "zero_weights": 0,
+        "total_weights": 234752,
+        "sparsity_percent": 0.0
+      },
+      "after_training": {
+        "correct": 9704,
+        "accuracy_percent": 97.04,
+        "zero_weights": 46951,
+        "total_weights": 234752,
+        "sparsity_percent": 20.000255588876772
+      },
+      "during_training": {
+        "correct": 9722,
+        "accuracy_percent": 97.22,
+        "zero_weights": 46950,
+        "total_weights": 234752,
+        "sparsity_percent": 19.999829607415485
+      }
+    },
+    {
+      "seed": 44,
+      "batch_order_sha256_by_epoch": [
+        "fe3f7571233749d6363c6952bb8bf9155aa5524b0ef429f7a877d13c016bb0f8",
+        "13c1e0bbb2005e0a65db7764c8dcb096389a2f5120a91c795678d9925d39b67b",
+        "c55419ec534fa8c150062b25446b47438a20eadc266057167c48a359068b441a",
+        "c94ae5dbde1b81651bad4aa802b1357ddaffa801921ba591eaa3235ca34afe06",
+        "bbc1afa4df6fac919d6236bba6f317cb70025cd4ee203278e5ceeb3f2bd1be5f"
+      ],
+      "weights_identical_before_first_mask": true,
+      "baseline": {
+        "correct": 9614,
+        "accuracy_percent": 96.14,
+        "zero_weights": 0,
+        "total_weights": 234752,
+        "sparsity_percent": 0.0
+      },
+      "after_training": {
+        "correct": 9633,
+        "accuracy_percent": 96.33,
+        "zero_weights": 46951,
+        "total_weights": 234752,
+        "sparsity_percent": 20.000255588876772
+      },
+      "during_training": {
+        "correct": 9639,
+        "accuracy_percent": 96.39,
+        "zero_weights": 46950,
+        "total_weights": 234752,
+        "sparsity_percent": 19.999829607415485
+      }
+    }
+  ]
+}
