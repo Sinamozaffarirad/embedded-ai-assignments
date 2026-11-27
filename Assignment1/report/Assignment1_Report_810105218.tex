@@ -13,12 +13,17 @@
 \setmonofont{Consolas}
 \definecolor{phaseblue}{RGB}{13,46,99}
 \definecolor{codebg}{RGB}{247,248,251}
-\hypersetup{pdftitle={گزارش تمرین اول هوش مصنوعی نهفته},pdfauthor={سینا مظفری‌راد}}
+\hypersetup{pdftitle={گزارش تمرین اول هوش مصنوعی در سامانه‌های نهفته},pdfauthor={سینا مظفری‌راد}}
 \setlength{\parindent}{0pt}
 \setlength{\parskip}{4pt}
 \linespread{1.15}
 \setlength{\emergencystretch}{2em}
 \graphicspath{{./}}
+\setcounter{tocdepth}{3}
+\newcommand{\reportsection}[1]{\section*{#1}\addcontentsline{toc}{section}{#1}}
+\newcommand{\reportmodel}[1]{\subsection*{#1}\addcontentsline{toc}{subsection}{#1}}
+\newcommand{\reporttopic}[1]{\subsubsection*{#1}\addcontentsline{toc}{subsubsection}{#1}}
+\newcommand{\reportcaption}[1]{\refstepcounter{table}\textbf{جدول \thetable.} #1\par\nobreak\vspace{3pt}}
 
 \lstset{
   basicstyle=\linespread{1.08}\ttfamily\small,
@@ -57,31 +62,35 @@
   {\Large\bfseries\textcolor{phaseblue}{گزارش تمرین شمارهٔ ۱}}\\[4pt]
   {\large آموزش، هرس و آماده‌سازی مدل برای سامانه‌های نهفته}
 \end{center}
-\noindent نام و نام خانوادگی: سینا مظفری‌ راد \hfill شمارهٔ دانشجویی: ۸۱۰۱۰۵۲۱۸
+\noindent نام و نام خانوادگی: سینا مظفری‌راد \hfill شمارهٔ دانشجویی: ۸۱۰۱۰۵۲۱۸
 
-\section*{بخش اول: اجرای مدل‌های آمادهٔ فریم‌ورک}
-\subsection*{۱. اجرای مدل \lr{MNIST MLP}}
-\subsubsection*{\lr{\persianfont ۱.۱} اجرای پایه}
+\thispagestyle{empty}
+
+\section*{چکیده}
+سه مدل آمادهٔ فریم‌ورک \lr{EAIoT-Frontend} را اجرا کردم و مدل \lr{ResNet-20} و دیتاست \lr{CIFAR-10} را به جریان اجرا اضافه کردم. در \lr{MNIST MLP}، هرس حین آموزش با نرخ \pct{95} افت آزمون را در محدودهٔ خواسته‌شده نگه داشت. در \lr{Sine LSTM}، \lr{static quantization} حجم فایل را کاهش داد، ولی \lr{MSE} آزمون از \lr{0.002806} به \lr{0.058520} رسید. دقت پایهٔ \lr{CIFAR-10} برابر \pct{92.59} بود و هر دو روش هرس افت کمتر از یک واحد درصد داشتند. پس از کوانتیزیشن، دقت مدل هرس‌شده به \pct{91.41} رسید و خروجی \lr{C} با یک تصویر نمونه اجرا شد.
+
+\begingroup
+\setlength{\parskip}{0pt}
+\linespread{1.02}\small
+\tableofcontents
+\endgroup
+\clearpage
+
+\reportsection{بخش اول: اجرای مدل‌های آمادهٔ فریم‌ورک}
+هدف بخش اول این بود که مسیر آموزش و ارزیابی تا تبدیل مدل را با سه مثال آمادهٔ صورت تمرین طی کنم. آموزش‌ها روی \lr{RTX 3060 Laptop GPU} با \lr{CUDA} انجام شدند. برای دو مدل \lr{MNIST}، درصد پیش‌بینی‌های درست را گزارش کردم. برای پیش‌بینی موج سینوسی، میانگین مربعات خطا (\lr{MSE}) را به‌کار بردم. دستورهای اجرا در پیوست آمده‌اند.
+
+\reportmodel{۱. اجرای مدل \lr{MNIST MLP}}
+\reporttopic{\lr{\persianfont ۱.۱} اجرای پایه}
 
 در این بخش از مدل و \lr{data loader} آمادهٔ \lr{EAIoT-Frontend} استفاده کردم. مسئله، دسته‌بندی تصویر به یکی از ده رقم ۰ تا ۹ است. هر تصویر خاکستری \lr{$28\times28$} ابتدا به بردار ۷۸۴تایی تبدیل می‌شود. سپس سه لایهٔ خطی با ابعاد \lr{$784\to256\to128\to10$} روی آن اعمال می‌شوند. بعد از دو لایهٔ اول از \lr{ReLU} استفاده می‌شود و بزرگ‌ترین امتیاز خروجی، رقم پیش‌بینی‌شده را مشخص می‌کند.
 
 ۶۰٬۰۰۰ تصویر برای آموزش و ۱۰٬۰۰۰ تصویر برای آزمون استفاده شد. \lr{data loader} فریم‌ورک با اجرای \code{ToTensor()} و سپس \code{Normalize((0.5,), (0.5,))}، شدت پیکسل‌ها را به بازهٔ \lr{$[-1,1]$} می‌برد. آموزش پایه را برای ۵ \lr{epoch} با \lr{Adam}، نرخ یادگیری \lr{0.001} و \lr{batch size} ۶۴ روی \lr{RTX 3060 Laptop GPU} اجرا کردم. در آموزش از تابع هزینهٔ \lr{CrossEntropyLoss} استفاده کردم و معیار آزمون، دقت دسته‌بندی بود.
 
-\paragraph{دستور اجرا.} دستور زیر از پوشهٔ \code{EAIoT-Frontend} در \lr{PowerShell} اجرا شد. شکست سطرها برای خوانایی است.
-\begin{latin}
-\begin{lstlisting}
-& ./.venv-cuda/Scripts/python.exe -u main.py `
-  --model-file models/mnist_mlp.py --dataset-file datasets/mnist.py `
-  --data-path 'C:/UNI/Embedded AI/Assignments/Assignment1/data' `
-  --train true --epochs 5 --classification true --device cuda `
-  --prune none --quantize none --output-dir `
-  'C:/UNI/Embedded AI/Assignments/Assignment1/output/eaiot_mlp_baseline'
-\end{lstlisting}
-\end{latin}
+دقت آزمون مدل پایه \pct{97.31} بود؛ یعنی ۹٬۷۳۱ تصویر از ۱۰٬۰۰۰ تصویر درست دسته‌بندی شد. پس از بارگذاری دوبارهٔ وزن‌های ذخیره‌شده، همین دقت به دست آمد. فایل‌های ساخته‌شده در پوشهٔ \code{eaiot\_mlp\_baseline} در جدول \ref{tab:mlp-base} آمده‌اند.
 
-دقت آزمون مدل پایه \pct{97.31} بود؛ یعنی ۹٬۷۳۱ تصویر از ۱۰٬۰۰۰ تصویر درست دسته‌بندی شد. پس از بارگذاری دوبارهٔ وزن‌های ذخیره‌شده، همین دقت به دست آمد. فریم‌ورک دو فایل زیر را در پوشهٔ \code{eaiot\_mlp\_baseline} ساخت.
-
+\noindent\begin{minipage}{\linewidth}
 \begin{center}
+\reportcaption{فایل‌های خروجی اجرای پایهٔ \lr{MNIST MLP}}\label{tab:mlp-base}
 \begin{tabular}{@{}lcl@{}}
 \toprule
 فایل & اندازه (بایت) & محتوا \\
@@ -91,18 +100,21 @@
 \bottomrule
 \end{tabular}
 \end{center}
+\end{minipage}\par
 
-\newpage
-\subsubsection*{\lr{\persianfont ۱.۲} هرس با مقدار \lr{0.2}}
+\clearpage
+\reporttopic{\lr{\persianfont ۱.۲} هرس با مقدار \lr{0.2}}
 
 در هر دو حالت از هرس نامنظمِ قدرمطلق وزن \lr{(L1 unstructured)} به‌صورت لایه‌به‌لایه استفاده کردم. در این روش وزن‌هایی که قدرمطلق کوچک‌تری دارند صفر می‌شوند. هرس فقط روی ماتریس وزن سه لایهٔ خطی انجام شد و شکل لایه‌ها و بایاس‌ها حفظ شدند. تقسیم داده و پیش‌پردازش در هر دو حالت همان تنظیم اجرای پایه بود.
 
 \textbf{پس از آموزش.} ابتدا فایل وزن مدل پایه را بارگذاری کردم. سپس هرس \lr{0.2} را یک‌بار اعمال کردم و مدل را بدون آموزش مجدد روی دادهٔ آزمون سنجیدم. بررسی وزن‌ها نشان داد که مقدار وزن‌های باقی‌مانده و بایاس‌ها با مدل پایه یکسان است.
 
-\textbf{حین آموزش.} یک اجرای تازه با ۵ \lr{epoch} انجام دادم و ماسک را در پایان \lr{epoch}های ۲ و ۴ اعمال کردم تا پس از مرحلهٔ دوم هرس، یک \lr{epoch} برای سازگار شدن وزن‌های باقی‌مانده وجود داشته باشد. فریم‌ورک در هر مرحله حدود \pct{10.56} از وزن‌های باقی‌مانده را صفر کرد تا در پایان به هرس هدفِ \pct{20} برسد.
+\textbf{حین آموزش.} یک اجرای تازه با ۵ \lr{epoch} انجام دادم و ماسک را در پایان \lr{epoch}های ۲ و ۴ اعمال کردم تا پس از مرحلهٔ دوم هرس، یک \lr{epoch} برای سازگار شدن وزن‌های باقی‌مانده وجود داشته باشد. فریم‌ورک در هر مرحله حدود \pct{10.56} از وزن‌های باقی‌مانده را صفر کرد تا در پایان به هرس هدفِ \pct{20} برسد. جدول \ref{tab:mlp-20} نتیجهٔ هر دو اجرا را نشان می‌دهد.
 
+\noindent\begin{minipage}{\linewidth}
 \begin{center}
 \small
+\reportcaption{دقت، تعداد وزن‌های صفر و حجم فایل‌ها در هرس \lr{0.2}}\label{tab:mlp-20}
 \begin{tabular}{@{}lcccc@{}}
 \toprule
 آزمایش & دقت آزمون & تعداد وزنِ صفر & اندازهٔ \lr{PT} (بایت) & اندازهٔ \lr{ONNX} (بایت) \\
@@ -113,15 +125,18 @@
 \bottomrule
 \end{tabular}
 \end{center}
+\end{minipage}\par
 
-از ۲۳۴٬۷۵۲ وزن خطی، در هر دو حالت تقریباً \pct{20} صفر شد. اختلاف یک وزن از گرد کردن تعداد وزن‌های حذف‌شده در هر لایه و هر مرحله می‌آید. در پوشه‌های \code{after} و \code{during}، فریم‌ورک فایل‌های \code{mnist\_mlp\_pruned.pt} و \code{mnist\_mlp\_pruned.onnx} را ساخت. وزن‌های دو خروجی \lr{ONNX} با وزن‌های ذخیره‌شده در فایل‌های \lr{PT} مطابقت داشت. اندازهٔ \lr{ONNX} تغییر نکرد، چون ماتریس‌های وزن همچنان به‌صورت متراکم ذخیره می‌شوند و خانه‌های صفر هم در فایل فضا می‌گیرند.
+از ۲۳۴٬۷۵۲ وزن خطی، در هر دو حالت تقریباً \pct{20} صفر شد. اختلاف یک وزن از گرد کردن تعداد وزن‌های حذف‌شده در هر لایه و هر مرحله می‌آید. در پوشه‌های \code{after} و \code{during}، فریم‌ورک فایل‌های \code{mnist\_mlp\_pruned.pt} و \code{mnist\_mlp\_pruned.onnx} را ساخت. وزن‌های دو خروجی \lr{ONNX} با وزن‌های ذخیره‌شده در فایل‌های \lr{PT} مطابقت داشت. اندازهٔ \lr{ONNX} تغییر نکرد، چون ماتریس‌های وزن به‌صورت متراکم ذخیره می‌شوند و خانه‌های صفر هم در فایل فضا می‌گیرند.
 
-\subsubsection*{\lr{\persianfont ۱.۳} مقایسهٔ همتا با \lr{seed} تصادفی یکسان}
+\reporttopic{\lr{\persianfont ۱.۳} مقایسهٔ همتا با \lr{seed} تصادفی یکسان}
 
-در اجرای اول اختلاف دقت نسبت به پایه برای هرس پس و حین آموزش به‌ترتیب \lr{+0.10} و \lr{+0.23} واحد درصد بود. اجرای حین آموزش از مقداردهی اولیهٔ تازه شروع شده بود. برای جدا کردن اثر این تفاوت از اثر هرس، آزمایش را با \lr{seed}های ۴۲، ۴۳ و ۴۴ تکرار کردم. در هر جفت، وزن اولیه، ترتیب نمونه‌ها در هر پنج \lr{epoch} و تنظیمات آموزش یکسان بود. همچنین برابری پارامترها را درست پیش از اولین ماسک بررسی کردم. در حالت پس از آموزش، هرس را روی مدل پایهٔ همان \lr{seed} اعمال کردم.
+در اجرای اول اختلاف دقت نسبت به پایه برای هرس پس و حین آموزش به‌ترتیب \lr{+0.10} و \lr{+0.23} واحد درصد بود. اجرای حین آموزش از مقداردهی اولیهٔ تازه شروع شده بود. برای جدا کردن اثر این تفاوت از اثر هرس، آزمایش را با \lr{seed}های ۴۲، ۴۳ و ۴۴ تکرار کردم. در هر جفت، وزن اولیه، ترتیب نمونه‌ها در هر پنج \lr{epoch} و تنظیمات آموزش یکسان بود. همچنین برابری پارامترها را درست پیش از اولین ماسک بررسی کردم. در حالت پس از آموزش، هرس را روی مدل پایهٔ همان \lr{seed} اعمال کردم. نتایج هر جفت در جدول \ref{tab:mlp-paired} آمده‌اند.
 
+\noindent\begin{minipage}{\linewidth}
 \begin{center}
 \small
+\reportcaption{مقایسهٔ دقت هرس \lr{0.2} با وزن اولیه و ترتیب دادهٔ یکسان}\label{tab:mlp-paired}
 \begin{tabular}{@{}lc|cc|cc@{}}
 \toprule
 \lr{seed} & دقت پایه & \multicolumn{2}{c|}{\textcolor{phaseblue}{هرس پس از آموزش}} & \multicolumn{2}{c}{\textcolor{phaseblue}{هرس حین آموزش}} \\
@@ -138,15 +153,220 @@
 \\[3pt]
 \footnotesize تغییرها نسبت به دقت پایه و بر حسب واحد درصد هستند.
 \end{center}
+\end{minipage}\par
 
-در این سه جفت، بیشترین افت دقت پس از آموزش \lr{0.10} و حین آموزش \lr{0.29} واحد درصد بود. بنابراین مقدار \lr{0.2} در هر دو حالت شرط افت حداکثر \lr{0.5} واحد درصد را برآورده کرد. جهت تغییر دقت با \lr{seed} عوض شد، بنابراین از این سه جفت نمی‌توان بهبود پایدار دقت را نتیجه گرفت.
+در این سه جفت، بیشترین افت دقت پس از آموزش \lr{0.10} و حین آموزش \lr{0.29} واحد درصد بود. بنابراین مقدار \lr{0.2} در هر دو حالت شرط افت حداکثر \lr{0.5} واحد درصد را برآورده کرد. جهت تغییر دقت با \lr{seed} عوض شد و بهبود دقت در هر سه اجرا تکرار نشد. جزئیات این آزمایش در \code{paired\_metrics.json} ثبت شده‌اند.
+
+\clearpage
+\reporttopic{\lr{\persianfont ۱.۴} انتخاب بیشترین نرخ هرس در اعتبارسنجی}
+
+برای انتخاب نرخ هرس، با \lr{seed} برابر ۴۲، ۵٬۰۰۰ تصویر را از مجموعهٔ آموزش \lr{MNIST} برای اعتبارسنجی کنار گذاشتم. مدل پایه و همهٔ مدل‌های هرس حین آموزش با ۵۵٬۰۰۰ تصویر باقی‌مانده، وزن اولیهٔ یکسان و ترتیب دسته‌های یکسان در پنج \lr{epoch} آموزش دیدند. در روش پس از آموزش، هر نرخ را روی یک کپی از همان مدل پایه اعمال کردم. انتخاب نرخ فقط با دقت اعتبارسنجی انجام شد و در پایان، مدل پایه و مدل منتخب هر روش را روی ۱۰٬۰۰۰ تصویر آزمون سنجیدم.
+
+جست‌وجو از \pct{20} شروع شد. نرخ‌های \pct{30} تا \pct{90} با گام ۱۰ واحد درصد و نرخ \pct{99} را بررسی کردم. پس از تعیین آخرین نرخِ قبول‌شده در این مرحله، فاصلهٔ تا نرخ بعدی را با گام‌های کوچک‌تر بررسی کردم. حد قبول برابر با دقت اعتبارسنجی مدل پایه منهای \lr{0.5} واحد درصد بود. جدول \ref{tab:mlp-sweep} نرخ‌های منتخب و نتیجهٔ آزمون را نشان می‌دهد.
+
+\noindent\begin{minipage}{\linewidth}
+\begin{center}
+\small
+\reportcaption{بیشترین نرخ‌های قبول‌شده در اعتبارسنجی و دقت آزمون آن‌ها}\label{tab:mlp-sweep}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+روش & نرخ منتخب & دقت اعتبارسنجی & دقت آزمون & تغییر آزمون (واحد درصد) \\
+\midrule
+مدل پایهٔ این آزمایش & \pct{0} & \pct{96.24} & \pct{96.60} & -- \\
+هرس پس از آموزش & \pct{50} & \pct{95.80} & \pct{96.04} & \lr{$-0.56$} \\
+هرس حین آموزش & \pct{95} & \pct{96.00} & \pct{96.43} & \lr{$-0.17$} \\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{minipage}\par
+
+حد اعتبارسنجی \pct{95.74} بود. برای هرس پس از آموزش، نرخ بعدیِ آزموده‌شده یعنی \pct{51} دقت \pct{95.32} داشت. برای هرس حین آموزش، نرخ \pct{96} به \pct{95.26} رسید. نرخ \pct{50} در اعتبارسنجی قبول شد، اما افت آزمون آن \lr{0.56} واحد درصد بود و از حد آزمون \pct{96.10} عبور نکرد. نرخ \pct{95} شرط افت را در هر دو مجموعه برآورده کرد. در این جست‌وجو فقط مدل‌های منتخب روی مجموعهٔ آزمون ارزیابی شدند. بنابراین برای هرس پس از آموزش، بیشترین نرخِ قبول‌شده روی آزمون با این پروتکل مشخص نشد.
+
+\reporttopic{\lr{\persianfont ۱.۵} مقایسهٔ مدل هرس‌شده و خروجی‌های \lr{quantization}}
+
+مدل هرس حین آموزش با نرخ \pct{95} را به \code{pruned\_fp32.onnx} تبدیل کردم و هر دو خروجی را از همین فایل ساختم. در \lr{dynamic quantization}، مقیاس و نقطهٔ صفر فعال‌سازی‌ها هنگام استنتاج محاسبه می‌شوند. در \lr{static quantization}، این پارامترها با ۲۰ تصویر از هر کلاس، در مجموع ۲۰۰ تصویر از بخش آموزش، کالیبره شدند. دقت هر سه فایل روی همان ۱۰٬۰۰۰ تصویر آزمون و با \lr{CPUExecutionProvider} در \lr{ONNX Runtime} اندازه‌گیری شد. نتایج در جدول \ref{tab:mlp-onnx} آمده‌اند.
+
+\noindent\begin{minipage}{\linewidth}
+\begin{center}
+\small
+\reportcaption{مقایسهٔ فایل‌های \lr{ONNX} حاصل از یک مدل هرس‌شده}\label{tab:mlp-onnx}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+فایل & اندازه (بایت) & دقت آزمون & نوع وزن لایه‌های خطی \\
+\midrule
+\code{pruned\_fp32.onnx} & ۹۴۲٬۲۷۶ & \pct{96.43} & \lr{float32} \\
+\code{pruned\_dynamic.onnx} & ۲۴۱٬۷۲۶ & \pct{96.43} & \lr{int8} \\
+\code{pruned\_static.onnx} & ۲۴۰٬۹۶۷ & \pct{96.45} & \lr{int8} \\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{minipage}\par
+
+در \lr{Netron}، گراف \lr{FP32} سه گره \code{Gemm} داشت. در مدل \lr{dynamic}، این گره‌ها با سه \code{DynamicQuantizeLinear} و سه \code{MatMulInteger} جایگزین شدند. گره‌های \code{Cast}، \code{Mul} و \code{Add} خروجی را مقیاس‌دهی می‌کنند و بایاس را اضافه می‌کنند. در مدل \lr{static}، برای هر لایهٔ خطی زنجیرهٔ \code{QuantizeLinear}، \code{QGemm} و \code{DequantizeLinear} دیده شد. نرخ‌های بررسی‌شده و شمار عملگرها در \code{metrics.json} ثبت شده‌اند. هر سه گراف یک \code{Flatten} و دو \code{Relu} دارند. اندازهٔ هر فایل کوانتیزه حدود \pct{74} کمتر از فایل \lr{FP32} بود.
 
 \newpage
-\subsubsection*{\lr{\persianfont ۱.۴} دستورهای اجرای هرس}
+\reportmodel{۲. اجرای مدل \lr{MNIST CNN}}
+\reporttopic{\lr{\persianfont ۲.۱} آموزش، هرس و \lr{static quantization}}
 
-اسکریپت \code{run\_mlp\_pruning.py} هر دو حالت را با رابط خط فرمان فریم‌ورک اجرا کرد. دستورهای معادل برای \lr{PowerShell} از پوشهٔ \code{EAIoT-Frontend} در ادامه آمده‌اند.
+مدل آمادهٔ \lr{CNN} را روی \lr{MNIST} برای مسئلهٔ دسته‌بندی ۱۰ کلاس اجرا کردم. به‌جای تبدیل مستقیم تصویر به بردار، دو لایهٔ \lr{Conv2d} با ۱۶ و ۳۲ کانال و فیلترهای \lr{$3\times3$} روی تصویر اعمال می‌شوند. بعد از هر کانولوشن، \lr{ReLU} و \lr{MaxPool} قرار دارد. خروجی دومین \lr{MaxPool} به بردار ۱۵۶۸تایی تبدیل می‌شود و دو لایهٔ خطی با ۱۲۸ و ۱۰ خروجی روی آن اعمال می‌شوند. مدل پایه پنج \lr{epoch} روی \lr{CUDA} آموزش دید و روی ۱۰٬۰۰۰ تصویر آزمون به دقت \pct{98.90} رسید.
 
+پس از آموزش، با روش \lr{L1 unstructured} به‌صورت لایه‌به‌لایه \pct{20} از وزن‌های لایه‌های کانولوشن و خطی را هرس کردم. از ۲۰۶٬۷۳۶ وزن، ۴۱٬۳۴۸ وزن صفر شد و دقت به \pct{98.81} رسید. برای \lr{static quantization}، پارامترهای فعال‌سازی با ۲۰۰ تصویر از بخش آموزش کالیبره شدند. دقت دو فایل \lr{ONNX} مدل هرس‌شده روی کل مجموعهٔ آزمون، با \lr{ONNX Runtime} روی \lr{CPU} به دست آمد. جدول \ref{tab:cnn} نتایج و فایل‌های مدل را نشان می‌دهد.
+
+\noindent\begin{minipage}{\linewidth}
+\begin{center}
+\small
+\reportcaption{دقت آزمون و فایل‌های مدل \lr{MNIST CNN}}\label{tab:cnn}
+\begin{tabular}{@{}lcl@{}}
+\toprule
+مرحله & دقت آزمون & فایل‌های خروجی \\
+\midrule
+مدل پایه & \pct{98.90} & \code{mnist\_cnn.pt}، \code{mnist\_cnn.onnx} \\
+هرس پس از آموزش & \pct{98.81} & \code{mnist\_cnn\_pruned.pt}، \code{mnist\_cnn\_pruned.onnx} \\
+\lr{static quantization} & \pct{98.85} & \code{mnist\_cnn\_pruned\_quant.onnx} \\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{minipage}\par
+
+اندازهٔ فایل \lr{ONNX} هرس‌شده از ۸۳۰٬۱۶۴ بایت با \lr{quantization} به ۲۱۳٬۷۶۹ بایت رسید.
+
+\reporttopic{\lr{\persianfont ۲.۲} تبدیل به \lr{C} و اجرای ورودی نمونه}
+
+\code{onnx2c} را از مسیر \code{onnx2c/build} در پوشهٔ اصلی ابزار اجرا کردم. تبدیل فایل \lr{ONNX} هرس‌شده، یک بار پیش و یک بار پس از \lr{quantization}، با \code{--quant-c false} انجام شد. خروجی‌ها \code{mnist\_cnn\_pruned.c} و \code{mnist\_cnn\_pruned\_quant.c} بودند. فایل اجرایی هر نسخه با نام \code{mnist\_cnn.exe} و نتیجهٔ آن در \code{c\_output.txt} در پوشهٔ همان نسخه ذخیره شد. در هر دو اجرا، فریم‌ورک همان ورودی \code{mnist\_input.bin} را تولید کرد که شامل اولین تصویر آزمون به‌شکل \lr{$1\times1\times28\times28$} و با نوع \lr{float32} است.
+
+فایل \code{main.c} را برای خواندن ورودی، فراخوانی تابع \code{entry} و چاپ کلاس پیش‌بینی‌شده نوشتم. آن را جداگانه با هر فایل تولیدشده کامپایل و اجرا کردم. برچسب واقعی تصویر ۷ بود و هر دو برنامهٔ \lr{C} نیز ۷ را پیش‌بینی کردند. حداکثر اختلاف امتیازهای خروجی با فایل \lr{ONNX} متناظر در این نمونه، برای مدل \lr{FP32} حدود \lr{$1.93\times10^{-6}$} و برای مدل \lr{static} حدود \lr{1.19} بود. در پیاده‌سازی \code{onnx2c}، عملگرهای \code{QLinearConv} و \code{QGemm} حاصل جمع صحیح ۳۲ بیتی را مستقیماً برای تبدیل به اعشاری نگه می‌دارند. این تفاوت در محاسبه می‌تواند اختلاف امتیازها را توضیح دهد.
+
+\newpage
+\reportmodel{۳. اجرای مدل \lr{Sine LSTM}}
+\reporttopic{\lr{\persianfont ۳.۱} پیش‌بینی و روند خطا}
+
+مدل آمادهٔ \lr{LSTM} با ۱۰۰ مؤلفه در حالت پنهان، ۱۲ مقدار پیاپی از موج سینوسی را می‌گیرد و با یک لایهٔ خطی مقدار نمونهٔ بعدی را پیش‌بینی می‌کند. خروجی برای هر دنباله یک عدد اعشاری با شکل \lr{$1\times1$} است. چون مقدار هدف پیوسته است، از \lr{regression} و معیار \lr{MSE} استفاده کردم. دقت دسته‌بندی به برچسب‌های گسسته نیاز دارد و اندازهٔ اختلاف بین پیش‌بینی و مقدار واقعی را نشان نمی‌دهد.
+
+دادهٔ مصنوعی با کلاس آمادهٔ فریم‌ورک از موج سینوسی با نویز گاوسی \lr{$\sigma=0.05$} ساخته شد. تقسیم زمانی به ۱۹٬۱۸۸ پنجرهٔ آموزش و ۴٬۷۸۸ پنجرهٔ آزمون انجامید. پنجره‌هایی که از مرز تقسیم عبور می‌کردند کنار گذاشته شدند. مدل پنج \lr{epoch} روی \lr{CUDA} با \lr{Adam}، نرخ یادگیری \lr{0.001} و اندازهٔ دستهٔ ۶۴ آموزش دید. روند خطا در جدول \ref{tab:sine-history} آمده است.
+
+\noindent\begin{minipage}{\linewidth}
+\begin{center}
+\small
+\reportcaption{روند \lr{MSE} آموزش و آزمون \lr{Sine LSTM}}\label{tab:sine-history}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+\lr{epoch} & ۱ & ۲ & ۳ & ۴ & ۵ \\
+\midrule
+\lr{MSE} آموزش & \lr{0.002882} & \lr{0.003028} & \lr{0.002794} & \lr{0.002773} & \lr{0.002998} \\
+\lr{MSE} آزمون & \lr{0.002882} & \lr{0.003145} & \lr{0.002923} & \lr{0.002741} & \lr{0.002806} \\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{minipage}\par
+
+خطا پس از \lr{epoch} اول در محدودهٔ \lr{0.0027} تا \lr{0.0032} نوسان داشت. کمترین خطای آزمون در \lr{epoch} چهارم به دست آمد. برای مرحلهٔ تبدیل، وزن‌های پایان \lr{epoch} پنجم در \code{sine\_lstm.pt} ذخیره شدند.
+
+\reporttopic{\lr{\persianfont ۳.۲} \lr{static quantization} و اجرای \lr{C}}
+
+برای خروجی \lr{ONNX} از تبدیل سلول \lr{LSTM} به عملگرهای خطی و توابع فعال‌سازی در فریم‌ورک استفاده کردم. نسخهٔ \lr{FP32} با نام \code{sine\_lstm.onnx}، حجم ۲۱۲٬۵۰۲ بایت و \lr{MSE} آزمون \lr{0.002806} داشت. کالیبراسیون \lr{static quantization} با ۲۰۰ پنجرهٔ بخش آموزش انجام شد. حجم \code{sine\_lstm\_static.onnx} به ۱۱۶٬۶۳۴ بایت رسید و \lr{MSE} آزمون به \lr{0.058520} افزایش یافت.
+
+هر دو فایل \lr{ONNX} با همان ۴٬۷۸۸ پنجرهٔ آزمون ارزیابی شدند. با \code{onnx2c} فایل \code{sine\_lstm\_static.c} را از مدل کوانتیزه ساختم و آن را با \code{main.c} کامپایل کردم. برنامه ۱۲ مقدار \lr{float32} را از اولین پنجرهٔ آزمون در \code{sine\_input.bin} می‌خواند. جدول \ref{tab:sine-sample} مقدار واقعی و خروجی هر اجرا را برای همین ورودی نشان می‌دهد.
+
+\noindent\begin{minipage}{\linewidth}
+\begin{center}
+\small
+\reportcaption{مقایسهٔ خروجی \lr{Sine LSTM} برای اولین پنجرهٔ آزمون}\label{tab:sine-sample}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+مقدار واقعی & \lr{ONNX FP32} & \lr{ONNX Static} & برنامهٔ \lr{C} \\
+\midrule
+\lr{$-0.521411$} & \lr{$-0.592081$} & \lr{$-0.903184$} & \lr{$-0.319457$} \\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{minipage}\par
+
+اختلاف خروجی \lr{C} با مدل کوانتیزه در \lr{ONNX Runtime} روی این نمونه حدود \lr{0.584} بود. برنامه و خروجی آن به‌ترتیب در \code{sine\_lstm.exe} و \code{c\_output.txt} ذخیره شدند. روند خطا و نتایج آزمون \lr{ONNX} نیز در \code{metrics.json} ثبت شدند.
+
+\clearpage
+\reportsection{بخش دوم: اضافه کردن یک \lr{CNN} جدید برای دیتاست \lr{CIFAR-10}}
+
+\reportmodel{معماری مدل، آماده‌سازی داده و اجرای پایه}
+
+معماری \lr{ResNet-20} را در \code{model.py} پیاده‌سازی کردم تا فریم‌ورک بتواند مدل و ورودی نمونه را از توابع \code{get\_model} و \code{get\_dummy\_input} بگیرد. ورودی یک تصویر رنگی به شکل \lr{$3\times32\times32$} است و مدل برای هر تصویر ۱۰ امتیاز خروجی می‌دهد. پس از کانولوشن اول، سه مرحله با ۱۶، ۳۲ و ۶۴ کانال قرار دارند. هر مرحله سه بلوک \lr{residual} دارد و در هر بلوک دو کانولوشن \lr{$3\times3$} به‌کار می‌رود. در ابتدای مرحله‌های دوم و سوم، اندازهٔ فضایی نصف می‌شود و مسیر میان‌بُر از کانولوشن \lr{$1\times1$} استفاده می‌کند. پس از \lr{Global Average Pooling}، لایهٔ خطی ۶۴ ویژگی را به ۱۰ امتیاز تبدیل می‌کند.
+
+عدد ۲۰ در نام مدل از ۱۹ کانولوشن مسیر اصلی و یک لایهٔ خطی به دست می‌آید. با احتساب دو کانولوشن مسیر میان‌بُر، مدل ۲۱ لایهٔ کانولوشن و یک لایهٔ خطی دارد. تعداد پارامترهای قابل‌آموزش آن ۲۷۲٬۴۷۴ است.
+
+در \code{dataset.py} از تقسیم رسمی \href{https://www.cs.toronto.edu/~kriz/cifar.html}{\lr{CIFAR-10}} با ۵۰٬۰۰۰ تصویر آموزش و ۱۰٬۰۰۰ تصویر آزمون استفاده کردم. تصاویر به \lr{float32} و ترتیب کانال‌اول تبدیل شدند. پس از تقسیم شدت پیکسل‌ها بر ۲۵۵، میانگین کانال‌ها \lr{$(0.4914,0.4822,0.4465)$} و انحراف معیار \lr{$(0.2023,0.1994,0.2010)$} برای نرمال‌سازی اعمال شدند. همین پیش‌پردازش برای آموزش، آزمون و کالیبراسیون به‌کار رفت.
+
+برای خط پایه، \href{https://github.com/chenyaofo/pytorch-cifar-models/releases/download/resnet/cifar10_resnet20-4118986f.pt}{وزن‌های از پیش آموزش‌دیدهٔ یائوفو چن} را بارگذاری کردم و آموزش محلی انجام ندادم. دقت مدل روی مجموعهٔ آموزش \pct{99.95} و روی آزمون \pct{92.59} بود. وزن‌ها در \code{baseline.pt} و گراف در \code{baseline.onnx} ذخیره شدند. اجرای مستقیم رابط خط فرمان فریم‌ورک با فایل‌های مدل و دیتاست همین دقت آزمون را به دست داد.
+
+\reportmodel{هرس پس از آموزش و حین آموزش}
+
+هر دو روش از وزن‌های مدل پایه شروع شدند. از هرس \lr{L1 unstructured} به‌صورت لایه‌به‌لایه روی وزن کانولوشن‌ها و لایهٔ خطی استفاده کردم. در هرس پس از آموزش، ماسک یک‌بار روی وزن‌های پایه اعمال شد. برای هرس حین آموزش، با حلقهٔ آموزش فریم‌ورک مدل را دو \lr{epoch} روی \lr{CUDA} با \lr{Adam}، نرخ یادگیری \lr{0.0001} و اندازهٔ دستهٔ ۱۲۸ تنظیم کردم. ماسک در پایان \lr{epoch} اول اعمال شد تا وزن‌های باقی‌مانده در \lr{epoch} دوم فرصت سازگاری داشته باشند.
+
+با \lr{seed} برابر ۴۲، از مجموعهٔ آموزش ۴۵٬۰۰۰ تصویر را برای \lr{fine-tuning} و ۵٬۰۰۰ تصویر را برای انتخاب نرخ هرس جدا کردم. این ۵٬۰۰۰ تصویر در تنظیم محلی استفاده نشدند و از مجموعهٔ آموزش اصلی وزن‌های آماده می‌آیند. دقت پایه روی آن‌ها \pct{99.94} بود و حد پذیرش \pct{98.94} در نظر گرفته شد. از بین نرخ‌های آزموده‌شده، بیشترین نرخ قبول‌شده برای هر روش انتخاب و سپس روی مجموعهٔ آزمون رسمی ارزیابی شد. جدول \ref{tab:cifar-pruning} نتیجه را نشان می‌دهد.
+
+\noindent\begin{minipage}{\linewidth}
+\begin{center}
+\small
+\reportcaption{دقت \lr{CIFAR-10} پیش و پس از هرس}\label{tab:cifar-pruning}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+روش & نرخ هرس & اعتبارسنجی & آموزش & آزمون & افت آزمون (واحد درصد) \\
+\midrule
+پایه & \pct{0} & \pct{99.94} & \pct{99.95} & \pct{92.59} & -- \\
+پس از آموزش & \pct{20} & \pct{99.84} & \pct{99.87} & \pct{92.12} & \lr{0.47} \\
+پس از آموزش & \pct{40} & \pct{92.26} & -- & -- & -- \\
+حین آموزش & \pct{20} & \pct{99.74} & -- & -- & -- \\
+حین آموزش & \pct{40} & \pct{99.48} & \pct{99.94} & \pct{92.21} & \lr{0.38} \\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{minipage}\par
+
+مدل‌های منتخب هر دو بالاتر از حد آزمون \pct{91.59} ماندند. از ۲۷۰٬۸۹۶ وزن مشمول هرس، در روش پس از آموزش ۵۴٬۱۸۰ و در روش حین آموزش ۱۰۸٬۳۶۱ وزن صفر شد. فایل‌های \code{pruned\_after.onnx} و \code{pruned\_during.onnx} مانند فایل پایه ۱٬۱۰۰٬۲۰۸ بایت بودند، زیرا وزن‌ها همچنان در قالب متراکم ذخیره شدند.
+
+\reportmodel{\lr{Static quantization} و اجرای \lr{C}}
+
+مدل منتخب هرس حین آموزش بیشترین تنکی را بین دو مدل قبول‌شده داشت. برای کالیبراسیون \lr{static quantization} آن از ۲۰۰ تصویر آموزش، ۲۰ تصویر از هر کلاس، استفاده کردم. هر دو فایل در \lr{ONNX Runtime} روی همان ۱۰٬۰۰۰ تصویر آزمون اجرا شدند. جدول \ref{tab:cifar-quant} نشان می‌دهد که حجم \lr{ONNX} حدود \pct{71.52} کمتر شد و دقت نسبت به مدل هرس‌شدهٔ \lr{FP32}، \lr{0.80} واحد درصد افت کرد. گراف کوانتیزه ۲۱ عملگر \code{QLinearConv} و یک \code{QGemm} داشت.
+
+\noindent\begin{minipage}{\linewidth}
+\begin{center}
+\small
+\reportcaption{اثر \lr{static quantization} بر حجم و دقت مدل هرس‌شدهٔ \lr{CIFAR-10}}\label{tab:cifar-quant}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+فایل & اندازه (بایت) & دقت آزمون \\
+\midrule
+\code{pruned\_during.onnx} & ۱٬۱۰۰٬۲۰۸ & \pct{92.21} \\
+\code{pruned\_during\_static.onnx} & ۳۱۳٬۳۳۹ & \pct{91.41} \\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{minipage}\par
+
+با \code{onnx2c} و بدون فعال کردن گزینهٔ کوانتیزیشن خود مبدل، فایل \code{pruned\_during\_static.c} را تولید کردم. برنامهٔ \code{main.c} تصویر اول آزمون را از \code{cifar10\_input.bin} خواند، تابع \code{entry} را اجرا کرد و از میان ۱۰ امتیاز، کلاس با بزرگ‌ترین امتیاز را چاپ کرد. برچسب واقعی، پیش‌بینی \lr{ONNX Runtime} و پیش‌بینی \lr{C} همگی کلاس ۳، یعنی گربه، بودند. بیشترین اختلاف مطلق امتیازها بین \lr{C} و \lr{ONNX Runtime} کوانتیزه روی همین تصویر حدود \lr{9.84} بود. دقت \pct{91.41} مربوط به آزمون کامل \lr{ONNX Runtime} است. خروجی برنامهٔ \lr{C} در \code{c\_output.txt} ذخیره شد.
+
+\reportsection{بخش سوم: اجرای جریان با یک \lr{Transformer} کوچک}
+
+مجموعه‌داده و مدل این بخش هنوز انتخاب و اجرا نشده‌اند. پس از اجرا باید نام مجموعه‌داده، روش \lr{tokenization}، طول دنباله، تعداد بلوک‌ها، تعداد کلاس‌ها و نتایج آموزش و ارزیابی ثبت شوند. گزارش این بخش همچنین باید مشخص کند روی کدام لایه‌های خطی هرس انجام شده، \lr{quantization} چه نتیجه‌ای داشته و تولید خروجی \lr{C} با چه نتیجه یا خطایی همراه بوده است.
+
+
+\reportsection{جمع‌بندی}
+در \lr{MNIST MLP} و \lr{CIFAR-10}، هرس تعداد وزن‌های غیرصفر را کم کرد، ولی حجم فایل متراکم \lr{ONNX} ثابت ماند. کوانتیزیشن در \lr{MNIST MLP} با تغییر اندک در دقت آزمون همراه بود. در \lr{CIFAR-10}، حجم مدل هرس‌شده تقریباً به ۲۸ درصد حجم اول رسید و دقت پس از کوانتیزیشن \lr{0.80} واحد درصد افت کرد. در \lr{Sine LSTM} نیز کاهش حجم با افزایش محسوس \lr{MSE} همراه بود. در اجراهای \lr{C} این گزارش، مقایسهٔ عددی برای یک ورودی نمونه انجام شد و اختلاف امتیازها با \lr{ONNX Runtime} در گزارش ثبت شد.
+
+\clearpage
+\reportsection{پیوست: دستورهای اجرا}
+دستورها برای \lr{PowerShell} نوشته شده‌اند. مسیرهای مطلق مربوط به محیط اجرای آزمایش هستند.
 \lstset{basicstyle=\linespread{1.08}\ttfamily\footnotesize,aboveskip=4pt,belowskip=4pt}
+\subsection*{اجرای \lr{MNIST MLP}}
+دستور پایه و دو دستور هرس از پوشهٔ \code{EAIoT-Frontend} اجرا شدند.
+\begin{latin}
+\begin{lstlisting}
+& ./.venv-cuda/Scripts/python.exe -u main.py `
+  --model-file models/mnist_mlp.py --dataset-file datasets/mnist.py `
+  --data-path 'C:/UNI/Embedded AI/Assignments/Assignment1/data' `
+  --train true --epochs 5 --classification true --device cuda `
+  --prune none --quantize none --output-dir `
+  'C:/UNI/Embedded AI/Assignments/Assignment1/output/eaiot_mlp_baseline'
+\end{lstlisting}
+\end{latin}
 \begin{latin}
 \begin{lstlisting}
 $common = @(
@@ -169,58 +389,13 @@ $out = 'C:/UNI/Embedded AI/Assignments/Assignment1/output'
   --output-dir "$out/eaiot_mlp_pruning_20/during"
 \end{lstlisting}
 \end{latin}
-
-دستور مقایسهٔ همتا از پوشهٔ \code{Assignment1} اجرا شد. فایل \code{paired\_metrics.json} دقت هر \lr{seed} و کنترل ترتیب نمونه‌ها را ثبت می‌کند.
-
+دستورهای مقایسهٔ همتا، جست‌وجوی نرخ هرس و ساخت فایل‌های \lr{ONNX} از پوشهٔ \code{Assignment1} اجرا شدند.
 \begin{latin}
 \begin{lstlisting}
 & '../../EAIoT-Frontend/.venv-cuda/Scripts/python.exe' -u `
   run_mlp_paired_study.py --framework-dir '../../EAIoT-Frontend'
 \end{lstlisting}
 \end{latin}
-
-\subsubsection*{\lr{\persianfont ۱.۵} تعیین بیشترین مقدار آزموده‌شدهٔ هرس}
-
-برای انتخاب نرخ هرس، با \lr{seed} برابر ۴۲، ۵٬۰۰۰ تصویر را از مجموعهٔ آموزش \lr{MNIST} برای اعتبارسنجی کنار گذاشتم. مدل پایه و همهٔ مدل‌های هرس حین آموزش با ۵۵٬۰۰۰ تصویر باقی‌مانده، وزن اولیهٔ یکسان و ترتیب دسته‌های یکسان در پنج \lr{epoch} آموزش دیدند. در روش پس از آموزش، هر نرخ را روی یک کپی از همان مدل پایه اعمال کردم. انتخاب نرخ فقط با دقت اعتبارسنجی انجام شد و در پایان، مدل پایه و مدل منتخب هر روش را روی ۱۰٬۰۰۰ تصویر آزمون سنجیدم.
-
-جست‌وجو از \pct{20} شروع شد. نرخ‌های \pct{30} تا \pct{90} با گام ۱۰ واحد درصد و نرخ \pct{99} را بررسی کردم. پس از تعیین آخرین نرخِ قبول‌شده در این مرحله، فاصلهٔ تا نرخ بعدی را با گام‌های کوچک‌تر بررسی کردم. حد قبول برابر با دقت اعتبارسنجی مدل پایه منهای \lr{0.5} واحد درصد بود.
-
-\begin{center}
-\small
-\begin{tabular}{@{}lcccc@{}}
-\toprule
-روش & نرخ منتخب & دقت اعتبارسنجی & دقت آزمون & تغییر آزمون (واحد درصد) \\
-\midrule
-مدل پایهٔ این آزمایش & \pct{0} & \pct{96.24} & \pct{96.60} & -- \\
-هرس پس از آموزش & \pct{50} & \pct{95.80} & \pct{96.04} & \lr{$-0.56$} \\
-هرس حین آموزش & \pct{95} & \pct{96.00} & \pct{96.43} & \lr{$-0.17$} \\
-\bottomrule
-\end{tabular}
-\end{center}
-
-حد اعتبارسنجی \pct{95.74} بود. برای هرس پس از آموزش، نرخ بعدیِ آزموده‌شده یعنی \pct{51} دقت \pct{95.32} داشت. برای هرس حین آموزش، نرخ \pct{96} به \pct{95.26} رسید. نرخ \pct{50} در اعتبارسنجی قبول شد، اما افت آزمون آن \lr{0.56} واحد درصد بود و از حد آزمون \pct{96.10} عبور نکرد. نرخ \pct{95} شرط افت را در هر دو مجموعه برآورده کرد. نرخ‌ها پس از مشاهدهٔ نتیجهٔ آزمون تغییر داده نشدند.
-
-\newpage
-\subsubsection*{\lr{\persianfont ۱.۶} مقایسهٔ مدل هرس‌شده و خروجی‌های \lr{quantization}}
-
-مدل هرس حین آموزش با نرخ \pct{95} را به \code{pruned\_fp32.onnx} تبدیل کردم و هر دو خروجی را از همین فایل ساختم. در \lr{dynamic quantization}، مقیاس و نقطهٔ صفر فعال‌سازی‌ها هنگام استنتاج محاسبه می‌شوند. در \lr{static quantization}، این پارامترها با ۲۰ تصویر از هر کلاس، در مجموع ۲۰۰ تصویر از بخش آموزش، کالیبره شدند. دقت هر سه فایل روی همان ۱۰٬۰۰۰ تصویر آزمون و با \lr{CPUExecutionProvider} در \lr{ONNX Runtime} اندازه‌گیری شد.
-
-\begin{center}
-\small
-\begin{tabular}{@{}lccc@{}}
-\toprule
-فایل & اندازه (بایت) & دقت آزمون & نوع وزن لایه‌های خطی \\
-\midrule
-\code{pruned\_fp32.onnx} & ۹۴۲٬۲۷۶ & \pct{96.43} & \lr{float32} \\
-\code{pruned\_dynamic.onnx} & ۲۴۱٬۷۲۶ & \pct{96.43} & \lr{int8} \\
-\code{pruned\_static.onnx} & ۲۴۰٬۹۶۷ & \pct{96.45} & \lr{int8} \\
-\bottomrule
-\end{tabular}
-\end{center}
-
-در \lr{Netron}، گراف \lr{FP32} سه گره \code{Gemm} داشت. در مدل \lr{dynamic}، این گره‌ها با سه \code{DynamicQuantizeLinear} و سه \code{MatMulInteger} جایگزین شدند. گره‌های \code{Cast}، \code{Mul} و \code{Add} خروجی را مقیاس‌دهی می‌کنند و بایاس را اضافه می‌کنند. در مدل \lr{static}، برای هر لایهٔ خطی زنجیرهٔ \code{QuantizeLinear}، \code{QGemm} و \code{DequantizeLinear} دیده شد. هر سه گراف یک \code{Flatten} و دو \code{Relu} دارند. اندازهٔ هر فایل کوانتیزه حدود \pct{74} کمتر از فایل \lr{FP32} بود.
-
-دستور اجرای این مرحله از پوشهٔ \code{Assignment1} آمده است. نرخ‌های آزموده‌شده، دقت‌ها و شمار عملگرها در \code{metrics.json} ثبت شده‌اند.
 \begin{latin}
 \begin{lstlisting}
 & '../../EAIoT-Frontend/.venv-cuda/Scripts/python.exe' -u `
@@ -229,40 +404,9 @@ $out = 'C:/UNI/Embedded AI/Assignments/Assignment1/output'
 \end{lstlisting}
 \end{latin}
 
-\newpage
-\subsection*{۲. اجرای مدل \lr{MNIST CNN}}
-\subsubsection*{\lr{\persianfont ۲.۱} آموزش، هرس و \lr{static quantization}}
-
-مدل آمادهٔ \lr{CNN} را روی \lr{MNIST} برای مسئلهٔ دسته‌بندی ۱۰ کلاس اجرا کردم. به‌جای تبدیل مستقیم تصویر به بردار، دو لایهٔ \lr{Conv2d} با ۱۶ و ۳۲ کانال و فیلترهای \lr{$3\times3$} روی تصویر اعمال می‌شوند. بعد از هر کانولوشن، \lr{ReLU} و \lr{MaxPool} قرار دارد. خروجی دومین \lr{MaxPool} به بردار ۱۵۶۸تایی تبدیل می‌شود و دو لایهٔ خطی با ۱۲۸ و ۱۰ خروجی روی آن اعمال می‌شوند. مدل پایه پنج \lr{epoch} روی \lr{CUDA} آموزش دید و روی ۱۰٬۰۰۰ تصویر آزمون به دقت \pct{98.90} رسید.
-
-پس از آموزش، با روش \lr{L1 unstructured} به‌صورت لایه‌به‌لایه \pct{20} از وزن‌های لایه‌های کانولوشن و خطی را هرس کردم. از ۲۰۶٬۷۳۶ وزن، ۴۱٬۳۴۸ وزن صفر شد و دقت به \pct{98.81} رسید. برای \lr{static quantization}، پارامترهای فعال‌سازی با ۲۰۰ تصویر از بخش آموزش کالیبره شدند. دقت دو فایل \lr{ONNX} مدل هرس‌شده روی کل مجموعهٔ آزمون، با \lr{ONNX Runtime} روی \lr{CPU} به دست آمد.
-
-\begin{center}
-\small
-\begin{tabular}{@{}lcl@{}}
-\toprule
-مرحله & دقت آزمون & فایل‌های خروجی \\
-\midrule
-مدل پایه & \pct{98.90} & \code{mnist\_cnn.pt}، \code{mnist\_cnn.onnx} \\
-هرس پس از آموزش & \pct{98.81} & \code{mnist\_cnn\_pruned.pt}، \code{mnist\_cnn\_pruned.onnx} \\
-\lr{static quantization} & \pct{98.85} & \code{mnist\_cnn\_pruned\_quant.onnx} \\
-\bottomrule
-\end{tabular}
-\end{center}
-
-اندازهٔ فایل \lr{ONNX} هرس‌شده از ۸۳۰٬۱۶۴ بایت با \lr{quantization} به ۲۱۳٬۷۶۹ بایت رسید.
-
-\subsubsection*{\lr{\persianfont ۲.۲} تبدیل به \lr{C} و اجرای ورودی نمونه}
-
-\code{onnx2c} را از مسیر \code{onnx2c/build} در پوشهٔ اصلی ابزار اجرا کردم. تبدیل فایل \lr{ONNX} هرس‌شده، یک بار پیش و یک بار پس از \lr{quantization}، با \code{--quant-c false} انجام شد. خروجی‌ها \code{mnist\_cnn\_pruned.c} و \code{mnist\_cnn\_pruned\_quant.c} بودند. در هر دو اجرا، فریم‌ورک همان ورودی \code{mnist\_input.bin} را تولید کرد که شامل اولین تصویر آزمون به‌شکل \lr{$1\times1\times28\times28$} و با نوع \lr{float32} است.
-
-فایل \code{main.c} را برای خواندن ورودی، فراخوانی تابع \code{entry} و چاپ کلاس پیش‌بینی‌شده نوشتم. آن را جداگانه با هر فایل تولیدشده کامپایل و اجرا کردم. برچسب واقعی تصویر ۷ بود و هر دو برنامهٔ \lr{C} نیز ۷ را پیش‌بینی کردند. حداکثر اختلاف امتیازهای خروجی با فایل \lr{ONNX} متناظر در این نمونه، برای مدل \lr{FP32} حدود \lr{$1.93\times10^{-6}$} و برای مدل \lr{static} حدود \lr{1.19} بود. در پیاده‌سازی \code{onnx2c}، عملگرهای \code{QLinearConv} و \code{QGemm} حاصل جمع صحیح ۳۲ بیتی را مستقیماً برای تبدیل به اعشاری نگه می‌دارند. این تفاوت در محاسبه می‌تواند اختلاف امتیازها را توضیح دهد.
-
-\newpage
-\subsubsection*{\lr{\persianfont ۲.۳} دستورهای اجرا}
-
-دستورهای آموزش، هرس و تبدیل را از پوشهٔ \code{EAIoT-Frontend} در \lr{PowerShell} اجرا کردم.
-
+\clearpage
+\subsection*{اجرای \lr{MNIST CNN}}
+آموزش، هرس و تولید فایل \lr{C} از پوشهٔ \code{EAIoT-Frontend} انجام شد.
 \begin{latin}
 \begin{lstlisting}
 $env:PROJECT_ROOT = 'C:/UNI/Embedded AI/Assignments/Assignment1'
@@ -287,8 +431,7 @@ $convert = @('--onnx-path', "$r/pruned/mnist_cnn_pruned.onnx",
   --quantize static --output-dir "$r/static"
 \end{lstlisting}
 \end{latin}
-
-دستورهای کامپایل و اجرا از پوشهٔ \code{Assignment1} به‌صورت زیر بودند.
+کامپایل و اجرای برنامه‌ها از پوشهٔ \code{Assignment1} انجام شد.
 \begin{latin}
 \begin{lstlisting}
 $r = 'output/eaiot_mnist_cnn'
@@ -301,35 +444,8 @@ gcc -std=c11 -O2 mnist_cnn/main.c "$r/static/mnist_cnn_pruned_quant.c" `
 \end{lstlisting}
 \end{latin}
 
-\newpage
-\subsection*{۳. اجرای مدل \lr{Sine LSTM}}
-\subsubsection*{\lr{\persianfont ۳.۱} پیش‌بینی و روند خطا}
-
-مدل آمادهٔ \lr{LSTM} با ۱۰۰ مؤلفه در حالت پنهان، ۱۲ مقدار پیاپی از موج سینوسی را می‌گیرد و با یک لایهٔ خطی مقدار نمونهٔ بعدی را پیش‌بینی می‌کند. خروجی برای هر دنباله یک عدد اعشاری با شکل \lr{$1\times1$} است. چون مقدار هدف پیوسته است، از \lr{regression} و معیار \lr{MSE} استفاده کردم. دقت دسته‌بندی به برچسب‌های گسسته نیاز دارد و اندازهٔ اختلاف بین پیش‌بینی و مقدار واقعی را نشان نمی‌دهد.
-
-دادهٔ مصنوعی با کلاس آمادهٔ فریم‌ورک از موج سینوسی با نویز گاوسی \lr{$\sigma=0.05$} ساخته شد. تقسیم زمانی به ۱۹٬۱۸۸ پنجرهٔ آموزش و ۴٬۷۸۸ پنجرهٔ آزمون انجامید. پنجره‌هایی که از مرز تقسیم عبور می‌کردند کنار گذاشته شدند. مدل پنج \lr{epoch} روی \lr{CUDA} با \lr{Adam}، نرخ یادگیری \lr{0.001} و اندازهٔ دستهٔ ۶۴ آموزش دید.
-
-\begin{center}
-\small
-\begin{tabular}{@{}lccccc@{}}
-\toprule
-\lr{epoch} & ۱ & ۲ & ۳ & ۴ & ۵ \\
-\midrule
-\lr{MSE} آموزش & \lr{0.002882} & \lr{0.003028} & \lr{0.002794} & \lr{0.002773} & \lr{0.002998} \\
-\lr{MSE} آزمون & \lr{0.002882} & \lr{0.003145} & \lr{0.002923} & \lr{0.002741} & \lr{0.002806} \\
-\bottomrule
-\end{tabular}
-\end{center}
-
-خطا پس از \lr{epoch} اول در محدودهٔ \lr{0.0027} تا \lr{0.0032} نوسان داشت. کمترین خطای آزمون در \lr{epoch} چهارم به دست آمد. برای مرحلهٔ تبدیل، وزن‌های پایان \lr{epoch} پنجم در \code{sine\_lstm.pt} ذخیره شدند.
-
-\subsubsection*{\lr{\persianfont ۳.۲} \lr{static quantization} و اجرای \lr{C}}
-
-برای خروجی \lr{ONNX} از تبدیل سلول \lr{LSTM} به عملگرهای خطی و توابع فعال‌سازی در فریم‌ورک استفاده کردم. نسخهٔ \lr{FP32} با نام \code{sine\_lstm.onnx}، حجم ۲۱۲٬۵۰۲ بایت و \lr{MSE} آزمون \lr{0.002806} داشت. کالیبراسیون \lr{static quantization} با ۲۰۰ پنجرهٔ بخش آموزش انجام شد. حجم \code{sine\_lstm\_static.onnx} به ۱۱۶٬۶۳۴ بایت رسید و \lr{MSE} آزمون به \lr{0.058520} افزایش یافت.
-
-فایل کوانتیزه‌شده با \code{onnx2c} به \code{sine\_lstm\_static.c} تبدیل شد و به همراه \code{main.c} کامپایل شد. برنامه ۱۲ مقدار \lr{float32} را از اولین پنجرهٔ آزمون در \code{sine\_input.bin} می‌خواند. برای همین ورودی، مقدار واقعی \lr{$-0.521411$} بود. خروجی \lr{ONNX Runtime} پیش و پس از \lr{quantization} به‌ترتیب \lr{$-0.592081$} و \lr{$-0.903184$} و خروجی برنامهٔ \lr{C} برابر \lr{$-0.319457$} بود. مقدار \lr{C} روی همین یک نمونه ثبت شد و حدود \lr{0.584} با خروجی \lr{ONNX Runtime} برای مدل کوانتیزه اختلاف داشت.
-
-دستورهای اجرا از پوشهٔ \code{Assignment1} در \lr{PowerShell} در ادامه آمده‌اند. فایل \code{metrics.json} روند خطا و مقادیر آزمون را ثبت می‌کند.
+\subsection*{اجرای \lr{Sine LSTM}}
+این دستورها از پوشهٔ \code{Assignment1} اجرا شدند.
 \begin{latin}
 \begin{lstlisting}
 $r = 'output/eaiot_sine_lstm'
@@ -341,12 +457,45 @@ gcc -std=c11 -O2 sine_lstm/main.c "$r/sine_lstm_static.c" `
 \end{lstlisting}
 \end{latin}
 
-\section*{بخش دوم: اضافه کردن یک \lr{CNN} جدید برای دیتاست \lr{CIFAR-10}}
+\clearpage
+\subsection*{اجرای \lr{CIFAR-10 CNN}}
+دستورها را از پوشهٔ \code{Assignment1} اجرا کردم. اجرای \code{baseline} دقت و فایل‌های مدل پایه را ثبت می‌کند. مرحلهٔ \code{prune} نرخ‌ها را می‌سنجد و دو مدل منتخب را ذخیره می‌کند. اسکریپت \code{deploy.py} مدل منتخب برای استقرار را کوانتیزه می‌کند و پس از تولید فایل \lr{C}، آن را با \lr{GCC} کامپایل و با ورودی تولیدشده اجرا می‌کند.
 
-این بخش هنوز اجرا نشده است. صورت تمرین برای تصاویر رنگی \lr{$32\times32$} و ۱۰ کلاس، معماری و تعداد لایه‌ها، آماده‌سازی داده‌ها و تفکیک آموزش و آزمون، ابعاد ورودی و تعداد کلاس‌های خروجی را می‌خواهد. دقت هدف \pct{90} یا بیشتر است. پس از ثبت نتایج آموزش و آزمون باید اثر هر دو روش هرس با سقف افت یک واحد درصد، اثر \lr{static quantization} بر حجم فایل، و نتیجهٔ اجرای \lr{C} گزارش شود.
+\begin{latin}
+\begin{lstlisting}
+$py = '../../EAIoT-Frontend/.venv-cuda/Scripts/python.exe'
+$framework = '../../EAIoT-Frontend'
+$r = 'output/eaiot_cifar10'
+& $py -u cifar10_cnn/run.py baseline --framework-dir $framework --output-dir $r
+& $py -u cifar10_cnn/run.py prune --framework-dir $framework --output-dir $r
+& $py -u cifar10_cnn/deploy.py --framework-dir $framework --output-dir $r
+\end{lstlisting}
+\end{latin}
 
-\section*{بخش سوم: اجرای جریان با یک \lr{Transformer} کوچک}
+دستور زیر رابط خط فرمان فریم‌ورک را با وزن ذخیره‌شدهٔ مدل پایه اجرا می‌کند.
+\begin{latin}
+\begin{lstlisting}
+& $py -u "$framework/main.py" --model-file cifar10_cnn/model.py `
+  --dataset-file cifar10_cnn/dataset.py --data-path data `
+  --weights-path "$r/baseline.pt" --train false --classification true `
+  --device cuda --prune none --quantize none --batch-size 128 `
+  --test-batch-size 256 --output-dir "$r/cli_baseline"
+\end{lstlisting}
+\end{latin}
 
-مجموعه‌داده و مدل این بخش هنوز انتخاب و اجرا نشده‌اند. پس از اجرا باید نام مجموعه‌داده، روش \lr{tokenization}، طول دنباله، تعداد بلوک‌ها، تعداد کلاس‌ها و نتایج آموزش و ارزیابی ثبت شوند. گزارش این بخش همچنین باید مشخص کند روی کدام لایه‌های خطی هرس انجام شده، \lr{quantization} چه نتیجه‌ای داشته و تولید خروجی \lr{C} با چه نتیجه یا خطایی همراه بوده است.
+برای بررسی هرس حین آموزش از رابط خط فرمان، مدل پایه را بارگذاری کردم و گزینهٔ \code{--train true} را فعال کردم. در این اجرای جداگانه، فریم‌ورک از تمام ۵۰٬۰۰۰ تصویر آموزش استفاده کرد. دقت آزمون به \pct{92.22} رسید. نتایج جدول \ref{tab:cifar-pruning} از اجرای دارای تقسیم اعتبارسنجی به دست آمده‌اند.
+\begin{latin}
+\begin{lstlisting}
+& $py -u "$framework/main.py" --model-file cifar10_cnn/model.py `
+  --dataset-file cifar10_cnn/dataset.py --data-path data `
+  --weights-path "$r/baseline.pt" --train true --classification true `
+  --device cuda --epochs 2 --learning-rate 0.0001 --batch-size 128 `
+  --test-batch-size 256 --prune during --prune-amount 0.4 `
+  --prune-start-epoch 1 --prune-frequency 2 --quantize none `
+  --output-dir "$r/cli_during"
+\end{lstlisting}
+\end{latin}
+
+فایل‌های نتایج در پوشهٔ خروجی شامل \code{baseline.json}، \code{pruning.json} و \code{deployment.json} هستند.
 
 \end{document}
