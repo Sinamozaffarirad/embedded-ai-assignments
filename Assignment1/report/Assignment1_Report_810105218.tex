@@ -16,12 +16,12 @@
 \hypersetup{pdftitle={گزارش تمرین اول هوش مصنوعی نهفته},pdfauthor={سینا مظفری‌راد}}
 \setlength{\parindent}{0pt}
 \setlength{\parskip}{4pt}
-\linespread{1.08}
+\linespread{1.15}
 \setlength{\emergencystretch}{2em}
 \graphicspath{{./}}
 
 \lstset{
-  basicstyle=\ttfamily\small,
+  basicstyle=\linespread{1.08}\ttfamily\small,
   backgroundcolor=\color{codebg},
   columns=fullflexible,
   keepspaces=true,
@@ -57,7 +57,7 @@
   {\Large\bfseries\textcolor{phaseblue}{گزارش تمرین شمارهٔ ۱}}\\[4pt]
   {\large آموزش، هرس و آماده‌سازی مدل برای سامانه‌های نهفته}
 \end{center}
-\noindent نام و نام خانوادگی: سینا مظفری‌راد \hfill شمارهٔ دانشجویی: ۸۱۰۱۰۵۲۱۸
+\noindent نام و نام خانوادگی: سینا مظفری‌ راد \hfill شمارهٔ دانشجویی: ۸۱۰۱۰۵۲۱۸
 
 \section*{بخش اول: اجرای مدل‌های آمادهٔ فریم‌ورک}
 \subsection*{۱. اجرای مدل \lr{MNIST MLP}}
@@ -146,7 +146,7 @@
 
 اسکریپت \code{run\_mlp\_pruning.py} هر دو حالت را با رابط خط فرمان فریم‌ورک اجرا کرد. دستورهای معادل برای \lr{PowerShell} از پوشهٔ \code{EAIoT-Frontend} در ادامه آمده‌اند.
 
-\lstset{basicstyle=\ttfamily\footnotesize,aboveskip=4pt,belowskip=4pt}
+\lstset{basicstyle=\linespread{1.08}\ttfamily\footnotesize,aboveskip=4pt,belowskip=4pt}
 \begin{latin}
 \begin{lstlisting}
 $common = @(
@@ -229,9 +229,117 @@ $out = 'C:/UNI/Embedded AI/Assignments/Assignment1/output'
 \end{lstlisting}
 \end{latin}
 
-\textbf{۲. مدل \lr{MNIST CNN}.} این اجرای دسته‌بندی هنوز باقی مانده است. علاوه بر دستور، تعداد \lr{epoch}ها، دقت و فایل‌ها، باید نتیجهٔ هرس و \lr{static quantization} ثبت شود. پیش و پس از \lr{quantization}، خروجی \lr{C} باید با \code{--quant-c false} ساخته و با \code{main.c} و ورودی نمونه اجرا شود.
+\newpage
+\subsection*{۲. اجرای مدل \lr{MNIST CNN}}
+\subsubsection*{\lr{\persianfont ۲.۱} آموزش، هرس و \lr{static quantization}}
 
-\textbf{۳. مدل \lr{Sine LSTM}.} این اجرای رگرسیون هنوز باقی مانده است. خروجی مدل مقدار پیوسته است و معیار گزارش \lr{MSE} است. دستور، تعداد \lr{epoch}ها، روند خطا، نوع خروجی، فایل‌های حاصل از \lr{static quantization} و نتیجهٔ اجرای \lr{C} باید ثبت شوند.
+مدل آمادهٔ \lr{CNN} را روی \lr{MNIST} برای مسئلهٔ دسته‌بندی ۱۰ کلاس اجرا کردم. به‌جای تبدیل مستقیم تصویر به بردار، دو لایهٔ \lr{Conv2d} با ۱۶ و ۳۲ کانال و فیلترهای \lr{$3\times3$} روی تصویر اعمال می‌شوند. بعد از هر کانولوشن، \lr{ReLU} و \lr{MaxPool} قرار دارد. خروجی دومین \lr{MaxPool} به بردار ۱۵۶۸تایی تبدیل می‌شود و دو لایهٔ خطی با ۱۲۸ و ۱۰ خروجی روی آن اعمال می‌شوند. مدل پایه پنج \lr{epoch} روی \lr{CUDA} آموزش دید و روی ۱۰٬۰۰۰ تصویر آزمون به دقت \pct{98.90} رسید.
+
+پس از آموزش، با روش \lr{L1 unstructured} به‌صورت لایه‌به‌لایه \pct{20} از وزن‌های لایه‌های کانولوشن و خطی را هرس کردم. از ۲۰۶٬۷۳۶ وزن، ۴۱٬۳۴۸ وزن صفر شد و دقت به \pct{98.81} رسید. برای \lr{static quantization}، پارامترهای فعال‌سازی با ۲۰۰ تصویر از بخش آموزش کالیبره شدند. دقت دو فایل \lr{ONNX} مدل هرس‌شده روی کل مجموعهٔ آزمون، با \lr{ONNX Runtime} روی \lr{CPU} به دست آمد.
+
+\begin{center}
+\small
+\begin{tabular}{@{}lcl@{}}
+\toprule
+مرحله & دقت آزمون & فایل‌های خروجی \\
+\midrule
+مدل پایه & \pct{98.90} & \code{mnist\_cnn.pt}، \code{mnist\_cnn.onnx} \\
+هرس پس از آموزش & \pct{98.81} & \code{mnist\_cnn\_pruned.pt}، \code{mnist\_cnn\_pruned.onnx} \\
+\lr{static quantization} & \pct{98.85} & \code{mnist\_cnn\_pruned\_quant.onnx} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+اندازهٔ فایل \lr{ONNX} هرس‌شده از ۸۳۰٬۱۶۴ بایت با \lr{quantization} به ۲۱۳٬۷۶۹ بایت رسید.
+
+\subsubsection*{\lr{\persianfont ۲.۲} تبدیل به \lr{C} و اجرای ورودی نمونه}
+
+\code{onnx2c} را از مسیر \code{onnx2c/build} در پوشهٔ اصلی ابزار اجرا کردم. تبدیل فایل \lr{ONNX} هرس‌شده، یک بار پیش و یک بار پس از \lr{quantization}، با \code{--quant-c false} انجام شد. خروجی‌ها \code{mnist\_cnn\_pruned.c} و \code{mnist\_cnn\_pruned\_quant.c} بودند. در هر دو اجرا، فریم‌ورک همان ورودی \code{mnist\_input.bin} را تولید کرد که شامل اولین تصویر آزمون به‌شکل \lr{$1\times1\times28\times28$} و با نوع \lr{float32} است.
+
+فایل \code{main.c} را برای خواندن ورودی، فراخوانی تابع \code{entry} و چاپ کلاس پیش‌بینی‌شده نوشتم. آن را جداگانه با هر فایل تولیدشده کامپایل و اجرا کردم. برچسب واقعی تصویر ۷ بود و هر دو برنامهٔ \lr{C} نیز ۷ را پیش‌بینی کردند. حداکثر اختلاف امتیازهای خروجی با فایل \lr{ONNX} متناظر در این نمونه، برای مدل \lr{FP32} حدود \lr{$1.93\times10^{-6}$} و برای مدل \lr{static} حدود \lr{1.19} بود. در پیاده‌سازی \code{onnx2c}، عملگرهای \code{QLinearConv} و \code{QGemm} حاصل جمع صحیح ۳۲ بیتی را مستقیماً برای تبدیل به اعشاری نگه می‌دارند. این تفاوت در محاسبه می‌تواند اختلاف امتیازها را توضیح دهد.
+
+\newpage
+\subsubsection*{\lr{\persianfont ۲.۳} دستورهای اجرا}
+
+دستورهای آموزش، هرس و تبدیل را از پوشهٔ \code{EAIoT-Frontend} در \lr{PowerShell} اجرا کردم.
+
+\begin{latin}
+\begin{lstlisting}
+$env:PROJECT_ROOT = 'C:/UNI/Embedded AI/Assignments/Assignment1'
+$r = "$env:PROJECT_ROOT/output/eaiot_mnist_cnn"
+$data = @('--dataset-file', 'datasets/mnist.py',
+          '--data-path', "$env:PROJECT_ROOT/data")
+$cnn = @('--model-file', 'models/mnist_cnn.py',
+         '--classification', 'true', '--device', 'cuda')
+& ./.venv-cuda/Scripts/python.exe -u main.py @data @cnn `
+  --train true --epochs 5 --prune none --quantize none `
+  --output-dir "$r/baseline"
+& ./.venv-cuda/Scripts/python.exe -u main.py @data @cnn `
+  --train false --weights-path "$r/baseline/mnist_cnn.pt" `
+  --prune after --prune-amount 0.2 --prune-method l1_unstructured `
+  --prune-layers both --quantize none --output-dir "$r/pruned"
+$convert = @('--onnx-path', "$r/pruned/mnist_cnn_pruned.onnx",
+             '--export-c', '--quant-c', 'false',
+             '--onnx2c-executable', './onnx2c/build/onnx2c.exe')
+& ./.venv-cuda/Scripts/python.exe -u main.py @data @convert `
+  --quantize none --output-dir "$r/fp32"
+& ./.venv-cuda/Scripts/python.exe -u main.py @data @convert `
+  --quantize static --output-dir "$r/static"
+\end{lstlisting}
+\end{latin}
+
+دستورهای کامپایل و اجرا از پوشهٔ \code{Assignment1} به‌صورت زیر بودند.
+\begin{latin}
+\begin{lstlisting}
+$r = 'output/eaiot_mnist_cnn'
+gcc -std=c11 -O2 mnist_cnn/main.c "$r/fp32/mnist_cnn_pruned.c" `
+  -o "$r/fp32/mnist_cnn.exe" -lm
+& "$r/fp32/mnist_cnn.exe" "$r/fp32/mnist_input.bin"
+gcc -std=c11 -O2 mnist_cnn/main.c "$r/static/mnist_cnn_pruned_quant.c" `
+  -o "$r/static/mnist_cnn.exe" -lm
+& "$r/static/mnist_cnn.exe" "$r/static/mnist_input.bin"
+\end{lstlisting}
+\end{latin}
+
+\newpage
+\subsection*{۳. اجرای مدل \lr{Sine LSTM}}
+\subsubsection*{\lr{\persianfont ۳.۱} پیش‌بینی و روند خطا}
+
+مدل آمادهٔ \lr{LSTM} با ۱۰۰ مؤلفه در حالت پنهان، ۱۲ مقدار پیاپی از موج سینوسی را می‌گیرد و با یک لایهٔ خطی مقدار نمونهٔ بعدی را پیش‌بینی می‌کند. خروجی برای هر دنباله یک عدد اعشاری با شکل \lr{$1\times1$} است. چون مقدار هدف پیوسته است، از \lr{regression} و معیار \lr{MSE} استفاده کردم. دقت دسته‌بندی به برچسب‌های گسسته نیاز دارد و اندازهٔ اختلاف بین پیش‌بینی و مقدار واقعی را نشان نمی‌دهد.
+
+دادهٔ مصنوعی با کلاس آمادهٔ فریم‌ورک از موج سینوسی با نویز گاوسی \lr{$\sigma=0.05$} ساخته شد. تقسیم زمانی به ۱۹٬۱۸۸ پنجرهٔ آموزش و ۴٬۷۸۸ پنجرهٔ آزمون انجامید. پنجره‌هایی که از مرز تقسیم عبور می‌کردند کنار گذاشته شدند. مدل پنج \lr{epoch} روی \lr{CUDA} با \lr{Adam}، نرخ یادگیری \lr{0.001} و اندازهٔ دستهٔ ۶۴ آموزش دید.
+
+\begin{center}
+\small
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+\lr{epoch} & ۱ & ۲ & ۳ & ۴ & ۵ \\
+\midrule
+\lr{MSE} آموزش & \lr{0.002882} & \lr{0.003028} & \lr{0.002794} & \lr{0.002773} & \lr{0.002998} \\
+\lr{MSE} آزمون & \lr{0.002882} & \lr{0.003145} & \lr{0.002923} & \lr{0.002741} & \lr{0.002806} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+خطا پس از \lr{epoch} اول در محدودهٔ \lr{0.0027} تا \lr{0.0032} نوسان داشت. کمترین خطای آزمون در \lr{epoch} چهارم به دست آمد. برای مرحلهٔ تبدیل، وزن‌های پایان \lr{epoch} پنجم در \code{sine\_lstm.pt} ذخیره شدند.
+
+\subsubsection*{\lr{\persianfont ۳.۲} \lr{static quantization} و اجرای \lr{C}}
+
+برای خروجی \lr{ONNX} از تبدیل سلول \lr{LSTM} به عملگرهای خطی و توابع فعال‌سازی در فریم‌ورک استفاده کردم. نسخهٔ \lr{FP32} با نام \code{sine\_lstm.onnx}، حجم ۲۱۲٬۵۰۲ بایت و \lr{MSE} آزمون \lr{0.002806} داشت. کالیبراسیون \lr{static quantization} با ۲۰۰ پنجرهٔ بخش آموزش انجام شد. حجم \code{sine\_lstm\_static.onnx} به ۱۱۶٬۶۳۴ بایت رسید و \lr{MSE} آزمون به \lr{0.058520} افزایش یافت.
+
+فایل کوانتیزه‌شده با \code{onnx2c} به \code{sine\_lstm\_static.c} تبدیل شد و به همراه \code{main.c} کامپایل شد. برنامه ۱۲ مقدار \lr{float32} را از اولین پنجرهٔ آزمون در \code{sine\_input.bin} می‌خواند. برای همین ورودی، مقدار واقعی \lr{$-0.521411$} بود. خروجی \lr{ONNX Runtime} پیش و پس از \lr{quantization} به‌ترتیب \lr{$-0.592081$} و \lr{$-0.903184$} و خروجی برنامهٔ \lr{C} برابر \lr{$-0.319457$} بود. مقدار \lr{C} روی همین یک نمونه ثبت شد و حدود \lr{0.584} با خروجی \lr{ONNX Runtime} برای مدل کوانتیزه اختلاف داشت.
+
+دستورهای اجرا از پوشهٔ \code{Assignment1} در \lr{PowerShell} در ادامه آمده‌اند. فایل \code{metrics.json} روند خطا و مقادیر آزمون را ثبت می‌کند.
+\begin{latin}
+\begin{lstlisting}
+$r = 'output/eaiot_sine_lstm'
+& '../../EAIoT-Frontend/.venv-cuda/Scripts/python.exe' -u sine_lstm/run.py `
+  --framework-dir '../../EAIoT-Frontend' --output-dir $r
+gcc -std=c11 -O2 sine_lstm/main.c "$r/sine_lstm_static.c" `
+  -o "$r/sine_lstm.exe" -lm
+& "$r/sine_lstm.exe" "$r/sine_input.bin"
+\end{lstlisting}
+\end{latin}
 
 \section*{بخش دوم: اضافه کردن یک \lr{CNN} جدید برای دیتاست \lr{CIFAR-10}}
 
