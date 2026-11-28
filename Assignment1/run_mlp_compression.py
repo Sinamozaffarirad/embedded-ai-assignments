@@ -24,7 +24,11 @@ def main():
     parser = argparse.ArgumentParser(description="Select MNIST pruning rates and compare ONNX quantization.")
     parser.add_argument("--framework-dir", type=Path, required=True)
     parser.add_argument("--output-dir", type=Path, required=True)
+    parser.add_argument("--check-after-percent", type=int, metavar="PERCENT",
+                        help="Evaluate one post-training pruning rate and skip the sweep and export.")
     args = parser.parse_args()
+    if args.check_after_percent is not None and not 0 < args.check_after_percent < 100:
+        parser.error("--check-after-percent must be between 1 and 99.")
     output = args.output_dir.resolve()
     sys.path.insert(0, str(args.framework_dir.resolve()))
     from converters.export_onnx import export_to_onnx
@@ -87,10 +91,34 @@ def main():
             finalize_pruning(model, step)
         return model
 
+    def prune_after(model, amount):
+        pruned = deepcopy(model)
+        settings = replace(config, amount=amount)
+        apply_pruning(pruned, settings)
+        finalize_pruning(pruned, settings)
+        return pruned
+
     output.mkdir(parents=True, exist_ok=False)
     baseline = fit()
     baseline_correct = round(evaluate_classification(baseline, validation, device=device) * len(validation_ids))
     minimum_correct = baseline_correct - len(validation_ids) // 200
+    if args.check_after_percent is not None:
+        rate = args.check_after_percent
+        model = prune_after(baseline, rate / 100)
+        baseline_test_correct = round(evaluate_classification(baseline, testing, device=device) * len(test))
+        test_correct = round(evaluate_classification(model, testing, device=device) * len(test))
+        validation_correct = round(evaluate_classification(model, validation, device=device) * len(validation_ids))
+        minimum_test_correct = baseline_test_correct - len(test) // 200
+        metrics = {
+            "seed": SEED, "device": device, "train_size": len(fit_ids), "pruning_percent": rate,
+            "validation_size": len(validation_ids), "baseline_validation_correct": baseline_correct,
+            "validation_correct": validation_correct, "test_size": len(test),
+            "baseline_test_correct": baseline_test_correct, "test_correct": test_correct,
+            "minimum_test_correct": minimum_test_correct, "passed_test": test_correct >= minimum_test_correct,
+        }
+        (output / "metrics.json").write_text(json.dumps(metrics, indent=2) + "\n", encoding="utf-8")
+        print(json.dumps(metrics, indent=2))
+        return
     results = {}
     selected = {}
     for mode in ("after", "during"):
@@ -103,10 +131,7 @@ def main():
             amount = rate / 100
             print(f"{mode}: pruning {rate}%", flush=True)
             if mode == "after":
-                model = deepcopy(baseline)
-                settings = replace(config, amount=amount)
-                apply_pruning(model, settings)
-                finalize_pruning(model, settings)
+                model = prune_after(baseline, amount)
             else:
                 model = fit(amount)
             correct = round(evaluate_classification(model, validation, device=device) * len(validation_ids))
