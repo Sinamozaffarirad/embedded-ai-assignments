@@ -212,7 +212,17 @@
 
 در \lr{Netron}، گراف \lr{FP32} سه گره \code{Gemm} داشت. در مدل \lr{dynamic}، این گره‌ها با سه \code{DynamicQuantizeLinear} و سه \code{MatMulInteger} جایگزین شدند. گره‌های \code{Cast}، \code{Mul} و \code{Add} خروجی را مقیاس‌دهی می‌کنند و \lr{bias} را اضافه می‌کنند. در مدل \lr{static}، برای هر لایهٔ خطی زنجیرهٔ \code{QuantizeLinear}، \code{QGemm} و \code{DequantizeLinear} دیده شد. نرخ‌های بررسی‌شده و شمار عملگرها در \code{metrics.json} ثبت شده‌اند. هر سه گراف یک \code{Flatten} و دو \code{Relu} دارند. اندازهٔ هر خروجی \lr{INT8} حدود \pct{74} کمتر از فایل \lr{FP32} بود.
 
-\newpage
+شکل \ref{fig:mlp-netron} مسیر ورودی تا نخستین \lr{ReLU} را در هر سه فایل نشان می‌دهد. در این محدوده، یک \code{Gemm} در مدل \lr{FP32} با مسیر ضرب صحیح در نسخهٔ \lr{dynamic} و با \code{QGemm} در نسخهٔ \lr{static} قابل مقایسه است.
+
+\clearpage
+\begin{center}
+\includegraphics[width=\linewidth,height=0.86\textheight,keepaspectratio]{mnist_mlp_netron_comparison.png}\par
+\vspace{6pt}
+\refstepcounter{figure}\label{fig:mlp-netron}\textbf{شکل \thefigure.}
+مسیر لایهٔ خطی اول در سه گراف \lr{ONNX} مدل هرس‌شدهٔ \lr{MNIST MLP} در \lr{Netron}
+\end{center}
+
+\clearpage
 \reportmodel{۲. اجرای مدل \lr{MNIST CNN}}
 \reporttopic{\rtltopicnumber{۲}{۱} آموزش، هرس و \lr{static quantization}}
 
