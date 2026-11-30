@@ -1,0 +1,76 @@
+{
+  "pruning_mode": "during",
+  "calibration_examples": 200,
+  "test_examples": 10000,
+  "sample_index": 0,
+  "sample_label": 3,
+  "pruned_during.onnx": {
+    "bytes": 1100208,
+    "test_correct": 9221,
+    "test_accuracy": 0.9221,
+    "sample_logits": [
+      -2.7266595363616943,
+      0.20296914875507355,
+      -1.2615203857421875,
+      18.83896827697754,
+      -1.6326119899749756,
+      2.301389694213867,
+      -0.291010320186615,
+      -0.28621628880500793,
+      -2.2390329837799072,
+      0.3974621891975403
+    ],
+    "sample_prediction": 3,
+    "operators": {
+      "Conv": 21,
+      "Relu": 19,
+      "Add": 9,
+      "GlobalAveragePool": 1,
+      "Flatten": 1,
+      "Gemm": 1
+    }
+  },
+  "pruned_during_static.onnx": {
+    "bytes": 313339,
+    "test_correct": 9141,
+    "test_accuracy": 0.9141,
+    "sample_logits": [
+      -2.1531152725219727,
+      0.20505860447883606,
+      -1.025292992591858,
+      17.122392654418945,
+      -1.2303516864776611,
+      2.563232660293579,
+      -0.10252930223941803,
+      -0.512646496295929,
+      -2.4607033729553223,
+      -0.10252930223941803
+    ],
+    "sample_prediction": 3,
+    "operators": {
+      "QuantizeLinear": 20,
+      "QLinearConv": 21,
+      "DequantizeLinear": 22,
+      "Relu": 19,
+      "Add": 9,
+      "GlobalAveragePool": 1,
+      "Flatten": 1,
+      "QGemm": 1
+    }
+  },
+  "c_source": "pruned_during_static.c",
+  "c_prediction": 3,
+  "c_sample_logits": [
+    -2.54609275,
+    0.175187677,
+    -1.22727239,
+    18.7419662,
+    -1.71592855,
+    2.36731029,
+    -0.167279065,
+    -0.317782283,
+    -2.30595875,
+    0.339351237
+  ],
+  "c_max_logit_difference": 1.619573545581055
+}

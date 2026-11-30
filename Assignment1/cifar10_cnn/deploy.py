@@ -16,6 +16,9 @@ from torch.utils.data import DataLoader
 from dataset import calibration_samples, load_datasets
 from run import record
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from onnx2c_fix import untie_accumulator_params
+
 
 def evaluate_onnx(path, images, labels):
     graph = onnx.load(path)
@@ -55,7 +58,10 @@ def main():
     torch.set_num_threads(4)
     output = args.output_dir.resolve()
     pruning = json.loads((output / "pruning.json").read_text(encoding="utf-8"))
-    eligible = [mode for mode in ("after", "during") if pruning[mode]["passes_test_limit"]]
+    eligible = [mode for mode in ("after", "during")
+                if pruning[mode]["selected"]["validation_accuracy"] >= pruning["minimum_validation_accuracy"]]
+    if not eligible:
+        raise ValueError("No pruned model meets the validation accuracy threshold.")
     mode = max(eligible, key=lambda mode: pruning[mode]["selected"]["sparsity"])
     fp32 = output / f"pruned_{mode}.onnx"
     quantized = output / f"pruned_{mode}_static.onnx"
@@ -67,8 +73,10 @@ def main():
     sample = output / "cifar10_input.bin"
     images[:1].tofile(sample)
     source = quantized.with_suffix(".c")
+    converter_input = output / f"pruned_{mode}_static_onnx2c.onnx"
+    untie_accumulator_params(quantized, converter_input)
     default_converter = framework / "onnx2c/build/onnx2c.exe"
-    convert_to_c(str(quantized), str(source), onnx2c_executable=str(args.onnx2c or default_converter),
+    convert_to_c(str(converter_input), str(source), onnx2c_executable=str(args.onnx2c or default_converter),
                  quant=False)
     executable = output / "cifar10.exe"
     main_c = Path(__file__).with_name("main.c").resolve()

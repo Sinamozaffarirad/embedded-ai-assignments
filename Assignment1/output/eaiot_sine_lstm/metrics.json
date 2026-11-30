@@ -1,0 +1,46 @@
+{
+  "train_examples": 19188,
+  "test_examples": 4788,
+  "device": "cuda",
+  "history": [
+    {
+      "epoch": 1,
+      "train_mse": 0.002882379890365764,
+      "test_mse": 0.0028815501367201782
+    },
+    {
+      "epoch": 2,
+      "train_mse": 0.003027501361648835,
+      "test_mse": 0.0031454604564105457
+    },
+    {
+      "epoch": 3,
+      "train_mse": 0.002793977561559973,
+      "test_mse": 0.002923144287458538
+    },
+    {
+      "epoch": 4,
+      "train_mse": 0.0027731339716967384,
+      "test_mse": 0.0027405424026030125
+    },
+    {
+      "epoch": 5,
+      "train_mse": 0.002998029969410133,
+      "test_mse": 0.0028060374179669813
+    }
+  ],
+  "calibration_examples": 200,
+  "sample_target": -0.5214105248451233,
+  "onnx": {
+    "sine_lstm.onnx": {
+      "bytes": 212502,
+      "sample_prediction": -0.59208083152771,
+      "mse": 0.002806019579698368
+    },
+    "sine_lstm_static.onnx": {
+      "bytes": 116634,
+      "sample_prediction": -0.9031837582588196,
+      "mse": 0.058519615849208395
+    }
+  }
+}

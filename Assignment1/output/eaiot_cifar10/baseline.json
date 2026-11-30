@@ -1,0 +1,11 @@
+{
+  "checkpoint_url": "https://github.com/chenyaofo/pytorch-cifar-models/releases/download/resnet/cifar10_resnet20-4118986f.pt",
+  "device": "NVIDIA GeForce RTX 3060 Laptop GPU",
+  "local_epochs": 0,
+  "parameters": 272474,
+  "train_examples": 50000,
+  "test_examples": 10000,
+  "train_accuracy": 0.99946,
+  "test_accuracy": 0.9259,
+  "onnx_bytes": 1100208
+}

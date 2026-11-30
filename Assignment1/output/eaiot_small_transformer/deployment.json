@@ -1,0 +1,93 @@
+{
+  "test_examples": 500,
+  "pruned.onnx": {
+    "bytes": 573741,
+    "test_correct": 411,
+    "test_accuracy": 0.822,
+    "sample_logits": [
+      -2.619859218597412,
+      -1.4024581909179688,
+      -2.337127685546875,
+      -0.9855082035064697,
+      0.6705909371376038,
+      7.3905487060546875
+    ],
+    "sample_prediction": 5,
+    "operators": {
+      "Constant": 4,
+      "Gather": 2,
+      "Add": 15,
+      "Equal": 1,
+      "Cast": 1,
+      "Unsqueeze": 1,
+      "Mul": 7,
+      "Reshape": 12,
+      "Gemm": 9,
+      "Transpose": 6,
+      "Split": 2,
+      "Squeeze": 6,
+      "MatMul": 4,
+      "Softmax": 2,
+      "ReduceMean": 8,
+      "Sub": 4,
+      "Pow": 4,
+      "Sqrt": 4,
+      "Div": 4,
+      "Relu": 2
+    }
+  },
+  "pruned_dynamic.onnx": {
+    "bytes": 469289,
+    "test_correct": 412,
+    "test_accuracy": 0.824,
+    "sample_logits": [
+      -2.665834665298462,
+      -1.4078054428100586,
+      -2.2870657444000244,
+      -1.021803617477417,
+      0.6984549164772034,
+      7.185068607330322
+    ],
+    "sample_prediction": 5,
+    "operators": {
+      "Constant": 4,
+      "Equal": 1,
+      "Gather": 2,
+      "Cast": 10,
+      "Add": 24,
+      "Unsqueeze": 1,
+      "Reshape": 12,
+      "Mul": 25,
+      "DynamicQuantizeLinear": 9,
+      "MatMulInteger": 9,
+      "Transpose": 6,
+      "Split": 2,
+      "Squeeze": 6,
+      "MatMul": 4,
+      "Softmax": 2,
+      "ReduceMean": 8,
+      "Sub": 4,
+      "Pow": 4,
+      "Sqrt": 4,
+      "Div": 4,
+      "Relu": 2
+    }
+  },
+  "c": {
+    "source": "pruned_dynamic.c",
+    "sample_index": 0,
+    "sample_label": 5,
+    "sample_class": "NUM",
+    "prediction": 5,
+    "prediction_class": "NUM",
+    "sample_logits": [
+      -2.60477471,
+      -1.41267967,
+      -2.32098961,
+      -0.982295275,
+      0.662024736,
+      7.38448191
+    ],
+    "max_logit_difference": 0.1994133026696776
+  }
+}

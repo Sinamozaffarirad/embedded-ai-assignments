@@ -1,0 +1,41 @@
+{
+  "mnist_cnn_fp32": {
+    "c_source": "output\\eaiot_mnist_cnn\\fp32\\mnist_cnn_pruned.c",
+    "test_examples": 10000,
+    "c_correct": 9881,
+    "c_accuracy": 0.9881,
+    "onnx_correct": 9881,
+    "onnx_accuracy": 0.9881
+  },
+  "mnist_cnn_static": {
+    "c_source": "output\\eaiot_mnist_cnn\\static\\mnist_cnn_pruned_quant.c",
+    "test_examples": 10000,
+    "c_correct": 9880,
+    "c_accuracy": 0.988,
+    "onnx_correct": 9885,
+    "onnx_accuracy": 0.9885
+  },
+  "cifar10_static": {
+    "c_source": "output\\eaiot_cifar10\\pruned_during_static.c",
+    "test_examples": 10000,
+    "c_correct": 9212,
+    "c_accuracy": 0.9212,
+    "onnx_correct": 9141,
+    "onnx_accuracy": 0.9141
+  },
+  "transformer_dynamic": {
+    "c_source": "output\\eaiot_small_transformer\\pruned_dynamic.c",
+    "test_examples": 500,
+    "c_correct": 411,
+    "c_accuracy": 0.822,
+    "onnx_correct": 412,
+    "onnx_accuracy": 0.824
+  },
+  "sine_lstm_static": {
+    "c_source": "output/eaiot_sine_lstm/sine_lstm_static.c",
+    "test_examples": 4788,
+    "c_mse": 0.10637732356343245,
+    "onnx_static_mse": 0.058519615849208395,
+    "onnx_fp32_mse": 0.002806019579698368
+  }
+}

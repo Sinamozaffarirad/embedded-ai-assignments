@@ -1,0 +1,36 @@
+{
+  "targets": [
+    "encoder.0.ffn_in",
+    "encoder.0.ffn_out",
+    "encoder.1.ffn_in",
+    "encoder.1.ffn_out"
+  ],
+  "trials": [
+    {
+      "amount": 0.2,
+      "validation_accuracy": 0.7954545454545454,
+      "zeros": 3688,
+      "weights": 18432,
+      "sparsity": 0.20008680555555555
+    },
+    {
+      "amount": 0.4,
+      "validation_accuracy": 0.7987012987012987,
+      "zeros": 7372,
+      "weights": 18432,
+      "sparsity": 0.3999565972222222
+    }
+  ],
+  "minimum_validation_accuracy": 0.7854545454545454,
+  "meets_validation_limit": true,
+  "selected": {
+    "amount": 0.4,
+    "validation_accuracy": 0.7987012987012987,
+    "zeros": 7372,
+    "weights": 18432,
+    "sparsity": 0.3999565972222222
+  },
+  "train_accuracy": 0.9830813534917207,
+  "test_accuracy": 0.822,
+  "test_change_pp": -0.6000000000000005
+}

@@ -1,0 +1,72 @@
+{
+  "seed": 42,
+  "finetune_examples": 45000,
+  "validation_examples": 5000,
+  "baseline_validation_accuracy": 0.9994,
+  "minimum_validation_accuracy": 0.9894,
+  "baseline_test_accuracy": 0.9259,
+  "minimum_test_accuracy": 0.9158999999999999,
+  "finetune_epochs": 2,
+  "finetune_learning_rate": 0.0001,
+  "finetune_batch_size": 128,
+  "after": {
+    "trials": [
+      {
+        "amount": 0.2,
+        "validation_accuracy": 0.9984,
+        "zeros": 54180,
+        "weights": 270896,
+        "sparsity": 0.2000029531628374
+      },
+      {
+        "amount": 0.4,
+        "validation_accuracy": 0.9226,
+        "zeros": 108361,
+        "weights": 270896,
+        "sparsity": 0.40000959777922157
+      }
+    ],
+    "selected": {
+      "amount": 0.2,
+      "validation_accuracy": 0.9984,
+      "zeros": 54180,
+      "weights": 270896,
+      "sparsity": 0.2000029531628374
+    },
+    "train_accuracy": 0.99874,
+    "test_accuracy": 0.9212,
+    "test_change_pp": -0.46999999999999265,
+    "passes_test_limit": true,
+    "onnx_bytes": 1100208
+  },
+  "during": {
+    "trials": [
+      {
+        "amount": 0.2,
+        "validation_accuracy": 0.9974,
+        "zeros": 54180,
+        "weights": 270896,
+        "sparsity": 0.2000029531628374
+      },
+      {
+        "amount": 0.4,
+        "validation_accuracy": 0.9948,
+        "zeros": 108361,
+        "weights": 270896,
+        "sparsity": 0.40000959777922157
+      }
+    ],
+    "selected": {
+      "amount": 0.4,
+      "validation_accuracy": 0.9948,
+      "zeros": 108361,
+      "weights": 270896,
+      "sparsity": 0.40000959777922157
+    },
+    "train_accuracy": 0.99938,
+    "test_accuracy": 0.9221,
+    "test_change_pp": -0.37999999999999146,
+    "passes_test_limit": true,
+    "onnx_bytes": 1100208
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "seed": 42,
+  "device": "cuda",
+  "train_size": 55000,
+  "pruning_percent": 40,
+  "validation_size": 5000,
+  "baseline_validation_correct": 4812,
+  "validation_correct": 4810,
+  "test_size": 10000,
+  "baseline_test_correct": 9660,
+  "test_correct": 9646,
+  "minimum_test_correct": 9610,
+  "passed_test": true
+}

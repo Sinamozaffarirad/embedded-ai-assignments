@@ -10,7 +10,7 @@ from torch.utils.data import DataLoader, Subset
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Train and export the course Sine LSTM.")
+    parser = argparse.ArgumentParser(description="Train, export and statically quantize the course Sine LSTM.")
     parser.add_argument("--framework-dir", type=Path, required=True)
     parser.add_argument("--output-dir", type=Path, required=True)
     args = parser.parse_args()
@@ -19,7 +19,6 @@ def main():
     sys.path.insert(0, str(framework))
     from converters.export_onnx import export_to_onnx
     from converters.lstm_linear import replace_lstm_with_linear
-    from converters.onnx_to_c import convert_to_c
     from datasets.sine import SineWaveDataset
     from models.lstm import get_model
     from quantization.quantizer import quantize_model
@@ -84,8 +83,6 @@ def main():
                "sample_target": target.item(), "onnx": scores}
     (output / "metrics.json").write_text(json.dumps(metrics, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(metrics, indent=2), flush=True)
-    convert_to_c(str(static), str(output / "sine_lstm_static.c"),
-                 onnx2c_executable=str(framework / "onnx2c/build/onnx2c.exe"), quant=False)
 
 
 if __name__ == "__main__":

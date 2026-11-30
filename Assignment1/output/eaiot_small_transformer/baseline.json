@@ -1,0 +1,186 @@
+{
+  "device": "NVIDIA GeForce RTX 3060 Laptop GPU",
+  "seed": 42,
+  "classes": [
+    "ABBR",
+    "DESC",
+    "ENTY",
+    "HUM",
+    "LOC",
+    "NUM"
+  ],
+  "vocab_size": 2048,
+  "sequence_length": 32,
+  "encoder_blocks": 2,
+  "hidden_size": 48,
+  "attention_heads": 4,
+  "ffn_size": 96,
+  "parameters": 138054,
+  "train_examples": 2778,
+  "validation_examples": 308,
+  "test_examples": 500,
+  "train_epochs": 25,
+  "finetune_epochs": 5,
+  "batch_size": 64,
+  "train_lr": 0.002,
+  "finetune_lr": 0.0003,
+  "selected": {
+    "phase": "finetune",
+    "epoch": 1,
+    "validation_accuracy": 0.7954545454545454
+  },
+  "train_accuracy": 0.9827213822894169,
+  "test_accuracy": 0.828,
+  "history": [
+    {
+      "phase": "train",
+      "epoch": 1,
+      "validation_accuracy": 0.5681818181818182
+    },
+    {
+      "phase": "train",
+      "epoch": 2,
+      "validation_accuracy": 0.6363636363636364
+    },
+    {
+      "phase": "train",
+      "epoch": 3,
+      "validation_accuracy": 0.6948051948051948
+    },
+    {
+      "phase": "train",
+      "epoch": 4,
+      "validation_accuracy": 0.7402597402597403
+    },
+    {
+      "phase": "train",
+      "epoch": 5,
+      "validation_accuracy": 0.7272727272727273
+    },
+    {
+      "phase": "train",
+      "epoch": 6,
+      "validation_accuracy": 0.7402597402597403
+    },
+    {
+      "phase": "train",
+      "epoch": 7,
+      "validation_accuracy": 0.7662337662337663
+    },
+    {
+      "phase": "train",
+      "epoch": 8,
+      "validation_accuracy": 0.7922077922077922
+    },
+    {
+      "phase": "train",
+      "epoch": 9,
+      "validation_accuracy": 0.7694805194805194
+    },
+    {
+      "phase": "train",
+      "epoch": 10,
+      "validation_accuracy": 0.7727272727272727
+    },
+    {
+      "phase": "train",
+      "epoch": 11,
+      "validation_accuracy": 0.7662337662337663
+    },
+    {
+      "phase": "train",
+      "epoch": 12,
+      "validation_accuracy": 0.7922077922077922
+    },
+    {
+      "phase": "train",
+      "epoch": 13,
+      "validation_accuracy": 0.7792207792207793
+    },
+    {
+      "phase": "train",
+      "epoch": 14,
+      "validation_accuracy": 0.7727272727272727
+    },
+    {
+      "phase": "train",
+      "epoch": 15,
+      "validation_accuracy": 0.7987012987012987
+    },
+    {
+      "phase": "train",
+      "epoch": 16,
+      "validation_accuracy": 0.7727272727272727
+    },
+    {
+      "phase": "train",
+      "epoch": 17,
+      "validation_accuracy": 0.7987012987012987
+    },
+    {
+      "phase": "train",
+      "epoch": 18,
+      "validation_accuracy": 0.775974025974026
+    },
+    {
+      "phase": "train",
+      "epoch": 19,
+      "validation_accuracy": 0.7857142857142857
+    },
+    {
+      "phase": "train",
+      "epoch": 20,
+      "validation_accuracy": 0.7792207792207793
+    },
+    {
+      "phase": "train",
+      "epoch": 21,
+      "validation_accuracy": 0.7727272727272727
+    },
+    {
+      "phase": "train",
+      "epoch": 22,
+      "validation_accuracy": 0.7727272727272727
+    },
+    {
+      "phase": "train",
+      "epoch": 23,
+      "validation_accuracy": 0.7694805194805194
+    },
+    {
+      "phase": "train",
+      "epoch": 24,
+      "validation_accuracy": 0.775974025974026
+    },
+    {
+      "phase": "train",
+      "epoch": 25,
+      "validation_accuracy": 0.7597402597402597
+    },
+    {
+      "phase": "finetune",
+      "epoch": 1,
+      "validation_accuracy": 0.7954545454545454
+    },
+    {
+      "phase": "finetune",
+      "epoch": 2,
+      "validation_accuracy": 0.7954545454545454
+    },
+    {
+      "phase": "finetune",
+      "epoch": 3,
+      "validation_accuracy": 0.7922077922077922
+    },
+    {
+      "phase": "finetune",
+      "epoch": 4,
+      "validation_accuracy": 0.7857142857142857
+    },
+    {
+      "phase": "finetune",
+      "epoch": 5,
+      "validation_accuracy": 0.788961038961039
+    }
+  ]
+}
