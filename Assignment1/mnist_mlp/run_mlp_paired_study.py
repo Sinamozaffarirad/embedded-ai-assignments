@@ -15,7 +15,7 @@ import torch
 from torch.utils.data import DataLoader, RandomSampler
 
 
-ASSIGNMENT_DIR = Path(__file__).resolve().parent
+ASSIGNMENT_DIR = Path(__file__).resolve().parents[1]
 SEEDS = (42, 43, 44)
 EPOCHS = 5
 PRUNE_EPOCHS = (2, 4)

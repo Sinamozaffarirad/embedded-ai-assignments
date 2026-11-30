@@ -8,7 +8,7 @@ from pathlib import Path
 import torch
 
 
-ASSIGNMENT_DIR = Path(__file__).resolve().parent
+ASSIGNMENT_DIR = Path(__file__).resolve().parents[1]
 BASELINE = ASSIGNMENT_DIR / "output" / "eaiot_mlp_baseline" / "mnist_mlp.pt"
 
 

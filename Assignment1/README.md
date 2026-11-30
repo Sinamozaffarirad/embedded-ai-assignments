@@ -2,7 +2,7 @@
 
 [Report and execution commands](Assignment1_Report_810105218.pdf) · [Assignment specification](EAI-HW1.pdf) · [Full test results for the C exports](output/c_evaluation.json)
 
-The report describes the five experiments. The model folders contain the custom models, dataset loaders, deployment scripts and C entry points. The repository includes the saved measurements and MNIST MLP artifacts. The submission ZIP also contains the generated C sources, sample inputs and remaining model artifacts.
+The report describes the five experiments. The model folders contain the experiment scripts and C entry points, including the MLP scripts in `mnist_mlp/`. The repository includes the saved measurements and MNIST MLP artifacts. The submission ZIP also contains the generated C sources, sample inputs and remaining model artifacts.
 
 ## Reproduce the experiments
 

@@ -477,6 +477,45 @@
 در \lr{CIFAR-10} هر دو برنامه تصویر نمونه را درست تشخیص دادند، اما روی کل آزمون، برنامه‌ی \lr{C} در مجموع ۷۱ پاسخ درست بیشتر داشت. در مدل سینوسی، خطای برنامه‌ی \lr{C} از خطای فایل \lr{ONNX} بیشتر بود. بنابراین برای گزارش اثر \lr{quantization}، مدل اعشاری و مدل کوانتیزه را در یک محیط، یعنی \lr{ONNX Runtime}، مقایسه کردم.
 
 \clearpage
+\reportsection{پیوست: ساختار بسته‌ی تحویل}
+مسیرهای زیر نسبت به پوشه‌ی اصلی \code{Assignment1\_810105218} نوشته شده‌اند. دستورهای پیوست بعدی را از همین پوشه شروع کنید.
+
+\begin{latin}
+\begin{lstlisting}
+Assignment1_810105218/
+|-- report/
+|   `-- Assignment1_Report_810105218.pdf
+|-- mnist_cnn/
+|-- sine_lstm/
+|-- cifar10_cnn/
+|-- small_transformer/
+|-- mnist_mlp/
+|   |-- run_mlp_pruning.py
+|   |-- run_mlp_paired_study.py
+|   `-- run_mlp_compression.py
+|-- onnx2c_fix.py
+|-- evaluate_c_programs.py
+`-- output/
+    |-- eaiot_mlp_baseline/
+    |-- eaiot_mlp_pruning_20/
+    |-- eaiot_mlp_compression_results/
+    |-- eaiot_mlp_after_40_check/
+    |-- eaiot_mnist_cnn/
+    |-- eaiot_sine_lstm/
+    |-- eaiot_cifar10/
+    |-- eaiot_small_transformer/
+    `-- c_evaluation.json
+\end{lstlisting}
+\end{latin}
+
+\begin{itemize}
+  \item پوشه‌ی \code{report/} فایل PDF گزارش، شکل‌های \lr{Netron} و دستورهای اجرا را در همان PDF دارد.
+  \item پوشه‌های \lr{CNN}، \lr{LSTM} و \lr{Transformer} فایل \code{main.c} متناظر را دارند. کد مدل و آماده‌سازی داده‌ی \lr{CIFAR-10} و \lr{Transformer} نیز در پوشه‌ی همان مدل است. سه اسکریپت \lr{MLP} در پوشه‌ی \code{mnist\_mlp/} قرار دارند و مدل آماده را از فریم‌ورک می‌گیرند.
+  \item در \code{output/}، فایل‌های \lr{PT} برای بارگذاری وزن‌ها، فایل‌های \lr{ONNX} برای بررسی گراف و اجرا، و فایل‌های \lr{JSON} برای نتایج قرار دارند. اسکریپت \code{evaluate\_c\_programs.py} نتیجه‌ی آزمون کامل را در \code{c\_evaluation.json} ثبت می‌کند. فایل \code{onnx2c\_fix.py} ورودی مبدل را برای مدل‌های سینوسی و \lr{CIFAR-10} آماده می‌کند.
+  \item برای آزمون نمونه‌ی \lr{C}، فایل تولیدشده‌ی \lr{C} و ورودی \lr{BIN} را از خروجی همان مدل بردارید و فایل \lr{C} را با \code{main.c} آن مدل کامپایل کنید. در \lr{MNIST CNN}، این فایل‌ها در زیرپوشه‌های \code{fp32/} و \code{static/} قرار دارند. خروجی هر نمونه در \code{c\_output.txt} ثبت شده است.
+\end{itemize}
+
+\clearpage
 \reportsection{پیوست: دستورهای اجرا}
 دستورها برای \lr{PowerShell} هستند. ابتدا از ریشه‌ی بسته مسیرها را تنظیم کنید. در خط دوم، مسیر نصب فریم‌ورک را وارد کنید. برای اجرای دوباره‌ی آزمایش‌ها، از یک کپی کاری و پوشه‌های خروجی خالی استفاده کنید. در اجراهای \lr{quantization}، نوع داده‌ی وزن‌ها از پیش‌فرض فریم‌ورک، \lr{QInt8}، گرفته شد. در حالت \lr{static}، نوع فعال‌سازی \lr{QUInt8} و قالب \lr{QOperator} نیز تنظیمات پیش‌فرض ابزار بودند.
 \lstset{basicstyle=\linespread{1.08}\ttfamily\footnotesize,aboveskip=4pt,belowskip=4pt}
@@ -528,16 +567,16 @@ $out = "$project/output"
 \begin{lstlisting}
 Set-Location $project
 & $py -u `
-  run_mlp_paired_study.py --framework-dir $framework
+  mnist_mlp/run_mlp_paired_study.py --framework-dir $framework
 \end{lstlisting}
 \end{latin}
 \begin{latin}
 \begin{lstlisting}
 & $py -u `
-  run_mlp_compression.py --framework-dir $framework `
+  mnist_mlp/run_mlp_compression.py --framework-dir $framework `
   --output-dir output/eaiot_mlp_compression_results
 & $py -u `
-  run_mlp_compression.py --framework-dir $framework `
+  mnist_mlp/run_mlp_compression.py --framework-dir $framework `
   --check-after-percent 40 --output-dir output/eaiot_mlp_after_40_check
 \end{lstlisting}
 \end{latin}

@@ -15,7 +15,7 @@ from PIL import Image
 import torch
 
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[1]
 SEED = 42
 PRUNE_EPOCHS = (2, 4)
 
