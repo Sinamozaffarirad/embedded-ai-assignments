@@ -17,6 +17,8 @@ def main():
     parser.add_argument("--cc", default="gcc")
     args = parser.parse_args()
     framework = args.framework_dir.resolve()
+    executable_suffix = ".exe" if sys.platform == "win32" else ""
+    default_converter = framework / "onnx2c/build" / f"onnx2c{executable_suffix}"
     output = args.output_dir.resolve()
     sys.path.insert(0, str(framework))
     from converters.onnx_to_c import convert_to_c
@@ -26,8 +28,8 @@ def main():
     untie_accumulator_params(static, converter_input)
     source = output / "sine_lstm_static.c"
     convert_to_c(str(converter_input), str(source),
-                 onnx2c_executable=str(args.onnx2c or framework / "onnx2c/build/onnx2c.exe"), quant=False)
-    executable = output / "sine_lstm.exe"
+                 onnx2c_executable=str(args.onnx2c or default_converter), quant=False)
+    executable = output / f"sine_lstm{executable_suffix}"
     main_c = Path(__file__).with_name("main.c").resolve()
     subprocess.run([args.cc, "-std=c11", "-O2", str(main_c), str(source), "-o", str(executable), "-lm"],
                    check=True)

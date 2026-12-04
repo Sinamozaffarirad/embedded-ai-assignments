@@ -51,6 +51,8 @@ def main():
     parser.add_argument("--cc", default="gcc")
     args = parser.parse_args()
     framework = args.framework_dir.resolve()
+    executable_suffix = ".exe" if sys.platform == "win32" else ""
+    default_converter = framework / "onnx2c/build" / f"onnx2c{executable_suffix}"
     sys.path.insert(0, str(framework))
     from converters.onnx_to_c import convert_to_c
     from quantization.quantizer import quantize_model
@@ -75,10 +77,9 @@ def main():
     source = quantized.with_suffix(".c")
     converter_input = output / f"pruned_{mode}_static_onnx2c.onnx"
     untie_accumulator_params(quantized, converter_input)
-    default_converter = framework / "onnx2c/build/onnx2c.exe"
     convert_to_c(str(converter_input), str(source), onnx2c_executable=str(args.onnx2c or default_converter),
                  quant=False)
-    executable = output / "cifar10.exe"
+    executable = output / f"cifar10{executable_suffix}"
     main_c = Path(__file__).with_name("main.c").resolve()
     subprocess.run([args.cc, "-std=c11", "-O2", str(main_c), str(source), "-o", str(executable), "-lm"],
                    check=True)

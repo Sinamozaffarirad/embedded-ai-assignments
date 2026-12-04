@@ -42,6 +42,8 @@ def main():
     parser.add_argument("--cc", default="gcc")
     args = parser.parse_args()
     framework = args.framework_dir.resolve()
+    executable_suffix = ".exe" if sys.platform == "win32" else ""
+    default_converter = framework / "onnx2c/build" / f"onnx2c{executable_suffix}"
     sys.path.insert(0, str(framework))
     from quantization.quantizer import quantize_model
 
@@ -60,14 +62,15 @@ def main():
     sample = output / "trec_input.bin"
     tokens[:1].tofile(sample)
     source = quantized.with_suffix(".c")
-    converter = (args.onnx2c or framework / "onnx2c/build/onnx2c.exe").resolve()
+    converter = (args.onnx2c or default_converter).resolve()
     converter_log = output / "onnx2c.log"
+    command = [str(converter), "-l", "1", "--optimizations=fold_casts", str(quantized)]
     with source.open("wb") as c_file, converter_log.open("wb") as log:
-        result = subprocess.run([str(converter), "-l", "1", str(quantized)], stdout=c_file, stderr=log)
+        result = subprocess.run(command, stdout=c_file, stderr=log)
     if result.returncode != 0:
         raise RuntimeError(f"onnx2c exited with code {result.returncode}; see {converter_log}")
 
-    executable = output / "trec_transformer.exe"
+    executable = output / f"trec_transformer{executable_suffix}"
     main_c = Path(__file__).with_name("main.c")
     subprocess.run([args.cc, "-std=c11", "-O2", str(main_c), str(source), "-o", str(executable), "-lm"],
                    check=True)

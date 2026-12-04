@@ -9,6 +9,7 @@ import sys
 import tempfile
 
 import numpy as np
+import onnxruntime as ort
 import torch
 from torch.utils.data import Subset
 
@@ -39,6 +40,14 @@ def predictions(lines):
     return np.array([int(line.split()[1]) for line in lines if line.startswith("prediction ")])
 
 
+def count_onnx_correct(model, inputs, labels):
+    options = ort.SessionOptions()
+    options.intra_op_num_threads = 2
+    session = ort.InferenceSession(str(model), sess_options=options, providers=["CPUExecutionProvider"])
+    input_name = session.get_inputs()[0].name
+    return sum(int(session.run(None, {input_name: image[None]})[0].argmax()) == int(label)
+               for image, label in zip(inputs, labels, strict=True))
+
 def classification(name, main_c, source, inputs, labels, onnx_correct, work, cc):
     predicted = predictions(run_c(main_c, source, inputs, work, cc))
     if predicted.shape != labels.shape:
@@ -68,12 +77,15 @@ def main():
         from datasets.mnist import get_dataloaders
         _, test_loader = get_dataloaders(root=str(args.data_dir), test_batch_size=10000, download=False)
         images, labels = (torch.cat(parts).numpy() for parts in zip(*test_loader))
-        mnist = json.loads((out / "eaiot_mnist_cnn/evaluation.json").read_text(encoding="utf-8"))
-        for variant, source in (("fp32", "fp32/mnist_cnn_pruned.c"),
-                                ("static", "static/mnist_cnn_pruned_quant.c")):
+        mnist = out / "eaiot_mnist_cnn"
+        for variant, source, model in (
+            ("fp32", "fp32/mnist_cnn_pruned.c", "pruned/mnist_cnn_pruned.onnx"),
+            ("static", "static/mnist_cnn_pruned_quant.c", "static/mnist_cnn_pruned_quant.onnx"),
+        ):
+            onnx_correct = count_onnx_correct(mnist / model, images, labels)
             results[f"mnist_cnn_{variant}"] = classification(
-                f"MNIST CNN {variant}", ROOT / "mnist_cnn/main.c", out / "eaiot_mnist_cnn" / source,
-                images.astype(np.float32), labels, mnist[variant]["test_correct"], work, args.cc)
+                f"MNIST CNN {variant}", ROOT / "mnist_cnn/main.c", mnist / source,
+                images, labels, onnx_correct, work, args.cc)
 
         cifar = load_module("cifar_dataset", ROOT / "cifar10_cnn/dataset.py")
         _, test = cifar.load_datasets(args.data_dir, download=False)
