@@ -1,13 +1,13 @@
-# Embedded AI · Assignment 2 · Part 1
+# Embedded AI · Assignment 2
 
-The three model folders under `output/` contain the FP32 checkpoints, training records, calibration and test inputs, logits, and per-layer measurements. The W4 reference uses signed values in the range −8 to 7, stored individually for the numerical checks. The C test compares dot products and requantized output codes for the supplied layer inputs. INT4 packing and independent C model execution are outside Part 1.
+The three model folders under `output/` contain the FP32 checkpoints, training records, calibration and test inputs, logits, and per-layer measurements. The Python reference uses signed values in the range −8 to 7. The C kernels read two signed INT4 values from each byte, starting with the low nibble. A final unused high nibble is zero.
 
 Use [EAIoT-Frontend at 1fde08d](https://github.com/EmbeddedMulticore101/EAIoT-Frontend/tree/1fde08d623ff5ac8b498381e7b3c566edb9596ae) with its Python environment and GCC on PATH. The report lists the tested versions. Run from this directory, adjusting the framework path as needed.
 
 ```powershell
 $framework = (Resolve-Path "../../EAIoT-Frontend").Path
 $py = "$framework/.venv-cuda/Scripts/python.exe"
-& $py -m unittest -v test_reference
+& $py -m unittest -v
 & $py -u run_reference.py --framework-dir "$framework" --replay
 ```
 
@@ -21,3 +21,20 @@ To train and evaluate from scratch with separate output files, run the following
 ```
 
 Use `--models cifar_cnn`, `--models tinyllama`, or `--models bert` to run a single model. The benchmark measures the median latency of 15 CPU calls on 32 inputs after three warm-up calls. The C comparison is disabled during timing.
+
+## Export from a checkpoint
+
+`main.py` extends the EAIoT CLI. It calls the framework's argument parser and model loader and adds the backend in `converters/packed.py`. The original CLI runs when neither export flag is present. Use the same checkout and Python environment as above.
+
+```powershell
+& $py main.py --framework-dir "$framework" --model-file "$framework/models/cifar_cnn.py" --weights-path output/cifar_cnn/fp32.pt --train false --export-packed-c --quant-config configs/cifar_cnn.json --num-calibration-batches 16 --packed-report rerun/summary.json --output-dir rerun/mixed
+Set-Location rerun/mixed
+gcc -std=c11 -O3 -ffp-contract=off main.c model.c kernels.c -o model -lm
+.\model.exe inputs.bin outputs.bin 15
+```
+
+- `--export-packed-c` generates an integer model. Use `--export-fp32-c` for the floating-point baseline.
+- `--packed-weight-bits` accepts 4 (default) or 8 for all target layers. If supplied, `--quant-config` applies its JSON `default` fields over the CLI defaults, then `overrides` by full module name. Only W4A8 and W8A8 are accepted. Each model has its own file in `configs/`.
+- `--num-calibration-batches` selects 32-example batches from the saved training subset. The default uses all 16. `--samples` defaults to `outputs.pt` next to the checkpoint. Use `--seq-len 12` for both language models.
+- `--packed-report` writes an extra copy of `manifest.json`. The manifest records layer order, input and output shapes, tensor types, scales, zero points, multipliers, shifts, and byte counts.
+- Inputs are native little-endian FP32 NCHW images or INT64 token IDs. Outputs are FP32 scores in the model's original axis order. The optional third runner argument gives the number of timed calls after three warm-ups. A fourth path records each integer layer's input and output bytes during inference.
