@@ -37,6 +37,8 @@ class IntegerLayer(nn.Module):
     def __init__(self, layer, output_params, check=None):
         super().__init__()
         self.check = check
+        self.bits = 4 if layer.w_qmax == 7 else 8
+        self.has_bias = layer.bias is not None
         self.sx = layer.a_scale.item()
         self.zx = int(layer.a_zero_point.item())
         self.sw = layer.w_scale.item()

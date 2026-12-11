@@ -53,6 +53,27 @@ class ReferenceTests(unittest.TestCase):
         with self.assertRaises(OverflowError):
             IntegerLayer(layer, (1., 0))
 
+    def test_integer_kernels(self):
+        check = partial(compare, self.lib)
+        for bits in (4, 8):
+            limit = 1 << (bits - 1)
+            for biased in (False, True):
+                for conv in (False, True):
+                    w = torch.tensor([[-limit, 0, 1], [limit-1, 0, -1], [2, -4, 6]]).float()
+                    layer = SimpleNamespace(
+                        weight=w.view(3, 1, 1, 3) if conv else w,
+                        bias=torch.tensor([1., -3., 0.]) if biased else None,
+                        stride=(1, 2), padding=(0, 1), dilation=(1, 1), groups=1,
+                        w_qmin=-limit, w_qmax=limit-1, a_scale=torch.tensor(1.),
+                        a_zero_point=torch.tensor(20), w_scale=torch.tensor(1.),
+                    )
+                    ref = IntegerLayer(layer, (1., 111), check)
+                    x = torch.tensor([255, 0, 20, 0, 255, 255], dtype=torch.uint8)
+                    x = x.view(1, 1, 1, 6).repeat(2, 1, 1, 1) if conv else x.view(1, 2, 3)
+                    out = ref.codes(x)
+                    self.assertEqual(out.shape, (2, 3, 1, 3) if conv else (1, 2, 3))
+                    self.assertEqual((out.min().item(), out.max().item()), (0, 255))
+
 
 if __name__ == "__main__":
     unittest.main()

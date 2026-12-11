@@ -17,6 +17,13 @@ DATASETS = {
 }
 
 
+def use_framework(path):
+    import quantization
+    path = path.resolve()
+    sys.path.insert(0, str(path))
+    quantization.__path__.append(str(path / "quantization"))
+
+
 def arguments(reference=False):
     parser = argparse.ArgumentParser()
     parser.add_argument("--framework-dir", type=Path, default=ROOT.parents[1] / "EAIoT-Frontend")
@@ -29,7 +36,7 @@ def arguments(reference=False):
         parser.add_argument("--replay", action="store_true")
         parser.add_argument("--benchmark", action="store_true")
     args = parser.parse_args()
-    sys.path.insert(0, str(args.framework_dir.resolve()))
+    use_framework(args.framework_dir)
     return args
 
 

@@ -1,43 +1,50 @@
-import ctypes
+import ctypes as ct
 import os
 import subprocess
 from pathlib import Path
 
-import torch.nn.functional as F
+import torch
+
+from quantization.int4 import pack_int4
+
+
+class Layer(ct.Structure):
+    _fields_ = [(name, ct.c_void_p) for name in ("weight", "bias")]
+    _fields_ += [(name, ct.c_int) for name in "bits in out zx zy m shift".split()]
+    _fields_ += [(name, ct.c_float) for name in ("sx", "sw", "sy")]
 
 
 def build_checker():
     root = Path(__file__).resolve().parent
     library = root / "tmp" / ("check.dll" if os.name == "nt" else "check.so")
     library.parent.mkdir(exist_ok=True)
-    subprocess.run(["gcc", "-std=c11", "-O3", "-shared", "-fPIC",
-                    str(root / "tests" / "check.c"), "-o", str(library)], check=True)
-    lib = ctypes.CDLL(str(library))
-    lib.differences.argtypes = [ctypes.c_void_p] * 4 + [ctypes.c_int] * 7
-    lib.differences.restype = ctypes.c_size_t
-    lib.scale_output.argtypes = [ctypes.c_int] * 4
-    lib.scale_output.restype = ctypes.c_uint8
+    subprocess.run(["gcc", "-std=c11", "-O3", "-shared", "-fPIC", "-ffp-contract=off",
+                    str(root / "converters" / "kernels.c"), "-o", str(library), "-lm"], check=True)
+    lib = ct.CDLL(str(library))
+    lib.linear.argtypes = [ct.POINTER(Layer), ct.c_void_p, ct.c_void_p, ct.c_int]
+    lib.conv2d.argtypes = [ct.POINTER(Layer), ct.POINTER(ct.c_int), ct.c_void_p, ct.c_void_p, ct.c_int]
+    lib.linear.restype = lib.conv2d.restype = None
+    lib.scale_output.argtypes = [ct.c_int] * 4
+    lib.scale_output.restype = ct.c_uint8
     return lib
 
 
 def compare(lib, layer, qx, qy):
-    w = layer.weight.flatten(1).contiguous()
-    cols, width = w.shape
-    if layer.conv is not None:
-        (sh, sw), (ph, pw), (dh, dw), groups = layer.conv
-        kh, kw = layer.weight.shape[2:]
-        qx = F.pad(qx, (pw, pw, ph, ph), value=layer.zx)
-        patches = qx.unfold(2, (kh - 1) * dh + 1, sh).unfold(3, (kw - 1) * dw + 1, sw)
-        qx = patches[..., ::dh, ::dw].permute(0, 2, 3, 1, 4, 5)
-        qy = qy.permute(0, 2, 3, 1)
+    x = qx.contiguous()
+    out = torch.empty(qy.shape, dtype=torch.uint8)
+    w = layer.weight.contiguous()
+    if layer.bits == 4:
+        w = torch.frombuffer(bytearray(pack_int4(w)), dtype=torch.uint8)
+    rows = len(layer.weight)
+    width = layer.weight.numel() // rows
+    spec = Layer(w.data_ptr(), layer.bias.data_ptr() if layer.has_bias else None,
+                 layer.bits, width, rows, layer.zx, layer.zy, layer.m, layer.shift,
+                 layer.sx, layer.sw, layer.sy)
+    if layer.conv is None:
+        lib.linear(ct.byref(spec), x.data_ptr(), out.data_ptr(), x.numel() // width)
     else:
-        groups = 1
-    x = qx.reshape(-1, groups, width)
-    y = qy.reshape(-1, groups, cols // groups)
-    for i in range(groups):
-        data = [x[:, i].contiguous(), w.chunk(groups)[i],
-                layer.bias.chunk(groups)[i], y[:, i].contiguous()]
-        errors = lib.differences(*(t.data_ptr() for t in data), len(x), width,
-                                 cols // groups, layer.zx, layer.zy, layer.m, layer.shift)
-        if errors:
-            raise AssertionError(f"{errors} output codes differ from C")
+        stride, padding, dilation, groups = layer.conv
+        args = (ct.c_int * 12)(*x.shape[1:], *layer.weight.shape[2:], *stride,
+                               *padding, *dilation, groups)
+        lib.conv2d(ct.byref(spec), args, x.data_ptr(), out.data_ptr(), len(x))
+    torch.testing.assert_close(out, qy, atol=0, rtol=0)
