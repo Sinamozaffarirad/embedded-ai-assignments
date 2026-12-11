@@ -1,0 +1,1169 @@
+{
+  "checkpoint_sha256": "d7e4402b61df34e3377ab6e36035e9ad63ce6cb1efc8315a33c8da9d60670b6e",
+  "calibration_seed": 42,
+  "test_seed": 43,
+  "calibration_samples": 512,
+  "batch_size": 32,
+  "test_samples": 512,
+  "logits_shape": [
+    512,
+    256,
+    12
+  ],
+  "fp32": {
+    "correct": 2710,
+    "count": 6144,
+    "accuracy": 0.4410807291666667,
+    "agreement": 1.0,
+    "loss": 1.8659372329711914,
+    "perplexity": 6.461989438314765,
+    "logit_error": {
+      "mae": 0.0,
+      "max": 0.0
+    },
+    "batch_ms": 2.8431999999156687
+  },
+  "checkpoint_bytes": 482067,
+  "parameter_bytes": 475392,
+  "weight_bytes": 408576,
+  "w8a8": {
+    "qdq": {
+      "correct": 2718,
+      "count": 6144,
+      "accuracy": 0.4423828125,
+      "agreement": 0.9622395833333334,
+      "loss": 1.869695782661438,
+      "perplexity": 6.486322847233916,
+      "logit_error": {
+        "mae": 0.07806603589282668,
+        "max": 1.5504881143569946
+      }
+    },
+    "integer": {
+      "correct": 2720,
+      "count": 6144,
+      "accuracy": 0.4427083333333333,
+      "agreement": 0.9443359375,
+      "loss": 1.8701958656311035,
+      "perplexity": 6.489567358020248,
+      "logit_error": {
+        "mae": 0.0909561732537581,
+        "max": 1.3991236686706543
+      },
+      "batch_ms": 31.55330000026879
+    },
+    "remaining_fp32_bytes": 66816,
+    "integer_vs_qdq": {
+      "mae": 0.08742006067149345,
+      "max": 1.3511358499526978
+    },
+    "layers": {
+      "blocks.0.attn.q_proj": {
+        "shape": [
+          64,
+          64
+        ],
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weight_bytes": 4096,
+        "bias_bytes": 256,
+        "scale_differences": 0,
+        "input_range": [
+          -3.560255765914917,
+          4.570537090301514
+        ],
+        "output_range": [
+          -6.776386260986328,
+          9.527924537658691
+        ],
+        "sx": 0.03188546001911163,
+        "zx": 112,
+        "sw": 0.004136976785957813,
+        "zw": 0,
+        "sy": 0.06393846869468689,
+        "zy": 106,
+        "M": 1134183620,
+        "R": 39,
+        "weight_error": {
+          "mae": 0.001024471556171136,
+          "max": 0.0020684257615357637
+        },
+        "int32_bound": 425568,
+        "max_abs_acc": 72322,
+        "codes_checked": 393216,
+        "bias_error": null
+      },
+      "blocks.0.attn.k_proj": {
+        "shape": [
+          16,
+          64
+        ],
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weight_bytes": 1024,
+        "bias_bytes": 64,
+        "scale_differences": 0,
+        "input_range": [
+          -3.560255765914917,
+          4.570537090301514
+        ],
+        "output_range": [
+          -6.104099750518799,
+          7.091848373413086
+        ],
+        "sx": 0.03188546001911163,
+        "zx": 112,
+        "sw": 0.004884491674602032,
+        "zw": 0,
+        "sy": 0.051748815923929214,
+        "zy": 118,
+        "M": 1654556014,
+        "R": 39,
+        "weight_error": {
+          "mae": 0.0011785200726386336,
+          "max": 0.002441973425447941
+        },
+        "int32_bound": 424853,
+        "max_abs_acc": 46068,
+        "codes_checked": 98304,
+        "bias_error": null
+      },
+      "blocks.0.attn.v_proj": {
+        "shape": [
+          16,
+          64
+        ],
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weight_bytes": 1024,
+        "bias_bytes": 64,
+        "scale_differences": 0,
+        "input_range": [
+          -3.560255765914917,
+          4.570537090301514
+        ],
+        "output_range": [
+          -2.666033983230591,
+          2.660621404647827
+        ],
+        "sx": 0.03188546001911163,
+        "zx": 112,
+        "sw": 0.001891606138087809,
+        "zw": 0,
+        "sy": 0.02088884450495243,
+        "zy": 128,
+        "M": 1587372366,
+        "R": 39,
+        "weight_error": {
+          "mae": 0.00046415841230640353,
+          "max": 0.0009416824905201793
+        },
+        "int32_bound": 384098,
+        "max_abs_acc": 44269,
+        "codes_checked": 98304,
+        "bias_error": null
+      },
+      "blocks.0.attn.out_proj": {
+        "shape": [
+          64,
+          64
+        ],
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weight_bytes": 4096,
+        "bias_bytes": 256,
+        "scale_differences": 0,
+        "input_range": [
+          -2.666033983230591,
+          2.660621404647827
+        ],
+        "output_range": [
+          -2.287688732147217,
+          2.3965280055999756
+        ],
+        "sx": 0.02088884450495243,
+        "zx": 128,
+        "sw": 0.0024095317348837852,
+        "zw": 0,
+        "sy": 0.01836947724223137,
+        "zy": 125,
+        "M": 1506329915,
+        "R": 39,
+        "weight_error": {
+          "mae": 0.0006024332327170256,
+          "max": 0.001204649917781353
+        },
+        "int32_bound": 308992,
+        "max_abs_acc": 49105,
+        "codes_checked": 393216,
+        "bias_error": null
+      },
+      "blocks.0.ffn.gate_proj": {
+        "shape": [
+          170,
+          64
+        ],
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weight_bytes": 10880,
+        "bias_bytes": 680,
+        "scale_differences": 0,
+        "input_range": [
+          -3.853365421295166,
+          4.114349365234375
+        ],
+        "output_range": [
+          -4.421848773956299,
+          4.389908313751221
+        ],
+        "sx": 0.031245939433574677,
+        "zx": 123,
+        "sw": 0.0028288813773542643,
+        "zw": 0,
+        "sy": 0.03455590829253197,
+        "zy": 128,
+        "M": 1406228325,
+        "R": 39,
+        "weight_error": {
+          "mae": 0.0007074349688669536,
+          "max": 0.001414378173649311
+        },
+        "int32_bound": 305184,
+        "max_abs_acc": 49838,
+        "codes_checked": 1044480,
+        "bias_error": null
+      },
+      "blocks.0.ffn.up_proj": {
+        "shape": [
+          170,
+          64
+        ],
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weight_bytes": 10880,
+        "bias_bytes": 680,
+        "scale_differences": 0,
+        "input_range": [
+          -3.853365421295166,
+          4.114349365234375
+        ],
+        "output_range": [
+          -4.327148914337158,
+          4.835160255432129
+        ],
+        "sx": 0.031245939433574677,
+        "zx": 123,
+        "sw": 0.0027801310643553734,
+        "zw": 0,
+        "sy": 0.03593062609434128,
+        "zy": 120,
+        "M": 1329119112,
+        "R": 39,
+        "weight_error": {
+          "mae": 0.000693803760516269,
+          "max": 0.0013896320015192032
+        },
+        "int32_bound": 293304,
+        "max_abs_acc": 55152,
+        "codes_checked": 1044480,
+        "bias_error": null
+      },
+      "blocks.0.ffn.down_proj": {
+        "shape": [
+          64,
+          170
+        ],
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weight_bytes": 10880,
+        "bias_bytes": 256,
+        "scale_differences": 0,
+        "input_range": [
+          -15.694398880004883,
+          18.392858505249023
+        ],
+        "output_range": [
+          -5.726706504821777,
+          5.979597568511963
+        ],
+        "sx": 0.13367551565170288,
+        "zx": 117,
+        "sw": 0.00253128120675683,
+        "zw": 0,
+        "sy": 0.04590707644820213,
+        "zy": 125,
+        "M": 2026060745,
+        "R": 38,
+        "weight_error": {
+          "mae": 0.0006363707314039523,
+          "max": 0.0012655681930482388
+        },
+        "int32_bound": 670956,
+        "max_abs_acc": 17504,
+        "codes_checked": 393216,
+        "bias_error": null
+      },
+      "blocks.1.attn.q_proj": {
+        "shape": [
+          64,
+          64
+        ],
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weight_bytes": 4096,
+        "bias_bytes": 256,
+        "scale_differences": 0,
+        "input_range": [
+          -5.043784141540527,
+          4.772609233856201
+        ],
+        "output_range": [
+          -8.083521842956543,
+          10.411657333374023
+        ],
+        "sx": 0.038495659828186035,
+        "zx": 131,
+        "sw": 0.003756702644750476,
+        "zw": 0,
+        "sy": 0.0725301131606102,
+        "zy": 111,
+        "M": 1096150192,
+        "R": 39,
+        "weight_error": {
+          "mae": 0.0009503093872915702,
+          "max": 0.0018780066166073084
+        },
+        "int32_bound": 380162,
+        "max_abs_acc": 70947,
+        "codes_checked": 393216,
+        "bias_error": null
+      },
+      "blocks.1.attn.k_proj": {
+        "shape": [
+          16,
+          64
+        ],
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weight_bytes": 1024,
+        "bias_bytes": 64,
+        "scale_differences": 0,
+        "input_range": [
+          -5.043784141540527,
+          4.772609233856201
+        ],
+        "output_range": [
+          -13.288018226623535,
+          4.986339569091797
+        ],
+        "sx": 0.038495659828186035,
+        "zx": 131,
+        "sw": 0.003848391119390726,
+        "zw": 0,
+        "sy": 0.07166414707899094,
+        "zy": 185,
+        "M": 1136472330,
+        "R": 39,
+        "weight_error": {
+          "mae": 0.000992888646777601,
+          "max": 0.0019239326938986778
+        },
+        "int32_bound": 473565,
+        "max_abs_acc": 91699,
+        "codes_checked": 98304,
+        "bias_error": null
+      },
+      "blocks.1.attn.v_proj": {
+        "shape": [
+          16,
+          64
+        ],
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weight_bytes": 1024,
+        "bias_bytes": 64,
+        "scale_differences": 0,
+        "input_range": [
+          -5.043784141540527,
+          4.772609233856201
+        ],
+        "output_range": [
+          -4.161154270172119,
+          5.521671295166016
+        ],
+        "sx": 0.038495659828186035,
+        "zx": 131,
+        "sw": 0.0027842065319418907,
+        "zw": 0,
+        "sy": 0.0379718616604805,
+        "zy": 110,
+        "M": 1551747866,
+        "R": 39,
+        "weight_error": {
+          "mae": 0.0006936089127549394,
+          "max": 0.0013903826475143433
+        },
+        "int32_bound": 295929,
+        "max_abs_acc": 51242,
+        "codes_checked": 98304,
+        "bias_error": null
+      },
+      "blocks.1.attn.out_proj": {
+        "shape": [
+          64,
+          64
+        ],
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weight_bytes": 4096,
+        "bias_bytes": 256,
+        "scale_differences": 0,
+        "input_range": [
+          -4.158843040466309,
+          5.521661281585693
+        ],
+        "output_range": [
+          -5.171542644500732,
+          4.693649768829346
+        ],
+        "sx": 0.03796276077628136,
+        "zx": 110,
+        "sw": 0.00272630387917161,
+        "zw": 0,
+        "sy": 0.038687027990818024,
+        "zy": 134,
+        "M": 1470742062,
+        "R": 39,
+        "weight_error": {
+          "mae": 0.0006803513350940316,
+          "max": 0.001362630631774664
+        },
+        "int32_bound": 365835,
+        "max_abs_acc": 50791,
+        "codes_checked": 393216,
+        "bias_error": null
+      },
+      "blocks.1.ffn.gate_proj": {
+        "shape": [
+          170,
+          64
+        ],
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weight_bytes": 10880,
+        "bias_bytes": 680,
+        "scale_differences": 0,
+        "input_range": [
+          -5.171994686126709,
+          5.188238143920898
+        ],
+        "output_range": [
+          -6.8022871017456055,
+          6.996429920196533
+        ],
+        "sx": 0.04062836617231369,
+        "zx": 127,
+        "sw": 0.003645693650469184,
+        "zw": 0,
+        "sy": 0.054112616926431656,
+        "zy": 126,
+        "M": 1504807072,
+        "R": 39,
+        "weight_error": {
+          "mae": 0.0009089182454896453,
+          "max": 0.00182283204048872
+        },
+        "int32_bound": 289536,
+        "max_abs_acc": 47855,
+        "codes_checked": 1044480,
+        "bias_error": null
+      },
+      "blocks.1.ffn.up_proj": {
+        "shape": [
+          170,
+          64
+        ],
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weight_bytes": 10880,
+        "bias_bytes": 680,
+        "scale_differences": 0,
+        "input_range": [
+          -5.171994686126709,
+          5.188238143920898
+        ],
+        "output_range": [
+          -6.405053615570068,
+          6.328150749206543
+        ],
+        "sx": 0.04062836617231369,
+        "zx": 127,
+        "sw": 0.003498548874631524,
+        "zw": 0,
+        "sy": 0.049934133887290955,
+        "zy": 128,
+        "M": 1564910890,
+        "R": 39,
+        "weight_error": {
+          "mae": 0.0008785596349585155,
+          "max": 0.001749205868691206
+        },
+        "int32_bound": 283008,
+        "max_abs_acc": 45500,
+        "codes_checked": 1044480,
+        "bias_error": null
+      },
+      "blocks.1.ffn.down_proj": {
+        "shape": [
+          64,
+          170
+        ],
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weight_bytes": 10880,
+        "bias_bytes": 256,
+        "scale_differences": 0,
+        "input_range": [
+          -20.357667922973633,
+          28.776893615722656
+        ],
+        "output_range": [
+          -11.747366905212402,
+          13.12661075592041
+        ],
+        "sx": 0.19268454611301422,
+        "zx": 106,
+        "sw": 0.002826402196660638,
+        "zw": 0,
+        "sy": 0.09754501283168793,
+        "zy": 120,
+        "M": 1534672148,
+        "R": 38,
+        "weight_error": {
+          "mae": 0.0007125455966062458,
+          "max": 0.0014129150658845901
+        },
+        "int32_bound": 817712,
+        "max_abs_acc": 23816,
+        "codes_checked": 393216,
+        "bias_error": null
+      },
+      "lm_head": {
+        "shape": [
+          256,
+          64
+        ],
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weight_bytes": 16384,
+        "bias_bytes": 1024,
+        "scale_differences": 0,
+        "input_range": [
+          -5.316325664520264,
+          5.316102504730225
+        ],
+        "output_range": [
+          -12.291357040405273,
+          16.434335708618164
+        ],
+        "sx": 0.04169579595327377,
+        "zx": 128,
+        "sw": 0.005005328916013241,
+        "zw": 0,
+        "sy": 0.11264977604150772,
+        "zy": 109,
+        "M": 2037015737,
+        "R": 40,
+        "weight_error": {
+          "mae": 0.0012528133337845748,
+          "max": 0.0025020698085427284
+        },
+        "int32_bound": 343168,
+        "max_abs_acc": 70368,
+        "codes_checked": 1572864,
+        "bias_error": null
+      }
+    },
+    "weight_error": {
+      "mae": 0.0008482887357863923,
+      "max": 0.0025020698085427284
+    },
+    "bias_error": null,
+    "max_abs_acc": 91699,
+    "int32_bound": 817712,
+    "codes_checked": 8503296,
+    "scale_differences": 0,
+    "weight_bytes": 102144,
+    "bias_bytes": 5536
+  },
+  "w4a8": {
+    "qdq": {
+      "correct": 2378,
+      "count": 6144,
+      "accuracy": 0.3870442708333333,
+      "agreement": 0.6785481770833334,
+      "loss": 2.068638801574707,
+      "perplexity": 7.914043199569114,
+      "logit_error": {
+        "mae": 0.49817699877397,
+        "max": 8.109919548034668
+      }
+    },
+    "integer": {
+      "correct": 2383,
+      "count": 6144,
+      "accuracy": 0.3878580729166667,
+      "agreement": 0.6832682291666666,
+      "loss": 2.068190336227417,
+      "perplexity": 7.910494821158999,
+      "logit_error": {
+        "mae": 0.5004261071965348,
+        "max": 8.078869819641113
+      },
+      "batch_ms": 33.7865999999849
+    },
+    "remaining_fp32_bytes": 66816,
+    "integer_vs_qdq": {
+      "mae": 0.08749957788518131,
+      "max": 1.7833442687988281
+    },
+    "layers": {
+      "blocks.0.attn.q_proj": {
+        "shape": [
+          64,
+          64
+        ],
+        "weight_bits": 4,
+        "activation_bits": 8,
+        "weight_bytes": 4096,
+        "bias_bytes": 256,
+        "scale_differences": 0,
+        "input_range": [
+          -3.560255765914917,
+          4.570537090301514
+        ],
+        "output_range": [
+          -6.776386260986328,
+          9.527924537658691
+        ],
+        "sx": 0.03188546001911163,
+        "zx": 112,
+        "sw": 0.07505657523870468,
+        "zw": 0,
+        "sy": 0.06393846869468689,
+        "zy": 106,
+        "M": 1286083151,
+        "R": 35,
+        "weight_error": {
+          "mae": 0.01879328301966865,
+          "max": 0.037523798644542694
+        },
+        "int32_bound": 23309,
+        "max_abs_acc": 3952,
+        "codes_checked": 393216,
+        "bias_error": null
+      },
+      "blocks.0.attn.k_proj": {
+        "shape": [
+          16,
+          64
+        ],
+        "weight_bits": 4,
+        "activation_bits": 8,
+        "weight_bytes": 1024,
+        "bias_bytes": 64,
+        "scale_differences": 0,
+        "input_range": [
+          -3.560255765914917,
+          4.570537090301514
+        ],
+        "output_range": [
+          -6.104099750518799,
+          7.091848373413086
+        ],
+        "sx": 0.03188546001911163,
+        "zx": 112,
+        "sw": 0.08861863613128662,
+        "zw": 0,
+        "sy": 0.051748815923929214,
+        "zy": 118,
+        "M": 1876148369,
+        "R": 35,
+        "weight_error": {
+          "mae": 0.02177114996259988,
+          "max": 0.044302672147750854
+        },
+        "int32_bound": 23166,
+        "max_abs_acc": 2678,
+        "codes_checked": 98304,
+        "bias_error": null
+      },
+      "blocks.0.attn.v_proj": {
+        "shape": [
+          16,
+          64
+        ],
+        "weight_bits": 4,
+        "activation_bits": 8,
+        "weight_bytes": 1024,
+        "bias_bytes": 64,
+        "scale_differences": 0,
+        "input_range": [
+          -3.560255765914917,
+          4.570537090301514
+        ],
+        "output_range": [
+          -2.666033983230591,
+          2.660621404647827
+        ],
+        "sx": 0.03188546001911163,
+        "zx": 112,
+        "sw": 0.03431914001703262,
+        "zw": 0,
+        "sy": 0.02088884450495243,
+        "zy": 128,
+        "M": 1799966883,
+        "R": 35,
+        "weight_error": {
+          "mae": 0.008226298807322507,
+          "max": 0.017102450132369995
+        },
+        "int32_bound": 20878,
+        "max_abs_acc": 2429,
+        "codes_checked": 98304,
+        "bias_error": null
+      },
+      "blocks.0.attn.out_proj": {
+        "shape": [
+          64,
+          64
+        ],
+        "weight_bits": 4,
+        "activation_bits": 8,
+        "weight_bytes": 4096,
+        "bias_bytes": 256,
+        "scale_differences": 0,
+        "input_range": [
+          -2.666033983230591,
+          2.660621404647827
+        ],
+        "output_range": [
+          -2.287688732147217,
+          2.3965280055999756
+        ],
+        "sx": 0.02088884450495243,
+        "zx": 128,
+        "sw": 0.04371579363942146,
+        "zw": 0,
+        "sy": 0.01836947724223137,
+        "zy": 125,
+        "M": 1708070669,
+        "R": 35,
+        "weight_error": {
+          "mae": 0.010789438153739006,
+          "max": 0.021853987127542496
+        },
+        "int32_bound": 16896,
+        "max_abs_acc": 2890,
+        "codes_checked": 393216,
+        "bias_error": null
+      },
+      "blocks.0.ffn.gate_proj": {
+        "shape": [
+          170,
+          64
+        ],
+        "weight_bits": 4,
+        "activation_bits": 8,
+        "weight_bytes": 10880,
+        "bias_bytes": 680,
+        "scale_differences": 0,
+        "input_range": [
+          -3.853365421295166,
+          4.114349365234375
+        ],
+        "output_range": [
+          -4.421848773956299,
+          4.389908313751221
+        ],
+        "sx": 0.031245939433574677,
+        "zx": 123,
+        "sw": 0.051323987543582916,
+        "zw": 0,
+        "sy": 0.03455590829253197,
+        "zy": 128,
+        "M": 1594562377,
+        "R": 35,
+        "weight_error": {
+          "mae": 0.012824551801788597,
+          "max": 0.025659136474132538
+        },
+        "int32_bound": 16500,
+        "max_abs_acc": 2866,
+        "codes_checked": 1044480,
+        "bias_error": null
+      },
+      "blocks.0.ffn.up_proj": {
+        "shape": [
+          170,
+          64
+        ],
+        "weight_bits": 4,
+        "activation_bits": 8,
+        "weight_bytes": 10880,
+        "bias_bytes": 680,
+        "scale_differences": 0,
+        "input_range": [
+          -3.853365421295166,
+          4.114349365234375
+        ],
+        "output_range": [
+          -4.327148914337158,
+          4.835160255432129
+        ],
+        "sx": 0.031245939433574677,
+        "zx": 123,
+        "sw": 0.05043951794505119,
+        "zw": 0,
+        "sy": 0.03593062609434128,
+        "zy": 120,
+        "M": 1507126053,
+        "R": 35,
+        "weight_error": {
+          "mae": 0.012616738482895871,
+          "max": 0.02521510422229767
+        },
+        "int32_bound": 16632,
+        "max_abs_acc": 2952,
+        "codes_checked": 1044480,
+        "bias_error": null
+      },
+      "blocks.0.ffn.down_proj": {
+        "shape": [
+          64,
+          170
+        ],
+        "weight_bits": 4,
+        "activation_bits": 8,
+        "weight_bytes": 10880,
+        "bias_bytes": 256,
+        "scale_differences": 0,
+        "input_range": [
+          -15.694398880004883,
+          18.392858505249023
+        ],
+        "output_range": [
+          -5.726706504821777,
+          5.979597568511963
+        ],
+        "sx": 0.13367551565170288,
+        "zx": 117,
+        "sw": 0.04592467099428177,
+        "zw": 0,
+        "sy": 0.04590707644820213,
+        "zy": 125,
+        "M": 1148704025,
+        "R": 33,
+        "weight_error": {
+          "mae": 0.01138390716367075,
+          "max": 0.022961050271987915
+        },
+        "int32_bound": 36432,
+        "max_abs_acc": 956,
+        "codes_checked": 393216,
+        "bias_error": null
+      },
+      "blocks.1.attn.q_proj": {
+        "shape": [
+          64,
+          64
+        ],
+        "weight_bits": 4,
+        "activation_bits": 8,
+        "weight_bytes": 4096,
+        "bias_bytes": 256,
+        "scale_differences": 0,
+        "input_range": [
+          -5.043784141540527,
+          4.772609233856201
+        ],
+        "output_range": [
+          -8.083521842956543,
+          10.411657333374023
+        ],
+        "sx": 0.038495659828186035,
+        "zx": 131,
+        "sw": 0.06815732270479202,
+        "zw": 0,
+        "sy": 0.0725301131606102,
+        "zy": 111,
+        "M": 1242956082,
+        "R": 35,
+        "weight_error": {
+          "mae": 0.017022106421847427,
+          "max": 0.03407354652881622
+        },
+        "int32_bound": 20960,
+        "max_abs_acc": 3851,
+        "codes_checked": 393216,
+        "bias_error": null
+      },
+      "blocks.1.attn.k_proj": {
+        "shape": [
+          16,
+          64
+        ],
+        "weight_bits": 4,
+        "activation_bits": 8,
+        "weight_bytes": 1024,
+        "bias_bytes": 64,
+        "scale_differences": 0,
+        "input_range": [
+          -5.043784141540527,
+          4.772609233856201
+        ],
+        "output_range": [
+          -13.288018226623535,
+          4.986339569091797
+        ],
+        "sx": 0.038495659828186035,
+        "zx": 131,
+        "sw": 0.06982080638408661,
+        "zw": 0,
+        "sy": 0.07166414707899094,
+        "zy": 185,
+        "M": 1288678373,
+        "R": 35,
+        "weight_error": {
+          "mae": 0.01760130673321214,
+          "max": 0.03490982949733734
+        },
+        "int32_bound": 26069,
+        "max_abs_acc": 4990,
+        "codes_checked": 98304,
+        "bias_error": null
+      },
+      "blocks.1.attn.v_proj": {
+        "shape": [
+          16,
+          64
+        ],
+        "weight_bits": 4,
+        "activation_bits": 8,
+        "weight_bytes": 1024,
+        "bias_bytes": 64,
+        "scale_differences": 0,
+        "input_range": [
+          -5.043784141540527,
+          4.772609233856201
+        ],
+        "output_range": [
+          -4.161154270172119,
+          5.521671295166016
+        ],
+        "sx": 0.038495659828186035,
+        "zx": 131,
+        "sw": 0.05051346495747566,
+        "zw": 0,
+        "sy": 0.0379718616604805,
+        "zy": 110,
+        "M": 1759571366,
+        "R": 35,
+        "weight_error": {
+          "mae": 0.01307091933604454,
+          "max": 0.02525503933429718
+        },
+        "int32_bound": 16506,
+        "max_abs_acc": 2817,
+        "codes_checked": 98304,
+        "bias_error": null
+      },
+      "blocks.1.attn.out_proj": {
+        "shape": [
+          64,
+          64
+        ],
+        "weight_bits": 4,
+        "activation_bits": 8,
+        "weight_bytes": 4096,
+        "bias_bytes": 256,
+        "scale_differences": 0,
+        "input_range": [
+          -4.158843040466309,
+          5.521661281585693
+        ],
+        "output_range": [
+          -5.171542644500732,
+          4.693649768829346
+        ],
+        "sx": 0.03796276077628136,
+        "zx": 110,
+        "sw": 0.04946294054389,
+        "zw": 0,
+        "sy": 0.038687027990818024,
+        "zy": 134,
+        "M": 1667716402,
+        "R": 35,
+        "weight_error": {
+          "mae": 0.012372648645995299,
+          "max": 0.02472631260752678
+        },
+        "int32_bound": 20010,
+        "max_abs_acc": 2812,
+        "codes_checked": 393216,
+        "bias_error": null
+      },
+      "blocks.1.ffn.gate_proj": {
+        "shape": [
+          170,
+          64
+        ],
+        "weight_bits": 4,
+        "activation_bits": 8,
+        "weight_bytes": 10880,
+        "bias_bytes": 680,
+        "scale_differences": 0,
+        "input_range": [
+          -5.171994686126709,
+          5.188238143920898
+        ],
+        "output_range": [
+          -6.8022871017456055,
+          6.996429920196533
+        ],
+        "sx": 0.04062836617231369,
+        "zx": 127,
+        "sw": 0.06614329665899277,
+        "zw": 0,
+        "sy": 0.054112616926431656,
+        "zy": 126,
+        "M": 1706343670,
+        "R": 35,
+        "weight_error": {
+          "mae": 0.01665613001041662,
+          "max": 0.03306824713945389
+        },
+        "int32_bound": 16000,
+        "max_abs_acc": 2524,
+        "codes_checked": 1044480,
+        "bias_error": null
+      },
+      "blocks.1.ffn.up_proj": {
+        "shape": [
+          170,
+          64
+        ],
+        "weight_bits": 4,
+        "activation_bits": 8,
+        "weight_bytes": 10880,
+        "bias_bytes": 680,
+        "scale_differences": 0,
+        "input_range": [
+          -5.171994686126709,
+          5.188238143920898
+        ],
+        "output_range": [
+          -6.405053615570068,
+          6.328150749206543
+        ],
+        "sx": 0.04062836617231369,
+        "zx": 127,
+        "sw": 0.0634736716747284,
+        "zw": 0,
+        "sy": 0.049934133887290955,
+        "zy": 128,
+        "M": 1774497149,
+        "R": 35,
+        "weight_error": {
+          "mae": 0.0158747284597846,
+          "max": 0.03173629939556122
+        },
+        "int32_bound": 15616,
+        "max_abs_acc": 2548,
+        "codes_checked": 1044480,
+        "bias_error": null
+      },
+      "blocks.1.ffn.down_proj": {
+        "shape": [
+          64,
+          170
+        ],
+        "weight_bits": 4,
+        "activation_bits": 8,
+        "weight_bytes": 10880,
+        "bias_bytes": 256,
+        "scale_differences": 0,
+        "input_range": [
+          -20.357667922973633,
+          28.776893615722656
+        ],
+        "output_range": [
+          -11.747366905212402,
+          13.12661075592041
+        ],
+        "sx": 0.19268454611301422,
+        "zx": 106,
+        "sw": 0.051279012113809586,
+        "zw": 0,
+        "sy": 0.09754501283168793,
+        "zy": 120,
+        "M": 1740208624,
+        "R": 34,
+        "weight_error": {
+          "mae": 0.01286207381108481,
+          "max": 0.025635506957769394
+        },
+        "int32_bound": 44700,
+        "max_abs_acc": 1342,
+        "codes_checked": 393216,
+        "bias_error": null
+      },
+      "lm_head": {
+        "shape": [
+          256,
+          64
+        ],
+        "weight_bits": 4,
+        "activation_bits": 8,
+        "weight_bytes": 16384,
+        "bias_bytes": 1024,
+        "scale_differences": 0,
+        "input_range": [
+          -5.316325664520264,
+          5.316102504730225
+        ],
+        "output_range": [
+          -12.291357040405273,
+          16.434335708618164
+        ],
+        "sx": 0.04169579595327377,
+        "zx": 128,
+        "sw": 0.09081096947193146,
+        "zw": 0,
+        "sy": 0.11264977604150772,
+        "zy": 109,
+        "M": 1154915198,
+        "R": 35,
+        "weight_error": {
+          "mae": 0.022426858851324782,
+          "max": 0.04540252685546875
+        },
+        "int32_bound": 18816,
+        "max_abs_acc": 3906,
+        "codes_checked": 1572864,
+        "bias_error": null
+      }
+    },
+    "weight_error": {
+      "mae": 0.015328089722333989,
+      "max": 0.04540252685546875
+    },
+    "bias_error": null,
+    "max_abs_acc": 4990,
+    "int32_bound": 44700,
+    "codes_checked": 8503296,
+    "scale_differences": 0,
+    "weight_bytes": 102144,
+    "bias_bytes": 5536
+  }
+}

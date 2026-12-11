@@ -1,0 +1,1189 @@
+{
+  "checkpoint_sha256": "2e8207799848f0c7a8435e5c7612539c7829561d7e586014cbf2c908d1d92f0b",
+  "calibration_seed": 42,
+  "test_seed": 43,
+  "calibration_samples": 512,
+  "batch_size": 32,
+  "test_samples": 512,
+  "logits_shape": [
+    512,
+    256,
+    12
+  ],
+  "fp32": {
+    "correct": 437,
+    "count": 922,
+    "accuracy": 0.47396963123644253,
+    "agreement": 1.0,
+    "loss": 1.803533911705017,
+    "perplexity": null,
+    "logit_error": {
+      "mae": 0.0,
+      "max": 0.0
+    },
+    "batch_ms": 3.1792999998287996
+  },
+  "checkpoint_bytes": 500565,
+  "parameter_bytes": 487680,
+  "weight_bytes": 475136,
+  "w8a8": {
+    "qdq": {
+      "correct": 440,
+      "count": 922,
+      "accuracy": 0.4772234273318872,
+      "agreement": 0.9501084598698482,
+      "loss": 1.8075947761535645,
+      "perplexity": null,
+      "logit_error": {
+        "mae": 0.08308100101514941,
+        "max": 0.6700029373168945
+      }
+    },
+    "integer": {
+      "correct": 445,
+      "count": 922,
+      "accuracy": 0.482646420824295,
+      "agreement": 0.9251626898047722,
+      "loss": 1.81600821018219,
+      "perplexity": null,
+      "logit_error": {
+        "mae": 0.11423542302758756,
+        "max": 0.825108528137207
+      },
+      "batch_ms": 35.11810000054538
+    },
+    "remaining_fp32_bytes": 72192,
+    "integer_vs_qdq": {
+      "mae": 0.10412415133529877,
+      "max": 0.8473482131958008
+    },
+    "layers": {
+      "encoder.0.attention.self.query": {
+        "shape": [
+          64,
+          64
+        ],
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weight_bytes": 4096,
+        "bias_bytes": 256,
+        "scale_differences": 0,
+        "input_range": [
+          -3.8538661003112793,
+          3.4789693355560303
+        ],
+        "output_range": [
+          -7.209967136383057,
+          6.60791015625
+        ],
+        "sx": 0.028756216168403625,
+        "zx": 134,
+        "sw": 0.004818076733499765,
+        "zw": 0,
+        "sy": 0.054187752306461334,
+        "zy": 133,
+        "M": 1405640125,
+        "R": 39,
+        "weight_error": {
+          "mae": 0.0012104857272792202,
+          "max": 0.002409016713500023
+        },
+        "int32_bound": 265928,
+        "max_abs_acc": 51998,
+        "codes_checked": 393216,
+        "bias_error": {
+          "mae": 3.784731664049814e-05,
+          "max": 6.831564835516751e-05
+        }
+      },
+      "encoder.0.attention.self.key": {
+        "shape": [
+          64,
+          64
+        ],
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weight_bytes": 4096,
+        "bias_bytes": 256,
+        "scale_differences": 0,
+        "input_range": [
+          -3.8538661003112793,
+          3.4789693355560303
+        ],
+        "output_range": [
+          -5.951378345489502,
+          5.592772483825684
+        ],
+        "sx": 0.028756216168403625,
+        "zx": 134,
+        "sw": 0.003880823729559779,
+        "zw": 0,
+        "sy": 0.04527118057012558,
+        "zy": 131,
+        "M": 1355200857,
+        "R": 39,
+        "weight_error": {
+          "mae": 0.0009610338786725237,
+          "max": 0.0019402038305997849
+        },
+        "int32_bound": 328754,
+        "max_abs_acc": 53549,
+        "codes_checked": 393216,
+        "bias_error": {
+          "mae": 3.242945818537343e-05,
+          "max": 5.565837037962984e-05
+        }
+      },
+      "encoder.0.attention.self.value": {
+        "shape": [
+          64,
+          64
+        ],
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weight_bytes": 4096,
+        "bias_bytes": 256,
+        "scale_differences": 0,
+        "input_range": [
+          -3.8538661003112793,
+          3.4789693355560303
+        ],
+        "output_range": [
+          -3.068650484085083,
+          3.2549562454223633
+        ],
+        "sx": 0.028756216168403625,
+        "zx": 134,
+        "sw": 0.0033108883071690798,
+        "zw": 0,
+        "sy": 0.024798456579446793,
+        "zy": 124,
+        "M": 2110675402,
+        "R": 39,
+        "weight_error": {
+          "mae": 0.0008350756284492,
+          "max": 0.0016553241293877363
+        },
+        "int32_bound": 275893,
+        "max_abs_acc": 34153,
+        "codes_checked": 393216,
+        "bias_error": {
+          "mae": 2.4893517994418525e-05,
+          "max": 4.4964460975099874e-05
+        }
+      },
+      "encoder.0.attention.output.dense": {
+        "shape": [
+          64,
+          64
+        ],
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weight_bytes": 4096,
+        "bias_bytes": 256,
+        "scale_differences": 0,
+        "input_range": [
+          -3.032033920288086,
+          3.2462716102600098
+        ],
+        "output_range": [
+          -3.886260509490967,
+          3.6292812824249268
+        ],
+        "sx": 0.02462080679833889,
+        "zx": 123,
+        "sw": 0.004842002876102924,
+        "zw": 0,
+        "sy": 0.02947271429002285,
+        "zy": 132,
+        "M": 1111852110,
+        "R": 38,
+        "weight_error": {
+          "mae": 0.001202401323529223,
+          "max": 0.0024208882823586464
+        },
+        "int32_bound": 171520,
+        "max_abs_acc": 32640,
+        "codes_checked": 393216,
+        "bias_error": {
+          "mae": 2.989083767487063e-05,
+          "max": 5.8605350303615744e-05
+        }
+      },
+      "encoder.0.intermediate.dense": {
+        "shape": [
+          256,
+          64
+        ],
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weight_bytes": 16384,
+        "bias_bytes": 1024,
+        "scale_differences": 0,
+        "input_range": [
+          -4.574462413787842,
+          4.1103620529174805
+        ],
+        "output_range": [
+          -5.391308307647705,
+          5.219764232635498
+        ],
+        "sx": 0.034058135002851486,
+        "zx": 134,
+        "sw": 0.004196943715214729,
+        "zw": 0,
+        "sy": 0.04161204770207405,
+        "zy": 130,
+        "M": 1888446783,
+        "R": 39,
+        "weight_error": {
+          "mae": 0.0010512505838528863,
+          "max": 0.0020984578877687454
+        },
+        "int32_bound": 318796,
+        "max_abs_acc": 39025,
+        "codes_checked": 1572864,
+        "bias_error": {
+          "mae": 3.465390784321718e-05,
+          "max": 7.088138056543514e-05
+        }
+      },
+      "encoder.0.output.dense": {
+        "shape": [
+          64,
+          256
+        ],
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weight_bytes": 16384,
+        "bias_bytes": 256,
+        "scale_differences": 0,
+        "input_range": [
+          -0.16997122764587402,
+          5.21976375579834
+        ],
+        "output_range": [
+          -3.2125511169433594,
+          3.3604683876037598
+        ],
+        "sx": 0.021136216819286346,
+        "zx": 8,
+        "sw": 0.0025306972675025463,
+        "zw": 0,
+        "sy": 0.025776546448469162,
+        "zy": 125,
+        "M": 1140807985,
+        "R": 39,
+        "weight_error": {
+          "mae": 0.0006366639256430162,
+          "max": 0.0012651653960347176
+        },
+        "int32_bound": 1507218,
+        "max_abs_acc": 62727,
+        "codes_checked": 393216,
+        "bias_error": {
+          "mae": 1.4085298847134916e-05,
+          "max": 2.65301510762872e-05
+        }
+      },
+      "encoder.1.attention.self.query": {
+        "shape": [
+          64,
+          64
+        ],
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weight_bytes": 4096,
+        "bias_bytes": 256,
+        "scale_differences": 0,
+        "input_range": [
+          -4.3020501136779785,
+          4.216781139373779
+        ],
+        "output_range": [
+          -6.26924991607666,
+          6.14111328125
+        ],
+        "sx": 0.03340718150138855,
+        "zx": 129,
+        "sw": 0.004755668342113495,
+        "zw": 0,
+        "sy": 0.048668090254068375,
+        "zy": 129,
+        "M": 1794638260,
+        "R": 39,
+        "weight_error": {
+          "mae": 0.001200024330609395,
+          "max": 0.002377644181251526
+        },
+        "int32_bound": 236605,
+        "max_abs_acc": 38602,
+        "codes_checked": 393216,
+        "bias_error": {
+          "mae": 3.8757559420669885e-05,
+          "max": 7.908815416413084e-05
+        }
+      },
+      "encoder.1.attention.self.key": {
+        "shape": [
+          64,
+          64
+        ],
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weight_bytes": 4096,
+        "bias_bytes": 256,
+        "scale_differences": 0,
+        "input_range": [
+          -4.3020501136779785,
+          4.216781139373779
+        ],
+        "output_range": [
+          -5.167433738708496,
+          5.668358325958252
+        ],
+        "sx": 0.03340718150138855,
+        "zx": 129,
+        "sw": 0.0034030561801046133,
+        "zw": 0,
+        "sy": 0.0424933023750782,
+        "zy": 122,
+        "M": 1470815854,
+        "R": 39,
+        "weight_error": {
+          "mae": 0.0008442679841103307,
+          "max": 0.0017014665063470602
+        },
+        "int32_bound": 347875,
+        "max_abs_acc": 50715,
+        "codes_checked": 393216,
+        "bias_error": {
+          "mae": 2.896090914502789e-05,
+          "max": 5.6189280930034335e-05
+        }
+      },
+      "encoder.1.attention.self.value": {
+        "shape": [
+          64,
+          64
+        ],
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weight_bytes": 4096,
+        "bias_bytes": 256,
+        "scale_differences": 0,
+        "input_range": [
+          -4.3020501136779785,
+          4.216781139373779
+        ],
+        "output_range": [
+          -3.8502347469329834,
+          3.254639148712158
+        ],
+        "sx": 0.03340718150138855,
+        "zx": 129,
+        "sw": 0.0027035572566092014,
+        "zw": 0,
+        "sy": 0.027862248942255974,
+        "zy": 138,
+        "M": 1782087693,
+        "R": 39,
+        "weight_error": {
+          "mae": 0.0006798670941150498,
+          "max": 0.001351767685264349
+        },
+        "int32_bound": 271526,
+        "max_abs_acc": 42086,
+        "codes_checked": 393216,
+        "bias_error": {
+          "mae": 2.464833155165825e-05,
+          "max": 4.3958952558334485e-05
+        }
+      },
+      "encoder.1.attention.output.dense": {
+        "shape": [
+          64,
+          64
+        ],
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weight_bytes": 4096,
+        "bias_bytes": 256,
+        "scale_differences": 0,
+        "input_range": [
+          -3.2432303428649902,
+          2.939572334289551
+        ],
+        "output_range": [
+          -2.8690404891967773,
+          3.013237953186035
+        ],
+        "sx": 0.02424628473818302,
+        "zx": 134,
+        "sw": 0.003029280574992299,
+        "zw": 0,
+        "sy": 0.023067759349942207,
+        "zy": 124,
+        "M": 1750447621,
+        "R": 39,
+        "weight_error": {
+          "mae": 0.0007437105180638781,
+          "max": 0.0015128497034311295
+        },
+        "int32_bound": 246691,
+        "max_abs_acc": 45895,
+        "codes_checked": 393216,
+        "bias_error": {
+          "mae": 1.773797220433028e-05,
+          "max": 3.637205095480267e-05
+        }
+      },
+      "encoder.1.intermediate.dense": {
+        "shape": [
+          256,
+          64
+        ],
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weight_bytes": 16384,
+        "bias_bytes": 1024,
+        "scale_differences": 0,
+        "input_range": [
+          -4.653817653656006,
+          4.128851413726807
+        ],
+        "output_range": [
+          -5.735056400299072,
+          5.161533832550049
+        ],
+        "sx": 0.03444183990359306,
+        "zx": 135,
+        "sw": 0.0031481338664889336,
+        "zw": 0,
+        "sy": 0.04273172467947006,
+        "zy": 134,
+        "M": 1394950974,
+        "R": 39,
+        "weight_error": {
+          "mae": 0.0007913467131398927,
+          "max": 0.0015739817172288895
+        },
+        "int32_bound": 338934,
+        "max_abs_acc": 54252,
+        "codes_checked": 1572864,
+        "bias_error": {
+          "mae": 2.871247750535235e-05,
+          "max": 5.404328172363762e-05
+        }
+      },
+      "encoder.1.output.dense": {
+        "shape": [
+          64,
+          256
+        ],
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weight_bytes": 16384,
+        "bias_bytes": 256,
+        "scale_differences": 0,
+        "input_range": [
+          -0.16997122764587402,
+          5.161533355712891
+        ],
+        "output_range": [
+          -2.3422656059265137,
+          2.270883083343506
+        ],
+        "sx": 0.02090786211192608,
+        "zx": 8,
+        "sw": 0.001737179234623909,
+        "zw": 0,
+        "sy": 0.018090778961777687,
+        "zy": 129,
+        "M": 1103740097,
+        "R": 39,
+        "weight_error": {
+          "mae": 0.000433755674507319,
+          "max": 0.0008685775101184845
+        },
+        "int32_bound": 1711528,
+        "max_abs_acc": 64893,
+        "codes_checked": 393216,
+        "bias_error": {
+          "mae": 9.270246356197565e-06,
+          "max": 1.7354554838498737e-05
+        }
+      },
+      "mlm_transform.dense": {
+        "shape": [
+          64,
+          64
+        ],
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weight_bytes": 4096,
+        "bias_bytes": 256,
+        "scale_differences": 0,
+        "input_range": [
+          -4.654564380645752,
+          4.197033882141113
+        ],
+        "output_range": [
+          -3.95076847076416,
+          5.878932952880859
+        ],
+        "sx": 0.03471215069293976,
+        "zx": 134,
+        "sw": 0.0018984507769346237,
+        "zw": 0,
+        "sy": 0.03854784741997719,
+        "zy": 102,
+        "M": 1879665451,
+        "R": 40,
+        "weight_error": {
+          "mae": 0.0004747769491633136,
+          "max": 0.000949149951338768
+        },
+        "int32_bound": 418365,
+        "max_abs_acc": 89492,
+        "codes_checked": 393216,
+        "bias_error": {
+          "mae": 1.7095008450721417e-05,
+          "max": 3.2925489547031006e-05
+        }
+      },
+      "decoder": {
+        "shape": [
+          256,
+          64
+        ],
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weight_bytes": 16384,
+        "bias_bytes": 1024,
+        "scale_differences": 0,
+        "input_range": [
+          -1.202431082725525,
+          4.401923179626465
+        ],
+        "output_range": [
+          -30.114356994628906,
+          27.750886917114258
+        ],
+        "sx": 0.02197786048054695,
+        "zx": 55,
+        "sw": 0.03161728009581566,
+        "zw": 0,
+        "sy": 0.22692251205444336,
+        "zy": 133,
+        "M": 1683457540,
+        "R": 39,
+        "weight_error": {
+          "mae": 0.007899974093413142,
+          "max": 0.01580735668540001
+        },
+        "int32_bound": 408291,
+        "max_abs_acc": 42494,
+        "codes_checked": 1572864,
+        "bias_error": {
+          "mae": 0.0001774794880691376,
+          "max": 0.00034433475656434065
+        }
+      }
+    },
+    "weight_error": {
+      "mae": 0.0017725381860764539,
+      "max": 0.01580735668540001
+    },
+    "bias_error": {
+      "mae": 5.386956304964041e-05,
+      "max": 0.00034433475656434065
+    },
+    "max_abs_acc": 89492,
+    "int32_bound": 1711528,
+    "codes_checked": 9043968,
+    "scale_differences": 0,
+    "weight_bytes": 118784,
+    "bias_bytes": 5888
+  },
+  "w4a8": {
+    "qdq": {
+      "correct": 325,
+      "count": 922,
+      "accuracy": 0.3524945770065076,
+      "agreement": 0.4360086767895879,
+      "loss": 2.4562997817993164,
+      "perplexity": null,
+      "logit_error": {
+        "mae": 1.137065244071391,
+        "max": 7.210092544555664
+      }
+    },
+    "integer": {
+      "correct": 329,
+      "count": 922,
+      "accuracy": 0.35683297180043383,
+      "agreement": 0.44143167028199565,
+      "loss": 2.46557354927063,
+      "perplexity": null,
+      "logit_error": {
+        "mae": 1.1406010591223597,
+        "max": 7.045686721801758
+      },
+      "batch_ms": 35.100400000374066
+    },
+    "remaining_fp32_bytes": 72192,
+    "integer_vs_qdq": {
+      "mae": 0.10617870656766441,
+      "max": 0.967707633972168
+    },
+    "layers": {
+      "encoder.0.attention.self.query": {
+        "shape": [
+          64,
+          64
+        ],
+        "weight_bits": 4,
+        "activation_bits": 8,
+        "weight_bytes": 4096,
+        "bias_bytes": 256,
+        "scale_differences": 0,
+        "input_range": [
+          -3.8538661003112793,
+          3.4789693355560303
+        ],
+        "output_range": [
+          -7.209967136383057,
+          6.60791015625
+        ],
+        "sx": 0.028756216168403625,
+        "zx": 134,
+        "sw": 0.08741367608308792,
+        "zw": 0,
+        "sy": 0.054187752306461334,
+        "zy": 133,
+        "M": 1593895466,
+        "R": 35,
+        "weight_error": {
+          "mae": 0.021849582817390356,
+          "max": 0.04367505759000778
+        },
+        "int32_bound": 14632,
+        "max_abs_acc": 2846,
+        "codes_checked": 393216,
+        "bias_error": {
+          "mae": 0.0005685971568167233,
+          "max": 0.0012095145050988743
+        }
+      },
+      "encoder.0.attention.self.key": {
+        "shape": [
+          64,
+          64
+        ],
+        "weight_bits": 4,
+        "activation_bits": 8,
+        "weight_bytes": 4096,
+        "bias_bytes": 256,
+        "scale_differences": 0,
+        "input_range": [
+          -3.8538661003112793,
+          3.4789693355560303
+        ],
+        "output_range": [
+          -5.951378345489502,
+          5.592772483825684
+        ],
+        "sx": 0.028756216168403625,
+        "zx": 134,
+        "sw": 0.07040923088788986,
+        "zw": 0,
+        "sy": 0.04527118057012558,
+        "zy": 131,
+        "M": 1536700980,
+        "R": 35,
+        "weight_error": {
+          "mae": 0.017685776924485808,
+          "max": 0.03520163521170616
+        },
+        "int32_bound": 17729,
+        "max_abs_acc": 2917,
+        "codes_checked": 393216,
+        "bias_error": {
+          "mae": 0.0005246805119599601,
+          "max": 0.0009833734612160194
+        }
+      },
+      "encoder.0.attention.self.value": {
+        "shape": [
+          64,
+          64
+        ],
+        "weight_bits": 4,
+        "activation_bits": 8,
+        "weight_bytes": 4096,
+        "bias_bytes": 256,
+        "scale_differences": 0,
+        "input_range": [
+          -3.8538661003112793,
+          3.4789693355560303
+        ],
+        "output_range": [
+          -3.068650484085083,
+          3.2549562454223633
+        ],
+        "sx": 0.028756216168403625,
+        "zx": 134,
+        "sw": 0.060068972408771515,
+        "zw": 0,
+        "sy": 0.024798456579446793,
+        "zy": 124,
+        "M": 1196677548,
+        "R": 34,
+        "weight_error": {
+          "mae": 0.015152046735115388,
+          "max": 0.030033119022846222
+        },
+        "int32_bound": 15163,
+        "max_abs_acc": 2004,
+        "codes_checked": 393216,
+        "bias_error": {
+          "mae": 0.0004744994870606242,
+          "max": 0.0008614243924717213
+        }
+      },
+      "encoder.0.attention.output.dense": {
+        "shape": [
+          64,
+          64
+        ],
+        "weight_bits": 4,
+        "activation_bits": 8,
+        "weight_bytes": 4096,
+        "bias_bytes": 256,
+        "scale_differences": 0,
+        "input_range": [
+          -3.032033920288086,
+          3.2462716102600098
+        ],
+        "output_range": [
+          -3.886260509490967,
+          3.6292812824249268
+        ],
+        "sx": 0.02462080679833889,
+        "zx": 123,
+        "sw": 0.0878477692604065,
+        "zw": 0,
+        "sy": 0.02947271429002285,
+        "zy": 132,
+        "M": 1260760914,
+        "R": 34,
+        "weight_error": {
+          "mae": 0.02168481843532266,
+          "max": 0.04389483481645584
+        },
+        "int32_bound": 9559,
+        "max_abs_acc": 1852,
+        "codes_checked": 393216,
+        "bias_error": {
+          "mae": 0.0005420894950629376,
+          "max": 0.0010651240719464772
+        }
+      },
+      "encoder.0.intermediate.dense": {
+        "shape": [
+          256,
+          64
+        ],
+        "weight_bits": 4,
+        "activation_bits": 8,
+        "weight_bytes": 16384,
+        "bias_bytes": 1024,
+        "scale_differences": 0,
+        "input_range": [
+          -4.574462413787842,
+          4.1103620529174805
+        ],
+        "output_range": [
+          -5.391308307647705,
+          5.219764232635498
+        ],
+        "sx": 0.034058135002851486,
+        "zx": 134,
+        "sw": 0.07614455372095108,
+        "zw": 0,
+        "sy": 0.04161204770207405,
+        "zy": 130,
+        "M": 2141363860,
+        "R": 35,
+        "weight_error": {
+          "mae": 0.019125049137383082,
+          "max": 0.03806823119521141
+        },
+        "int32_bound": 16958,
+        "max_abs_acc": 2217,
+        "codes_checked": 1572864,
+        "bias_error": {
+          "mae": 0.0006471374703952265,
+          "max": 0.001293637066229758
+        }
+      },
+      "encoder.0.output.dense": {
+        "shape": [
+          64,
+          256
+        ],
+        "weight_bits": 4,
+        "activation_bits": 8,
+        "weight_bytes": 16384,
+        "bias_bytes": 256,
+        "scale_differences": 0,
+        "input_range": [
+          -0.16997122764587402,
+          5.21976375579834
+        ],
+        "output_range": [
+          -3.2125511169433594,
+          3.3604683876037598
+        ],
+        "sx": 0.021136216819286346,
+        "zx": 8,
+        "sw": 0.04591407999396324,
+        "zw": 0,
+        "sy": 0.025776546448469162,
+        "zy": 125,
+        "M": 1293594797,
+        "R": 35,
+        "weight_error": {
+          "mae": 0.011484797205536107,
+          "max": 0.022956527769565582
+        },
+        "int32_bound": 83789,
+        "max_abs_acc": 3946,
+        "codes_checked": 393216,
+        "bias_error": {
+          "mae": 0.0002242915932350281,
+          "max": 0.0004796192520739595
+        }
+      },
+      "encoder.1.attention.self.query": {
+        "shape": [
+          64,
+          64
+        ],
+        "weight_bits": 4,
+        "activation_bits": 8,
+        "weight_bytes": 4096,
+        "bias_bytes": 256,
+        "scale_differences": 0,
+        "input_range": [
+          -4.3020501136779785,
+          4.216781139373779
+        ],
+        "output_range": [
+          -6.26924991607666,
+          6.14111328125
+        ],
+        "sx": 0.03340718150138855,
+        "zx": 129,
+        "sw": 0.08628141134977341,
+        "zw": 0,
+        "sy": 0.048668090254068375,
+        "zy": 129,
+        "M": 2034991598,
+        "R": 35,
+        "weight_error": {
+          "mae": 0.021747974167618978,
+          "max": 0.043135762214660645
+        },
+        "int32_bound": 13675,
+        "max_abs_acc": 2195,
+        "codes_checked": 393216,
+        "bias_error": {
+          "mae": 0.000739711385873705,
+          "max": 0.001372434659609345
+        }
+      },
+      "encoder.1.attention.self.key": {
+        "shape": [
+          64,
+          64
+        ],
+        "weight_bits": 4,
+        "activation_bits": 8,
+        "weight_bytes": 4096,
+        "bias_bytes": 256,
+        "scale_differences": 0,
+        "input_range": [
+          -4.3020501136779785,
+          4.216781139373779
+        ],
+        "output_range": [
+          -5.167433738708496,
+          5.668358325958252
+        ],
+        "sx": 0.03340718150138855,
+        "zx": 129,
+        "sw": 0.06174116209149361,
+        "zw": 0,
+        "sy": 0.0424933023750782,
+        "zy": 122,
+        "M": 1667800120,
+        "R": 35,
+        "weight_error": {
+          "mae": 0.015246977647894538,
+          "max": 0.03086370788514614
+        },
+        "int32_bound": 19376,
+        "max_abs_acc": 2910,
+        "codes_checked": 393216,
+        "bias_error": {
+          "mae": 0.000453378197316787,
+          "max": 0.001002880477167123
+        }
+      },
+      "encoder.1.attention.self.value": {
+        "shape": [
+          64,
+          64
+        ],
+        "weight_bits": 4,
+        "activation_bits": 8,
+        "weight_bytes": 4096,
+        "bias_bytes": 256,
+        "scale_differences": 0,
+        "input_range": [
+          -4.3020501136779785,
+          4.216781139373779
+        ],
+        "output_range": [
+          -3.8502347469329834,
+          3.254639148712158
+        ],
+        "sx": 0.03340718150138855,
+        "zx": 129,
+        "sw": 0.04905025288462639,
+        "zw": 0,
+        "sy": 0.027862248942255974,
+        "zy": 138,
+        "M": 2020760143,
+        "R": 35,
+        "weight_error": {
+          "mae": 0.01231850151590086,
+          "max": 0.02451840415596962
+        },
+        "int32_bound": 14980,
+        "max_abs_acc": 2395,
+        "codes_checked": 393216,
+        "bias_error": {
+          "mae": 0.00037591245962221784,
+          "max": 0.0008125313737163964
+        }
+      },
+      "encoder.1.attention.output.dense": {
+        "shape": [
+          64,
+          64
+        ],
+        "weight_bits": 4,
+        "activation_bits": 8,
+        "weight_bytes": 4096,
+        "bias_bytes": 256,
+        "scale_differences": 0,
+        "input_range": [
+          -3.2432303428649902,
+          2.939572334289551
+        ],
+        "output_range": [
+          -2.8690404891967773,
+          3.013237953186035
+        ],
+        "sx": 0.02424628473818302,
+        "zx": 134,
+        "sw": 0.05495980381965637,
+        "zw": 0,
+        "sy": 0.023067759349942207,
+        "zy": 124,
+        "M": 1984882538,
+        "R": 35,
+        "weight_error": {
+          "mae": 0.01384673770371414,
+          "max": 0.027468472719192505
+        },
+        "int32_bound": 13409,
+        "max_abs_acc": 2623,
+        "codes_checked": 393216,
+        "bias_error": {
+          "mae": 0.00032377184661100747,
+          "max": 0.000665617597593926
+        }
+      },
+      "encoder.1.intermediate.dense": {
+        "shape": [
+          256,
+          64
+        ],
+        "weight_bits": 4,
+        "activation_bits": 8,
+        "weight_bytes": 16384,
+        "bias_bytes": 1024,
+        "scale_differences": 0,
+        "input_range": [
+          -4.653817653656006,
+          4.128851413726807
+        ],
+        "output_range": [
+          -5.735056400299072,
+          5.161533832550049
+        ],
+        "sx": 0.03444183990359306,
+        "zx": 135,
+        "sw": 0.05711614340543747,
+        "zw": 0,
+        "sy": 0.04273172467947006,
+        "zy": 134,
+        "M": 1581774776,
+        "R": 35,
+        "weight_error": {
+          "mae": 0.014258701047051778,
+          "max": 0.02855658531188965
+        },
+        "int32_bound": 18784,
+        "max_abs_acc": 3011,
+        "codes_checked": 1572864,
+        "bias_error": {
+          "mae": 0.0004747521780540013,
+          "max": 0.0009821480763581303
+        }
+      },
+      "encoder.1.output.dense": {
+        "shape": [
+          64,
+          256
+        ],
+        "weight_bits": 4,
+        "activation_bits": 8,
+        "weight_bytes": 16384,
+        "bias_bytes": 256,
+        "scale_differences": 0,
+        "input_range": [
+          -0.16997122764587402,
+          5.161533355712891
+        ],
+        "output_range": [
+          -2.3422656059265137,
+          2.270883083343506
+        ],
+        "sx": 0.02090786211192608,
+        "zx": 8,
+        "sw": 0.031517393887043,
+        "zw": 0,
+        "sy": 0.018090778961777687,
+        "zy": 129,
+        "M": 1251562400,
+        "R": 35,
+        "weight_error": {
+          "mae": 0.007910543677262405,
+          "max": 0.015758633613586426
+        },
+        "int32_bound": 91922,
+        "max_abs_acc": 3623,
+        "codes_checked": 393216,
+        "bias_error": {
+          "mae": 0.0001502996182462476,
+          "max": 0.0003285479908377159
+        }
+      },
+      "mlm_transform.dense": {
+        "shape": [
+          64,
+          64
+        ],
+        "weight_bits": 4,
+        "activation_bits": 8,
+        "weight_bytes": 4096,
+        "bias_bytes": 256,
+        "scale_differences": 0,
+        "input_range": [
+          -4.654564380645752,
+          4.197033882141113
+        ],
+        "output_range": [
+          -3.95076847076416,
+          5.878932952880859
+        ],
+        "sx": 0.03471215069293976,
+        "zx": 134,
+        "sw": 0.03444332256913185,
+        "zw": 0,
+        "sy": 0.03854784741997719,
+        "zy": 102,
+        "M": 2131406442,
+        "R": 36,
+        "weight_error": {
+          "mae": 0.008584864098695633,
+          "max": 0.01721465215086937
+        },
+        "int32_bound": 22728,
+        "max_abs_acc": 4716,
+        "codes_checked": 393216,
+        "bias_error": {
+          "mae": 0.0002486820753528343,
+          "max": 0.0005749173417539666
+        }
+      },
+      "decoder": {
+        "shape": [
+          256,
+          64
+        ],
+        "weight_bits": 4,
+        "activation_bits": 8,
+        "weight_bytes": 16384,
+        "bias_bytes": 1024,
+        "scale_differences": 0,
+        "input_range": [
+          -1.202431082725525,
+          4.401923179626465
+        ],
+        "output_range": [
+          -30.114356994628906,
+          27.750886917114258
+        ],
+        "sx": 0.02197786048054695,
+        "zx": 55,
+        "sw": 0.5736278295516968,
+        "zw": 0,
+        "sy": 0.22692251205444336,
+        "zy": 133,
+        "M": 1908920714,
+        "R": 35,
+        "weight_error": {
+          "mae": 0.14356118622262048,
+          "max": 0.28680506348609924
+        },
+        "int32_bound": 22616,
+        "max_abs_acc": 2318,
+        "codes_checked": 1572864,
+        "bias_error": {
+          "mae": 0.0031613043162879613,
+          "max": 0.006288639231112114
+        }
+      }
+    },
+    "weight_error": {
+      "mae": 0.032188909972605304,
+      "max": 0.28680506348609924
+    },
+    "bias_error": {
+      "mae": 0.0009460299863524709,
+      "max": 0.006288639231112114
+    },
+    "max_abs_acc": 4716,
+    "int32_bound": 91922,
+    "codes_checked": 9043968,
+    "scale_differences": 0,
+    "weight_bytes": 118784,
+    "bias_bytes": 5888
+  }
+}

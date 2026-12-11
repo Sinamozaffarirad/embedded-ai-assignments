@@ -1,0 +1,103 @@
+import math
+
+import torch
+import torch.nn as nn
+import torch.nn.functional as F
+
+
+INT32_MAX = 2**31 - 1
+
+
+def quantize(x, scale, zero):
+    return (torch.round(x / scale) + zero).clamp(0, 255).byte()
+
+
+def multiplier(ratio):
+    if not math.isfinite(ratio) or ratio <= 0:
+        raise ValueError("Invalid scale ratio")
+    for shift in range(62, -1, -1):
+        m = round(ratio * (1 << shift))
+        if 0 < m <= INT32_MAX:
+            return m, shift
+    raise OverflowError("Scale ratio outside fixed point range")
+
+
+def requantize(acc, m, shift, zero):
+    product = acc.long() * m
+    if shift:
+        whole = product >> shift
+        rem = product & ((1 << shift) - 1)
+        half = 1 << (shift - 1)
+        up = (rem > half) | ((rem == half) & (whole % 2 == 1))
+        product = whole + up
+    return (product + zero).clamp(0, 255).byte()
+
+
+class IntegerLayer(nn.Module):
+    def __init__(self, layer, output_params, check=None):
+        super().__init__()
+        self.check = check
+        self.sx = layer.a_scale.item()
+        self.zx = int(layer.a_zero_point.item())
+        self.sw = layer.w_scale.item()
+        self.sy, self.zy = output_params
+        step = self.sx * self.sw
+        self.m, self.shift = multiplier(step / self.sy)
+        self.conv = None
+        if layer.weight.ndim == 4:
+            self.conv = (layer.stride, layer.padding, layer.dilation, layer.groups)
+
+        w = (layer.weight.detach() / self.sw).round().clamp(layer.w_qmin, layer.w_qmax)
+        self.register_buffer("weight", w.to(torch.int8))
+        b = torch.zeros(len(w), dtype=torch.float64)
+        if layer.bias is not None:
+            b = layer.bias.detach().double()
+        qb = (b / step).round()
+        if not ((qb >= -2**31) & (qb <= INT32_MAX)).all():
+            raise OverflowError("Bias does not fit in int32")
+        self.register_buffer("bias", qb.int())
+        radius = max(self.zx, 255 - self.zx)
+        bound = self.bias.long().abs() + radius * self.weight.long().flatten(1).abs().sum(1)
+        self.bound = bound.max().item()
+        if self.bound > INT32_MAX:
+            raise OverflowError("Possible int32 overflow in dot product")
+        self.max_acc = 0
+        self.checked = 0
+        self.scale_differences = 0
+
+    def codes(self, qx):
+        x = qx.long() - self.zx
+        if self.conv is None:
+            acc = F.linear(x, self.weight.long(), self.bias.long())
+        else:
+            acc = F.conv2d(x, self.weight.long(), self.bias.long(), *self.conv)
+        self.max_acc = max(self.max_acc, acc.abs().max().item())
+        if self.max_acc > INT32_MAX:
+            raise OverflowError("Accumulator outside int32")
+        qy = requantize(acc, self.m, self.shift, self.zy)
+        if self.check is not None:
+            self.check(self, qx, qy)
+            self.checked += qy.numel()
+            scaled = (acc.double() * (self.sx * self.sw / self.sy)).round()
+            direct = (scaled + self.zy).clamp(0, 255).byte()
+            self.scale_differences += (qy != direct).sum().item()
+        return qy
+
+    def forward(self, x):
+        qy = self.codes(quantize(x, self.sx, self.zx))
+        return (qy.float() - self.zy) * self.sy
+
+
+def cifar_forward(model, x):
+    q = quantize(x, model.conv1.sx, model.conv1.zx)
+    layers = [model.conv1, model.conv2, model.fc1, model.fc2]
+    for layer, next_layer in zip(layers, layers[1:]):
+        q = layer.codes(q).clamp_min(layer.zy)
+        if layer.conv is not None:
+            q = model.pool(q)
+        if layer is model.conv2:
+            q = q.flatten(1)
+        m, shift = multiplier(layer.sy / next_layer.sx)
+        q = requantize(q.long() - layer.zy, m, shift, next_layer.zx)
+    q = model.fc2.codes(q)
+    return (q.float() - model.fc2.zy) * model.fc2.sy

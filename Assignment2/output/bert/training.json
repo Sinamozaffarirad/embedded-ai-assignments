@@ -1,0 +1,14 @@
+{
+  "seed": 42,
+  "epochs": 1,
+  "batch_size": 512,
+  "samples": 1003843,
+  "optimizer": "Adam",
+  "lr": 0.001,
+  "seq_len": 12,
+  "training_loss": [
+    2.736769914627075
+  ],
+  "device": "cuda",
+  "torch": "2.11.0+cu128"
+}
