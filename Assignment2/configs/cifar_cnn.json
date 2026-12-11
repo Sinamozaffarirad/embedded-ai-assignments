@@ -1,0 +1,14 @@
+{
+  "default": {
+    "weight_bits": 4,
+    "activation_bits": 8
+  },
+  "overrides": {
+    "conv1": {
+      "weight_bits": 8
+    },
+    "fc2": {
+      "weight_bits": 8
+    }
+  }
+}

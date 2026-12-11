@@ -1,0 +1,14 @@
+{
+  "default": {
+    "weight_bits": 4,
+    "activation_bits": 8
+  },
+  "overrides": {
+    "mlm_transform.dense": {
+      "weight_bits": 8
+    },
+    "decoder": {
+      "weight_bits": 8
+    }
+  }
+}

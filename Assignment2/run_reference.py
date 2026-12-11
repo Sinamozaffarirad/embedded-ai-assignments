@@ -36,7 +36,13 @@ def calibrate(model, inputs, bits):
         MinMaxObserver, QuantConv2d, QuantLinear, replace_layers_with_quantized,
     )
     sim = deepcopy(model)
-    replace_layers_with_quantized(sim, weight_bits=bits, activation_bits=8)
+    if isinstance(bits, dict):
+        for name, width in bits.items():
+            src = sim.get_submodule(name)
+            wrapper = QuantLinear if isinstance(src, torch.nn.Linear) else QuantConv2d
+            sim.set_submodule(name, wrapper(src, weight_bits=width, activation_bits=8))
+    else:
+        replace_layers_with_quantized(sim, weight_bits=bits, activation_bits=8)
     sim.eval()
     hooks = []
     for layer in sim.modules():

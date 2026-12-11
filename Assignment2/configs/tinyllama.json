@@ -1,0 +1,17 @@
+{
+  "default": {
+    "weight_bits": 4,
+    "activation_bits": 8
+  },
+  "overrides": {
+    "blocks.0.attn.v_proj": {
+      "weight_bits": 8
+    },
+    "blocks.1.attn.v_proj": {
+      "weight_bits": 8
+    },
+    "lm_head": {
+      "weight_bits": 8
+    }
+  }
+}
