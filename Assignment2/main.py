@@ -8,8 +8,6 @@ from pathlib import Path
 import torch
 
 from train import ROOT, use_framework
-from quantization.config import read_config
-from run_reference import BATCH, calibrate, make_reference
 
 
 def framework(path):
@@ -23,6 +21,8 @@ def framework(path):
 def export(model, inputs, calibration, folder, mode, checkpoint, batches=16,
            config=None, bits=4, report_path=None):
     from converters.packed import Export
+    from quantization.config import read_config
+    from run_reference import BATCH, calibrate, make_reference
     model.eval()
     if mode != "fp32" and (batches < 1 or batches * BATCH > len(calibration)):
         raise ValueError("Insufficient calibration samples for the requested batches")

@@ -66,6 +66,8 @@ class IntegerLayer(nn.Module):
         self.max_acc = 0
         self.checked = 0
         self.scale_differences = 0
+        self.bias_differences = 0
+        self.bias_residual = b / step - qb
 
     def codes(self, qx):
         x = qx.long() - self.zx
@@ -83,6 +85,10 @@ class IntegerLayer(nn.Module):
             scaled = (acc.double() * (self.sx * self.sw / self.sy)).round()
             direct = (scaled + self.zy).clamp(0, 255).byte()
             self.scale_differences += (qy != direct).sum().item()
+            if self.has_bias:
+                delta = self.bias_residual.view(1, -1, 1, 1) if self.conv else self.bias_residual
+                restored = ((acc.double() + delta) * (self.sx * self.sw / self.sy)).round()
+                self.bias_differences += ((restored + self.zy).clamp(0, 255).byte() != direct).sum().item()
         return qy
 
     def forward(self, x):
