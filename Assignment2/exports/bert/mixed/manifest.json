@@ -1,0 +1,968 @@
+{
+  "model": "BertStyleMLM",
+  "mode": "mixed",
+  "checkpoint_sha256": "2e8207799848f0c7a8435e5c7612539c7829561d7e586014cbf2c908d1d92f0b",
+  "calibration_samples": 512,
+  "batch_size": 32,
+  "input_dtype": "int64_t",
+  "input_shape": [
+    512,
+    12
+  ],
+  "output_shape": [
+    512,
+    256,
+    12
+  ],
+  "output_dtype": "float32",
+  "layers": {
+    "encoder.0.attention.self.query": {
+      "module": "Linear",
+      "shape": [
+        64,
+        64
+      ],
+      "weight_bits": 4,
+      "activation_bits": 8,
+      "input": [
+        12,
+        64
+      ],
+      "output": [
+        12,
+        64
+      ],
+      "weight": "p_encoder_0_attention_self_query_weight",
+      "bias": "p_encoder_0_attention_self_query_bias",
+      "num_weights": 4096,
+      "weight_bytes": 2048,
+      "sx": 0.028756216168403625,
+      "zx": 134,
+      "sw": 0.08741367608308792,
+      "zw": 0,
+      "sy": 0.054187752306461334,
+      "zy": 133,
+      "M": 1593895466,
+      "R": 35,
+      "bias_scale": 0.00251368656552009,
+      "int32_bound": 14632,
+      "ratio_error": 8.822831354393657e-12,
+      "boundary": "float32->uint8->float32"
+    },
+    "encoder.0.attention.self.key": {
+      "module": "Linear",
+      "shape": [
+        64,
+        64
+      ],
+      "weight_bits": 4,
+      "activation_bits": 8,
+      "input": [
+        12,
+        64
+      ],
+      "output": [
+        12,
+        64
+      ],
+      "weight": "p_encoder_0_attention_self_key_weight",
+      "bias": "p_encoder_0_attention_self_key_bias",
+      "num_weights": 4096,
+      "weight_bytes": 2048,
+      "sx": 0.028756216168403625,
+      "zx": 134,
+      "sw": 0.07040923088788986,
+      "zw": 0,
+      "sy": 0.04527118057012558,
+      "zy": 131,
+      "M": 1536700980,
+      "R": 35,
+      "bias_scale": 0.0020247030636632024,
+      "int32_bound": 17729,
+      "ratio_error": 4.8301015964646865e-12,
+      "boundary": "float32->uint8->float32"
+    },
+    "encoder.0.attention.self.value": {
+      "module": "Linear",
+      "shape": [
+        64,
+        64
+      ],
+      "weight_bits": 4,
+      "activation_bits": 8,
+      "input": [
+        12,
+        64
+      ],
+      "output": [
+        12,
+        64
+      ],
+      "weight": "p_encoder_0_attention_self_value_weight",
+      "bias": "p_encoder_0_attention_self_value_bias",
+      "num_weights": 4096,
+      "weight_bytes": 2048,
+      "sx": 0.028756216168403625,
+      "zx": 134,
+      "sw": 0.060068972408771515,
+      "zw": 0,
+      "sy": 0.024798456579446793,
+      "zy": 124,
+      "M": 1196677548,
+      "R": 34,
+      "bias_scale": 0.0017273563556005067,
+      "int32_bound": 15163,
+      "ratio_error": 2.274661015100321e-11,
+      "boundary": "float32->uint8->float32"
+    },
+    "encoder.0.attention.output.dense": {
+      "module": "Linear",
+      "shape": [
+        64,
+        64
+      ],
+      "weight_bits": 4,
+      "activation_bits": 8,
+      "input": [
+        12,
+        64
+      ],
+      "output": [
+        12,
+        64
+      ],
+      "weight": "p_encoder_0_attention_output_dense_weight",
+      "bias": "p_encoder_0_attention_output_dense_bias",
+      "num_weights": 4096,
+      "weight_bytes": 2048,
+      "sx": 0.02462080679833889,
+      "zx": 123,
+      "sw": 0.0878477692604065,
+      "zw": 0,
+      "sy": 0.02947271429002285,
+      "zy": 132,
+      "M": 1260760914,
+      "R": 34,
+      "bias_scale": 0.0021628829546255224,
+      "int32_bound": 9559,
+      "ratio_error": 2.8478663871567278e-11,
+      "boundary": "float32->uint8->float32"
+    },
+    "encoder.0.intermediate.dense": {
+      "module": "Linear",
+      "shape": [
+        256,
+        64
+      ],
+      "weight_bits": 4,
+      "activation_bits": 8,
+      "input": [
+        12,
+        64
+      ],
+      "output": [
+        12,
+        256
+      ],
+      "weight": "p_encoder_0_intermediate_dense_weight",
+      "bias": "p_encoder_0_intermediate_dense_bias",
+      "num_weights": 16384,
+      "weight_bytes": 8192,
+      "sx": 0.034058135002851486,
+      "zx": 134,
+      "sw": 0.07614455372095108,
+      "zw": 0,
+      "sy": 0.04161204770207405,
+      "zy": 130,
+      "M": 2141363860,
+      "R": 35,
+      "bias_scale": 0.0025933414903600294,
+      "int32_bound": 16958,
+      "ratio_error": 1.2472127497442642e-11,
+      "boundary": "float32->uint8->float32"
+    },
+    "encoder.0.output.dense": {
+      "module": "Linear",
+      "shape": [
+        64,
+        256
+      ],
+      "weight_bits": 4,
+      "activation_bits": 8,
+      "input": [
+        12,
+        256
+      ],
+      "output": [
+        12,
+        64
+      ],
+      "weight": "p_encoder_0_output_dense_weight",
+      "bias": "p_encoder_0_output_dense_bias",
+      "num_weights": 16384,
+      "weight_bytes": 8192,
+      "sx": 0.021136216819286346,
+      "zx": 8,
+      "sw": 0.04591407999396324,
+      "zw": 0,
+      "sy": 0.025776546448469162,
+      "zy": 125,
+      "M": 1293594797,
+      "R": 35,
+      "bias_scale": 0.0009704499498104646,
+      "int32_bound": 83789,
+      "ratio_error": 4.920265583852057e-12,
+      "boundary": "float32->uint8->float32"
+    },
+    "encoder.1.attention.self.query": {
+      "module": "Linear",
+      "shape": [
+        64,
+        64
+      ],
+      "weight_bits": 4,
+      "activation_bits": 8,
+      "input": [
+        12,
+        64
+      ],
+      "output": [
+        12,
+        64
+      ],
+      "weight": "p_encoder_1_attention_self_query_weight",
+      "bias": "p_encoder_1_attention_self_query_bias",
+      "num_weights": 4096,
+      "weight_bytes": 2048,
+      "sx": 0.03340718150138855,
+      "zx": 129,
+      "sw": 0.08628141134977341,
+      "zw": 0,
+      "sy": 0.048668090254068375,
+      "zy": 129,
+      "M": 2034991598,
+      "R": 35,
+      "bias_scale": 0.0028824187691578462,
+      "int32_bound": 13675,
+      "ratio_error": 1.0489845103656137e-11,
+      "boundary": "float32->uint8->float32"
+    },
+    "encoder.1.attention.self.key": {
+      "module": "Linear",
+      "shape": [
+        64,
+        64
+      ],
+      "weight_bits": 4,
+      "activation_bits": 8,
+      "input": [
+        12,
+        64
+      ],
+      "output": [
+        12,
+        64
+      ],
+      "weight": "p_encoder_1_attention_self_key_weight",
+      "bias": "p_encoder_1_attention_self_key_bias",
+      "num_weights": 4096,
+      "weight_bytes": 2048,
+      "sx": 0.03340718150138855,
+      "zx": 129,
+      "sw": 0.06174116209149361,
+      "zw": 0,
+      "sy": 0.0424933023750782,
+      "zy": 122,
+      "M": 1667800120,
+      "R": 35,
+      "bias_scale": 0.002062598208097177,
+      "int32_bound": 19376,
+      "ratio_error": 8.100416171163971e-12,
+      "boundary": "float32->uint8->float32"
+    },
+    "encoder.1.attention.self.value": {
+      "module": "Linear",
+      "shape": [
+        64,
+        64
+      ],
+      "weight_bits": 4,
+      "activation_bits": 8,
+      "input": [
+        12,
+        64
+      ],
+      "output": [
+        12,
+        64
+      ],
+      "weight": "p_encoder_1_attention_self_value_weight",
+      "bias": "p_encoder_1_attention_self_value_bias",
+      "num_weights": 4096,
+      "weight_bytes": 2048,
+      "sx": 0.03340718150138855,
+      "zx": 129,
+      "sw": 0.04905025288462639,
+      "zw": 0,
+      "sy": 0.027862248942255974,
+      "zy": 138,
+      "M": 2020760143,
+      "R": 35,
+      "bias_scale": 0.001638630700805721,
+      "int32_bound": 14980,
+      "ratio_error": 4.8073628411415825e-12,
+      "boundary": "float32->uint8->float32"
+    },
+    "encoder.1.attention.output.dense": {
+      "module": "Linear",
+      "shape": [
+        64,
+        64
+      ],
+      "weight_bits": 4,
+      "activation_bits": 8,
+      "input": [
+        12,
+        64
+      ],
+      "output": [
+        12,
+        64
+      ],
+      "weight": "p_encoder_1_attention_output_dense_weight",
+      "bias": "p_encoder_1_attention_output_dense_bias",
+      "num_weights": 4096,
+      "weight_bytes": 2048,
+      "sx": 0.02424628473818302,
+      "zx": 134,
+      "sw": 0.05495980381965637,
+      "zw": 0,
+      "sy": 0.023067759349942207,
+      "zy": 124,
+      "M": 1984882538,
+      "R": 35,
+      "bias_scale": 0.0013325710525660672,
+      "int32_bound": 13409,
+      "ratio_error": 1.9506271597968805e-12,
+      "boundary": "float32->uint8->float32"
+    },
+    "encoder.1.intermediate.dense": {
+      "module": "Linear",
+      "shape": [
+        256,
+        64
+      ],
+      "weight_bits": 4,
+      "activation_bits": 8,
+      "input": [
+        12,
+        64
+      ],
+      "output": [
+        12,
+        256
+      ],
+      "weight": "p_encoder_1_intermediate_dense_weight",
+      "bias": "p_encoder_1_intermediate_dense_bias",
+      "num_weights": 16384,
+      "weight_bytes": 8192,
+      "sx": 0.03444183990359306,
+      "zx": 135,
+      "sw": 0.05711614340543747,
+      "zw": 0,
+      "sy": 0.04273172467947006,
+      "zy": 134,
+      "M": 1581774776,
+      "R": 35,
+      "bias_scale": 0.00196718506708074,
+      "int32_bound": 18784,
+      "ratio_error": 4.5167133921886204e-12,
+      "boundary": "float32->uint8->float32"
+    },
+    "encoder.1.output.dense": {
+      "module": "Linear",
+      "shape": [
+        64,
+        256
+      ],
+      "weight_bits": 4,
+      "activation_bits": 8,
+      "input": [
+        12,
+        256
+      ],
+      "output": [
+        12,
+        64
+      ],
+      "weight": "p_encoder_1_output_dense_weight",
+      "bias": "p_encoder_1_output_dense_bias",
+      "num_weights": 16384,
+      "weight_bytes": 8192,
+      "sx": 0.02090786211192608,
+      "zx": 8,
+      "sw": 0.031517393887043,
+      "zw": 0,
+      "sy": 0.018090778961777687,
+      "zy": 129,
+      "M": 1251562400,
+      "R": 35,
+      "bias_scale": 0.0006589613255175569,
+      "int32_bound": 91922,
+      "ratio_error": 6.663100626802532e-12,
+      "boundary": "float32->uint8->float32"
+    },
+    "mlm_transform.dense": {
+      "module": "Linear",
+      "shape": [
+        64,
+        64
+      ],
+      "weight_bits": 8,
+      "activation_bits": 8,
+      "input": [
+        12,
+        64
+      ],
+      "output": [
+        12,
+        64
+      ],
+      "weight": "p_mlm_transform_dense_weight",
+      "bias": "p_mlm_transform_dense_bias",
+      "num_weights": 4096,
+      "weight_bytes": 4096,
+      "sx": 0.03471215069293976,
+      "zx": 134,
+      "sw": 0.0018984507769346237,
+      "zw": 0,
+      "sy": 0.03854784741997719,
+      "zy": 102,
+      "M": 1879665451,
+      "R": 40,
+      "bias_scale": 6.589930945208322e-05,
+      "int32_bound": 418365,
+      "ratio_error": 1.8314559938059638e-14,
+      "boundary": "float32->uint8->float32"
+    },
+    "decoder": {
+      "module": "Linear",
+      "shape": [
+        256,
+        64
+      ],
+      "weight_bits": 8,
+      "activation_bits": 8,
+      "input": [
+        12,
+        64
+      ],
+      "output": [
+        12,
+        256
+      ],
+      "weight": "p_decoder_weight",
+      "bias": "p_decoder_bias",
+      "num_weights": 16384,
+      "weight_bytes": 16384,
+      "sx": 0.02197786048054695,
+      "zx": 55,
+      "sw": 0.03161728009581566,
+      "zw": 0,
+      "sy": 0.22692251205444336,
+      "zy": 133,
+      "M": 1683457540,
+      "R": 39,
+      "bias_scale": 0.0006948801707202107,
+      "int32_bound": 408291,
+      "ratio_error": 8.406422259688018e-13,
+      "boundary": "float32->uint8->float32"
+    }
+  },
+  "tensors": {
+    "p_embeddings_word_embeddings_weight": {
+      "name": "embeddings.word_embeddings.weight",
+      "role": "embedding",
+      "shape": [
+        256,
+        64
+      ],
+      "elements": 16384,
+      "dtype": "float",
+      "bytes": 65536
+    },
+    "p_position": {
+      "name": "position",
+      "role": "parameter",
+      "shape": [
+        12,
+        64
+      ],
+      "elements": 768,
+      "dtype": "float",
+      "bytes": 3072
+    },
+    "p_type": {
+      "name": "type",
+      "role": "parameter",
+      "shape": [
+        2,
+        64
+      ],
+      "elements": 128,
+      "dtype": "float",
+      "bytes": 512
+    },
+    "p_embeddings_LayerNorm_weight": {
+      "name": "embeddings.LayerNorm.weight",
+      "role": "parameter",
+      "shape": [
+        64
+      ],
+      "elements": 64,
+      "dtype": "float",
+      "bytes": 256
+    },
+    "p_embeddings_LayerNorm_bias": {
+      "name": "embeddings.LayerNorm.bias",
+      "role": "parameter",
+      "shape": [
+        64
+      ],
+      "elements": 64,
+      "dtype": "float",
+      "bytes": 256
+    },
+    "p_encoder_0_attention_self_query_weight": {
+      "name": "encoder.0.attention.self.query.weight",
+      "role": "weight",
+      "shape": [
+        64,
+        64
+      ],
+      "elements": 4096,
+      "dtype": "uint8_t",
+      "bytes": 2048
+    },
+    "p_encoder_0_attention_self_query_bias": {
+      "name": "encoder.0.attention.self.query.bias",
+      "role": "bias",
+      "shape": [
+        64
+      ],
+      "elements": 64,
+      "dtype": "int32_t",
+      "bytes": 256
+    },
+    "p_encoder_0_attention_self_key_weight": {
+      "name": "encoder.0.attention.self.key.weight",
+      "role": "weight",
+      "shape": [
+        64,
+        64
+      ],
+      "elements": 4096,
+      "dtype": "uint8_t",
+      "bytes": 2048
+    },
+    "p_encoder_0_attention_self_key_bias": {
+      "name": "encoder.0.attention.self.key.bias",
+      "role": "bias",
+      "shape": [
+        64
+      ],
+      "elements": 64,
+      "dtype": "int32_t",
+      "bytes": 256
+    },
+    "p_encoder_0_attention_self_value_weight": {
+      "name": "encoder.0.attention.self.value.weight",
+      "role": "weight",
+      "shape": [
+        64,
+        64
+      ],
+      "elements": 4096,
+      "dtype": "uint8_t",
+      "bytes": 2048
+    },
+    "p_encoder_0_attention_self_value_bias": {
+      "name": "encoder.0.attention.self.value.bias",
+      "role": "bias",
+      "shape": [
+        64
+      ],
+      "elements": 64,
+      "dtype": "int32_t",
+      "bytes": 256
+    },
+    "p_encoder_0_attention_output_dense_weight": {
+      "name": "encoder.0.attention.output.dense.weight",
+      "role": "weight",
+      "shape": [
+        64,
+        64
+      ],
+      "elements": 4096,
+      "dtype": "uint8_t",
+      "bytes": 2048
+    },
+    "p_encoder_0_attention_output_dense_bias": {
+      "name": "encoder.0.attention.output.dense.bias",
+      "role": "bias",
+      "shape": [
+        64
+      ],
+      "elements": 64,
+      "dtype": "int32_t",
+      "bytes": 256
+    },
+    "p_encoder_0_attention_output_LayerNorm_weight": {
+      "name": "encoder.0.attention.output.LayerNorm.weight",
+      "role": "parameter",
+      "shape": [
+        64
+      ],
+      "elements": 64,
+      "dtype": "float",
+      "bytes": 256
+    },
+    "p_encoder_0_attention_output_LayerNorm_bias": {
+      "name": "encoder.0.attention.output.LayerNorm.bias",
+      "role": "parameter",
+      "shape": [
+        64
+      ],
+      "elements": 64,
+      "dtype": "float",
+      "bytes": 256
+    },
+    "p_encoder_0_intermediate_dense_weight": {
+      "name": "encoder.0.intermediate.dense.weight",
+      "role": "weight",
+      "shape": [
+        256,
+        64
+      ],
+      "elements": 16384,
+      "dtype": "uint8_t",
+      "bytes": 8192
+    },
+    "p_encoder_0_intermediate_dense_bias": {
+      "name": "encoder.0.intermediate.dense.bias",
+      "role": "bias",
+      "shape": [
+        256
+      ],
+      "elements": 256,
+      "dtype": "int32_t",
+      "bytes": 1024
+    },
+    "p_encoder_0_output_dense_weight": {
+      "name": "encoder.0.output.dense.weight",
+      "role": "weight",
+      "shape": [
+        64,
+        256
+      ],
+      "elements": 16384,
+      "dtype": "uint8_t",
+      "bytes": 8192
+    },
+    "p_encoder_0_output_dense_bias": {
+      "name": "encoder.0.output.dense.bias",
+      "role": "bias",
+      "shape": [
+        64
+      ],
+      "elements": 64,
+      "dtype": "int32_t",
+      "bytes": 256
+    },
+    "p_encoder_0_output_LayerNorm_weight": {
+      "name": "encoder.0.output.LayerNorm.weight",
+      "role": "parameter",
+      "shape": [
+        64
+      ],
+      "elements": 64,
+      "dtype": "float",
+      "bytes": 256
+    },
+    "p_encoder_0_output_LayerNorm_bias": {
+      "name": "encoder.0.output.LayerNorm.bias",
+      "role": "parameter",
+      "shape": [
+        64
+      ],
+      "elements": 64,
+      "dtype": "float",
+      "bytes": 256
+    },
+    "p_encoder_1_attention_self_query_weight": {
+      "name": "encoder.1.attention.self.query.weight",
+      "role": "weight",
+      "shape": [
+        64,
+        64
+      ],
+      "elements": 4096,
+      "dtype": "uint8_t",
+      "bytes": 2048
+    },
+    "p_encoder_1_attention_self_query_bias": {
+      "name": "encoder.1.attention.self.query.bias",
+      "role": "bias",
+      "shape": [
+        64
+      ],
+      "elements": 64,
+      "dtype": "int32_t",
+      "bytes": 256
+    },
+    "p_encoder_1_attention_self_key_weight": {
+      "name": "encoder.1.attention.self.key.weight",
+      "role": "weight",
+      "shape": [
+        64,
+        64
+      ],
+      "elements": 4096,
+      "dtype": "uint8_t",
+      "bytes": 2048
+    },
+    "p_encoder_1_attention_self_key_bias": {
+      "name": "encoder.1.attention.self.key.bias",
+      "role": "bias",
+      "shape": [
+        64
+      ],
+      "elements": 64,
+      "dtype": "int32_t",
+      "bytes": 256
+    },
+    "p_encoder_1_attention_self_value_weight": {
+      "name": "encoder.1.attention.self.value.weight",
+      "role": "weight",
+      "shape": [
+        64,
+        64
+      ],
+      "elements": 4096,
+      "dtype": "uint8_t",
+      "bytes": 2048
+    },
+    "p_encoder_1_attention_self_value_bias": {
+      "name": "encoder.1.attention.self.value.bias",
+      "role": "bias",
+      "shape": [
+        64
+      ],
+      "elements": 64,
+      "dtype": "int32_t",
+      "bytes": 256
+    },
+    "p_encoder_1_attention_output_dense_weight": {
+      "name": "encoder.1.attention.output.dense.weight",
+      "role": "weight",
+      "shape": [
+        64,
+        64
+      ],
+      "elements": 4096,
+      "dtype": "uint8_t",
+      "bytes": 2048
+    },
+    "p_encoder_1_attention_output_dense_bias": {
+      "name": "encoder.1.attention.output.dense.bias",
+      "role": "bias",
+      "shape": [
+        64
+      ],
+      "elements": 64,
+      "dtype": "int32_t",
+      "bytes": 256
+    },
+    "p_encoder_1_attention_output_LayerNorm_weight": {
+      "name": "encoder.1.attention.output.LayerNorm.weight",
+      "role": "parameter",
+      "shape": [
+        64
+      ],
+      "elements": 64,
+      "dtype": "float",
+      "bytes": 256
+    },
+    "p_encoder_1_attention_output_LayerNorm_bias": {
+      "name": "encoder.1.attention.output.LayerNorm.bias",
+      "role": "parameter",
+      "shape": [
+        64
+      ],
+      "elements": 64,
+      "dtype": "float",
+      "bytes": 256
+    },
+    "p_encoder_1_intermediate_dense_weight": {
+      "name": "encoder.1.intermediate.dense.weight",
+      "role": "weight",
+      "shape": [
+        256,
+        64
+      ],
+      "elements": 16384,
+      "dtype": "uint8_t",
+      "bytes": 8192
+    },
+    "p_encoder_1_intermediate_dense_bias": {
+      "name": "encoder.1.intermediate.dense.bias",
+      "role": "bias",
+      "shape": [
+        256
+      ],
+      "elements": 256,
+      "dtype": "int32_t",
+      "bytes": 1024
+    },
+    "p_encoder_1_output_dense_weight": {
+      "name": "encoder.1.output.dense.weight",
+      "role": "weight",
+      "shape": [
+        64,
+        256
+      ],
+      "elements": 16384,
+      "dtype": "uint8_t",
+      "bytes": 8192
+    },
+    "p_encoder_1_output_dense_bias": {
+      "name": "encoder.1.output.dense.bias",
+      "role": "bias",
+      "shape": [
+        64
+      ],
+      "elements": 64,
+      "dtype": "int32_t",
+      "bytes": 256
+    },
+    "p_encoder_1_output_LayerNorm_weight": {
+      "name": "encoder.1.output.LayerNorm.weight",
+      "role": "parameter",
+      "shape": [
+        64
+      ],
+      "elements": 64,
+      "dtype": "float",
+      "bytes": 256
+    },
+    "p_encoder_1_output_LayerNorm_bias": {
+      "name": "encoder.1.output.LayerNorm.bias",
+      "role": "parameter",
+      "shape": [
+        64
+      ],
+      "elements": 64,
+      "dtype": "float",
+      "bytes": 256
+    },
+    "p_mlm_transform_dense_weight": {
+      "name": "mlm_transform.dense.weight",
+      "role": "weight",
+      "shape": [
+        64,
+        64
+      ],
+      "elements": 4096,
+      "dtype": "int8_t",
+      "bytes": 4096
+    },
+    "p_mlm_transform_dense_bias": {
+      "name": "mlm_transform.dense.bias",
+      "role": "bias",
+      "shape": [
+        64
+      ],
+      "elements": 64,
+      "dtype": "int32_t",
+      "bytes": 256
+    },
+    "p_mlm_transform_LayerNorm_weight": {
+      "name": "mlm_transform.LayerNorm.weight",
+      "role": "parameter",
+      "shape": [
+        64
+      ],
+      "elements": 64,
+      "dtype": "float",
+      "bytes": 256
+    },
+    "p_mlm_transform_LayerNorm_bias": {
+      "name": "mlm_transform.LayerNorm.bias",
+      "role": "parameter",
+      "shape": [
+        64
+      ],
+      "elements": 64,
+      "dtype": "float",
+      "bytes": 256
+    },
+    "p_decoder_weight": {
+      "name": "decoder.weight",
+      "role": "weight",
+      "shape": [
+        256,
+        64
+      ],
+      "elements": 16384,
+      "dtype": "int8_t",
+      "bytes": 16384
+    },
+    "p_decoder_bias": {
+      "name": "decoder.bias",
+      "role": "bias",
+      "shape": [
+        256
+      ],
+      "elements": 256,
+      "dtype": "int32_t",
+      "bytes": 1024
+    }
+  },
+  "order": [
+    "encoder.0.attention.self.query",
+    "encoder.0.attention.self.key",
+    "encoder.0.attention.self.value",
+    "encoder.0.attention.output.dense",
+    "encoder.0.intermediate.dense",
+    "encoder.0.output.dense",
+    "encoder.1.attention.self.query",
+    "encoder.1.attention.self.key",
+    "encoder.1.attention.self.value",
+    "encoder.1.attention.output.dense",
+    "encoder.1.intermediate.dense",
+    "encoder.1.output.dense",
+    "mlm_transform.dense",
+    "decoder"
+  ],
+  "tensor_bytes": 147712,
+  "target_weight_bytes": 69632,
+  "workspace_bytes": 49200,
+  "int4": "flat row-major, even low, odd high, two's complement, zero tail",
+  "compile": "gcc -std=c11 -O3 -ffp-contract=off main.c model.c kernels.c -o model -lm",
+  "run": "./model inputs.bin outputs.bin 15",
+  "rounding": "nearest, ties to even",
+  "accumulator": "int32",
+  "requantization": "int64 product with M, rounded division by 2**R",
+  "shared_embedding": {
+    "embedding": "p_embeddings_word_embeddings_weight",
+    "decoder": "p_decoder_weight",
+    "fp32_shared": false
+  },
+  "fp32_ops": [
+    "embedding",
+    "attention",
+    "residual",
+    "normalization",
+    "GELU"
+  ]
+}

@@ -1,0 +1,315 @@
+{
+  "model": "CIFARCNN",
+  "mode": "mixed",
+  "checkpoint_sha256": "7122db95d040898d2e1773022f70b614c3a9be94270a61355b2d1ff30bbe1f5f",
+  "calibration_samples": 512,
+  "batch_size": 32,
+  "input_dtype": "float",
+  "input_shape": [
+    512,
+    3,
+    32,
+    32
+  ],
+  "output_shape": [
+    512,
+    10
+  ],
+  "output_dtype": "float32",
+  "layers": {
+    "conv1": {
+      "module": "Conv2d",
+      "shape": [
+        32,
+        3,
+        3,
+        3
+      ],
+      "weight_bits": 8,
+      "activation_bits": 8,
+      "input": [
+        3,
+        32,
+        32
+      ],
+      "output": [
+        32,
+        32,
+        32
+      ],
+      "weight": "p_conv1_weight",
+      "bias": "p_conv1_bias",
+      "num_weights": 864,
+      "weight_bytes": 864,
+      "sx": 0.016141029074788094,
+      "zx": 123,
+      "sw": 0.0033534567337483168,
+      "zw": 0,
+      "sy": 0.057346440851688385,
+      "zy": 130,
+      "M": 2075617293,
+      "R": 41,
+      "bias_scale": 5.4128242640475496e-05,
+      "int32_bound": 194502,
+      "ratio_error": 1.9666722677474935e-13,
+      "boundary": "uint8->uint8",
+      "stride": [
+        1,
+        1
+      ],
+      "padding": [
+        1,
+        1
+      ],
+      "dilation": [
+        1,
+        1
+      ],
+      "groups": 1,
+      "next": {
+        "name": "conv2",
+        "relu": true,
+        "pool": 2,
+        "M": 1096880912,
+        "R": 29,
+        "sx": 0.02806834876537323,
+        "zx": 0
+      }
+    },
+    "conv2": {
+      "module": "Conv2d",
+      "shape": [
+        64,
+        32,
+        3,
+        3
+      ],
+      "weight_bits": 4,
+      "activation_bits": 8,
+      "input": [
+        32,
+        16,
+        16
+      ],
+      "output": [
+        64,
+        16,
+        16
+      ],
+      "weight": "p_conv2_weight",
+      "bias": "p_conv2_bias",
+      "num_weights": 18432,
+      "weight_bytes": 9216,
+      "sx": 0.02806834876537323,
+      "zx": 0,
+      "sw": 0.07239056378602982,
+      "zw": 0,
+      "sy": 0.11852144449949265,
+      "zy": 182,
+      "M": 1178098848,
+      "R": 36,
+      "bias_scale": 0.002031883591668282,
+      "int32_bound": 100505,
+      "ratio_error": 2.484991379336776e-12,
+      "boundary": "uint8->uint8",
+      "stride": [
+        1,
+        1
+      ],
+      "padding": [
+        1,
+        1
+      ],
+      "dilation": [
+        1,
+        1
+      ],
+      "groups": 1,
+      "next": {
+        "name": "fc1",
+        "relu": true,
+        "pool": 2,
+        "M": 1871683701,
+        "R": 29,
+        "sx": 0.03399651125073433,
+        "zx": 0
+      }
+    },
+    "fc1": {
+      "module": "Linear",
+      "shape": [
+        128,
+        4096
+      ],
+      "weight_bits": 4,
+      "activation_bits": 8,
+      "input": [
+        4096
+      ],
+      "output": [
+        128
+      ],
+      "weight": "p_fc1_weight",
+      "bias": "p_fc1_bias",
+      "num_weights": 524288,
+      "weight_bytes": 262144,
+      "sx": 0.03399651125073433,
+      "zx": 0,
+      "sw": 0.07327734678983688,
+      "zw": 0,
+      "sy": 0.3316776156425476,
+      "zy": 127,
+      "M": 2064561196,
+      "R": 38,
+      "bias_scale": 0.0024911741445646507,
+      "int32_bound": 932289,
+      "ratio_error": 1.6064953187178155e-12,
+      "boundary": "uint8->uint8",
+      "next": {
+        "name": "fc2",
+        "relu": true,
+        "pool": 1,
+        "M": 2144707675,
+        "R": 30,
+        "sx": 0.16605345904827118,
+        "zx": 0
+      }
+    },
+    "fc2": {
+      "module": "Linear",
+      "shape": [
+        10,
+        128
+      ],
+      "weight_bits": 8,
+      "activation_bits": 8,
+      "input": [
+        128
+      ],
+      "output": [
+        10
+      ],
+      "weight": "p_fc2_weight",
+      "bias": "p_fc2_bias",
+      "num_weights": 1280,
+      "weight_bytes": 1280,
+      "sx": 0.16605345904827118,
+      "zx": 0,
+      "sw": 0.003148668445646763,
+      "zw": 0,
+      "sy": 0.20722821354866028,
+      "zy": 140,
+      "M": 1387061785,
+      "R": 39,
+      "bias_scale": 0.0005228472867957884,
+      "int32_bound": 961180,
+      "ratio_error": 8.39278299635815e-13,
+      "boundary": "uint8->uint8"
+    }
+  },
+  "tensors": {
+    "p_conv1_weight": {
+      "name": "conv1.weight",
+      "role": "weight",
+      "shape": [
+        32,
+        3,
+        3,
+        3
+      ],
+      "elements": 864,
+      "dtype": "int8_t",
+      "bytes": 864
+    },
+    "p_conv1_bias": {
+      "name": "conv1.bias",
+      "role": "bias",
+      "shape": [
+        32
+      ],
+      "elements": 32,
+      "dtype": "int32_t",
+      "bytes": 128
+    },
+    "p_conv2_weight": {
+      "name": "conv2.weight",
+      "role": "weight",
+      "shape": [
+        64,
+        32,
+        3,
+        3
+      ],
+      "elements": 18432,
+      "dtype": "uint8_t",
+      "bytes": 9216
+    },
+    "p_conv2_bias": {
+      "name": "conv2.bias",
+      "role": "bias",
+      "shape": [
+        64
+      ],
+      "elements": 64,
+      "dtype": "int32_t",
+      "bytes": 256
+    },
+    "p_fc1_weight": {
+      "name": "fc1.weight",
+      "role": "weight",
+      "shape": [
+        128,
+        4096
+      ],
+      "elements": 524288,
+      "dtype": "uint8_t",
+      "bytes": 262144
+    },
+    "p_fc1_bias": {
+      "name": "fc1.bias",
+      "role": "bias",
+      "shape": [
+        128
+      ],
+      "elements": 128,
+      "dtype": "int32_t",
+      "bytes": 512
+    },
+    "p_fc2_weight": {
+      "name": "fc2.weight",
+      "role": "weight",
+      "shape": [
+        10,
+        128
+      ],
+      "elements": 1280,
+      "dtype": "int8_t",
+      "bytes": 1280
+    },
+    "p_fc2_bias": {
+      "name": "fc2.bias",
+      "role": "bias",
+      "shape": [
+        10
+      ],
+      "elements": 10,
+      "dtype": "int32_t",
+      "bytes": 40
+    }
+  },
+  "order": [
+    "conv1",
+    "conv2",
+    "fc1",
+    "fc2"
+  ],
+  "tensor_bytes": 274440,
+  "target_weight_bytes": 273504,
+  "workspace_bytes": 40960,
+  "int4": "flat row-major, even low, odd high, two's complement, zero tail",
+  "compile": "gcc -std=c11 -O3 -ffp-contract=off main.c model.c kernels.c -o model -lm",
+  "run": "./model inputs.bin outputs.bin 15",
+  "rounding": "nearest, ties to even",
+  "accumulator": "int32",
+  "requantization": "int64 product with M, rounded division by 2**R"
+}

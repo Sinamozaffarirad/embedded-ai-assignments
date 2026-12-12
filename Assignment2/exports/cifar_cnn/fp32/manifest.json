@@ -1,0 +1,236 @@
+{
+  "model": "CIFARCNN",
+  "mode": "fp32",
+  "checkpoint_sha256": "7122db95d040898d2e1773022f70b614c3a9be94270a61355b2d1ff30bbe1f5f",
+  "calibration_samples": 0,
+  "batch_size": 32,
+  "input_dtype": "float",
+  "input_shape": [
+    512,
+    3,
+    32,
+    32
+  ],
+  "output_shape": [
+    512,
+    10
+  ],
+  "output_dtype": "float32",
+  "layers": {
+    "conv1": {
+      "module": "Conv2d",
+      "shape": [
+        32,
+        3,
+        3,
+        3
+      ],
+      "weight_bits": 32,
+      "activation_bits": 32,
+      "input": [
+        3,
+        32,
+        32
+      ],
+      "output": [
+        32,
+        32,
+        32
+      ],
+      "weight": "p_conv1_weight",
+      "bias": "p_conv1_bias",
+      "num_weights": 864,
+      "weight_bytes": 3456,
+      "stride": [
+        1,
+        1
+      ],
+      "padding": [
+        1,
+        1
+      ],
+      "dilation": [
+        1,
+        1
+      ],
+      "groups": 1
+    },
+    "conv2": {
+      "module": "Conv2d",
+      "shape": [
+        64,
+        32,
+        3,
+        3
+      ],
+      "weight_bits": 32,
+      "activation_bits": 32,
+      "input": [
+        32,
+        16,
+        16
+      ],
+      "output": [
+        64,
+        16,
+        16
+      ],
+      "weight": "p_conv2_weight",
+      "bias": "p_conv2_bias",
+      "num_weights": 18432,
+      "weight_bytes": 73728,
+      "stride": [
+        1,
+        1
+      ],
+      "padding": [
+        1,
+        1
+      ],
+      "dilation": [
+        1,
+        1
+      ],
+      "groups": 1
+    },
+    "fc1": {
+      "module": "Linear",
+      "shape": [
+        128,
+        4096
+      ],
+      "weight_bits": 32,
+      "activation_bits": 32,
+      "input": [
+        4096
+      ],
+      "output": [
+        128
+      ],
+      "weight": "p_fc1_weight",
+      "bias": "p_fc1_bias",
+      "num_weights": 524288,
+      "weight_bytes": 2097152
+    },
+    "fc2": {
+      "module": "Linear",
+      "shape": [
+        10,
+        128
+      ],
+      "weight_bits": 32,
+      "activation_bits": 32,
+      "input": [
+        128
+      ],
+      "output": [
+        10
+      ],
+      "weight": "p_fc2_weight",
+      "bias": "p_fc2_bias",
+      "num_weights": 1280,
+      "weight_bytes": 5120
+    }
+  },
+  "tensors": {
+    "p_conv1_weight": {
+      "name": "conv1.weight",
+      "role": "weight",
+      "shape": [
+        32,
+        3,
+        3,
+        3
+      ],
+      "elements": 864,
+      "dtype": "float",
+      "bytes": 3456
+    },
+    "p_conv1_bias": {
+      "name": "conv1.bias",
+      "role": "bias",
+      "shape": [
+        32
+      ],
+      "elements": 32,
+      "dtype": "float",
+      "bytes": 128
+    },
+    "p_conv2_weight": {
+      "name": "conv2.weight",
+      "role": "weight",
+      "shape": [
+        64,
+        32,
+        3,
+        3
+      ],
+      "elements": 18432,
+      "dtype": "float",
+      "bytes": 73728
+    },
+    "p_conv2_bias": {
+      "name": "conv2.bias",
+      "role": "bias",
+      "shape": [
+        64
+      ],
+      "elements": 64,
+      "dtype": "float",
+      "bytes": 256
+    },
+    "p_fc1_weight": {
+      "name": "fc1.weight",
+      "role": "weight",
+      "shape": [
+        128,
+        4096
+      ],
+      "elements": 524288,
+      "dtype": "float",
+      "bytes": 2097152
+    },
+    "p_fc1_bias": {
+      "name": "fc1.bias",
+      "role": "bias",
+      "shape": [
+        128
+      ],
+      "elements": 128,
+      "dtype": "float",
+      "bytes": 512
+    },
+    "p_fc2_weight": {
+      "name": "fc2.weight",
+      "role": "weight",
+      "shape": [
+        10,
+        128
+      ],
+      "elements": 1280,
+      "dtype": "float",
+      "bytes": 5120
+    },
+    "p_fc2_bias": {
+      "name": "fc2.bias",
+      "role": "bias",
+      "shape": [
+        10
+      ],
+      "elements": 10,
+      "dtype": "float",
+      "bytes": 40
+    }
+  },
+  "order": [
+    "conv1",
+    "conv2",
+    "fc1",
+    "fc2"
+  ],
+  "tensor_bytes": 2180392,
+  "target_weight_bytes": 2179456,
+  "workspace_bytes": 163840,
+  "compile": "gcc -std=c11 -O3 -ffp-contract=off main.c model.c kernels.c -o model -lm",
+  "run": "./model inputs.bin outputs.bin 15"
+}

@@ -1,0 +1,820 @@
+{
+  "model": "TinyLlama",
+  "mode": "w8a8",
+  "checkpoint_sha256": "d7e4402b61df34e3377ab6e36035e9ad63ce6cb1efc8315a33c8da9d60670b6e",
+  "calibration_samples": 512,
+  "batch_size": 32,
+  "input_dtype": "int64_t",
+  "input_shape": [
+    512,
+    12
+  ],
+  "output_shape": [
+    512,
+    256,
+    12
+  ],
+  "output_dtype": "float32",
+  "layers": {
+    "blocks.0.attn.q_proj": {
+      "module": "Linear",
+      "shape": [
+        64,
+        64
+      ],
+      "weight_bits": 8,
+      "activation_bits": 8,
+      "input": [
+        12,
+        64
+      ],
+      "output": [
+        12,
+        64
+      ],
+      "weight": "p_blocks_0_attn_q_proj_weight",
+      "bias": "NULL",
+      "num_weights": 4096,
+      "weight_bytes": 4096,
+      "sx": 0.03188546001911163,
+      "zx": 112,
+      "sw": 0.004136976785957813,
+      "zw": 0,
+      "sy": 0.06393846869468689,
+      "zy": 106,
+      "M": 1134183620,
+      "R": 39,
+      "bias_scale": 0.0001319094079086508,
+      "int32_bound": 425568,
+      "ratio_error": 6.517069869871328e-13,
+      "boundary": "float32->uint8->float32"
+    },
+    "blocks.0.attn.k_proj": {
+      "module": "Linear",
+      "shape": [
+        16,
+        64
+      ],
+      "weight_bits": 8,
+      "activation_bits": 8,
+      "input": [
+        12,
+        64
+      ],
+      "output": [
+        12,
+        16
+      ],
+      "weight": "p_blocks_0_attn_k_proj_weight",
+      "bias": "NULL",
+      "num_weights": 1024,
+      "weight_bytes": 1024,
+      "sx": 0.03188546001911163,
+      "zx": 112,
+      "sw": 0.004884491674602032,
+      "zw": 0,
+      "sy": 0.051748815923929214,
+      "zy": 118,
+      "M": 1654556014,
+      "R": 39,
+      "bias_scale": 0.0001557442640042067,
+      "int32_bound": 424853,
+      "ratio_error": 4.114052848391836e-13,
+      "boundary": "float32->uint8->float32"
+    },
+    "blocks.0.attn.v_proj": {
+      "module": "Linear",
+      "shape": [
+        16,
+        64
+      ],
+      "weight_bits": 8,
+      "activation_bits": 8,
+      "input": [
+        12,
+        64
+      ],
+      "output": [
+        12,
+        16
+      ],
+      "weight": "p_blocks_0_attn_v_proj_weight",
+      "bias": "NULL",
+      "num_weights": 1024,
+      "weight_bytes": 1024,
+      "sx": 0.03188546001911163,
+      "zx": 112,
+      "sw": 0.001891606138087809,
+      "zw": 0,
+      "sy": 0.02088884450495243,
+      "zy": 128,
+      "M": 1587372366,
+      "R": 39,
+      "bias_scale": 6.0314731887904996e-05,
+      "int32_bound": 384098,
+      "ratio_error": 5.538880985811456e-13,
+      "boundary": "float32->uint8->float32"
+    },
+    "blocks.0.attn.out_proj": {
+      "module": "Linear",
+      "shape": [
+        64,
+        64
+      ],
+      "weight_bits": 8,
+      "activation_bits": 8,
+      "input": [
+        12,
+        64
+      ],
+      "output": [
+        12,
+        64
+      ],
+      "weight": "p_blocks_0_attn_out_proj_weight",
+      "bias": "NULL",
+      "num_weights": 4096,
+      "weight_bytes": 4096,
+      "sx": 0.02088884450495243,
+      "zx": 128,
+      "sw": 0.0024095317348837852,
+      "zw": 0,
+      "sy": 0.01836947724223137,
+      "zy": 125,
+      "M": 1506329915,
+      "R": 39,
+      "bias_scale": 5.0332333739735655e-05,
+      "int32_bound": 308992,
+      "ratio_error": 7.016730946274308e-13,
+      "boundary": "float32->uint8->float32"
+    },
+    "blocks.0.ffn.gate_proj": {
+      "module": "Linear",
+      "shape": [
+        170,
+        64
+      ],
+      "weight_bits": 8,
+      "activation_bits": 8,
+      "input": [
+        12,
+        64
+      ],
+      "output": [
+        12,
+        170
+      ],
+      "weight": "p_blocks_0_ffn_gate_proj_weight",
+      "bias": "NULL",
+      "num_weights": 10880,
+      "weight_bytes": 10880,
+      "sx": 0.031245939433574677,
+      "zx": 123,
+      "sw": 0.0028288813773542643,
+      "zw": 0,
+      "sy": 0.03455590829253197,
+      "zy": 128,
+      "M": 1406228325,
+      "R": 39,
+      "bias_scale": 8.839105618157865e-05,
+      "int32_bound": 305184,
+      "ratio_error": 2.914695394762301e-13,
+      "boundary": "float32->uint8->float32"
+    },
+    "blocks.0.ffn.up_proj": {
+      "module": "Linear",
+      "shape": [
+        170,
+        64
+      ],
+      "weight_bits": 8,
+      "activation_bits": 8,
+      "input": [
+        12,
+        64
+      ],
+      "output": [
+        12,
+        170
+      ],
+      "weight": "p_blocks_0_ffn_up_proj_weight",
+      "bias": "NULL",
+      "num_weights": 10880,
+      "weight_bytes": 10880,
+      "sx": 0.031245939433574677,
+      "zx": 123,
+      "sw": 0.0027801310643553734,
+      "zw": 0,
+      "sy": 0.03593062609434128,
+      "zy": 120,
+      "M": 1329119112,
+      "R": 39,
+      "bias_scale": 8.68678068542475e-05,
+      "int32_bound": 293304,
+      "ratio_error": 4.914432576164085e-13,
+      "boundary": "float32->uint8->float32"
+    },
+    "blocks.0.ffn.down_proj": {
+      "module": "Linear",
+      "shape": [
+        64,
+        170
+      ],
+      "weight_bits": 8,
+      "activation_bits": 8,
+      "input": [
+        12,
+        170
+      ],
+      "output": [
+        12,
+        64
+      ],
+      "weight": "p_blocks_0_ffn_down_proj_weight",
+      "bias": "NULL",
+      "num_weights": 10880,
+      "weight_bytes": 10880,
+      "sx": 0.13367551565170288,
+      "zx": 117,
+      "sw": 0.00253128120675683,
+      "zw": 0,
+      "sy": 0.04590707644820213,
+      "zy": 125,
+      "M": 2026060745,
+      "R": 38,
+      "bias_scale": 0.000338370320572684,
+      "int32_bound": 670956,
+      "ratio_error": 1.4602511907990667e-12,
+      "boundary": "float32->uint8->float32"
+    },
+    "blocks.1.attn.q_proj": {
+      "module": "Linear",
+      "shape": [
+        64,
+        64
+      ],
+      "weight_bits": 8,
+      "activation_bits": 8,
+      "input": [
+        12,
+        64
+      ],
+      "output": [
+        12,
+        64
+      ],
+      "weight": "p_blocks_1_attn_q_proj_weight",
+      "bias": "NULL",
+      "num_weights": 4096,
+      "weight_bytes": 4096,
+      "sx": 0.038495659828186035,
+      "zx": 131,
+      "sw": 0.003756702644750476,
+      "zw": 0,
+      "sy": 0.0725301131606102,
+      "zy": 111,
+      "M": 1096150192,
+      "R": 39,
+      "bias_scale": 0.00014461674708796113,
+      "int32_bound": 380162,
+      "ratio_error": 7.622171123433663e-13,
+      "boundary": "float32->uint8->float32"
+    },
+    "blocks.1.attn.k_proj": {
+      "module": "Linear",
+      "shape": [
+        16,
+        64
+      ],
+      "weight_bits": 8,
+      "activation_bits": 8,
+      "input": [
+        12,
+        64
+      ],
+      "output": [
+        12,
+        16
+      ],
+      "weight": "p_blocks_1_attn_k_proj_weight",
+      "bias": "NULL",
+      "num_weights": 1024,
+      "weight_bytes": 1024,
+      "sx": 0.038495659828186035,
+      "zx": 131,
+      "sw": 0.003848391119390726,
+      "zw": 0,
+      "sy": 0.07166414707899094,
+      "zy": 185,
+      "M": 1136472330,
+      "R": 39,
+      "bias_scale": 0.00014814635541787746,
+      "int32_bound": 473565,
+      "ratio_error": 2.798985002105958e-13,
+      "boundary": "float32->uint8->float32"
+    },
+    "blocks.1.attn.v_proj": {
+      "module": "Linear",
+      "shape": [
+        16,
+        64
+      ],
+      "weight_bits": 8,
+      "activation_bits": 8,
+      "input": [
+        12,
+        64
+      ],
+      "output": [
+        12,
+        16
+      ],
+      "weight": "p_blocks_1_attn_v_proj_weight",
+      "bias": "NULL",
+      "num_weights": 1024,
+      "weight_bytes": 1024,
+      "sx": 0.038495659828186035,
+      "zx": 131,
+      "sw": 0.0027842065319418907,
+      "zw": 0,
+      "sy": 0.0379718616604805,
+      "zy": 110,
+      "M": 1551747866,
+      "R": 39,
+      "bias_scale": 0.0001071798675450486,
+      "int32_bound": 295929,
+      "ratio_error": 7.156033578203935e-13,
+      "boundary": "float32->uint8->float32"
+    },
+    "blocks.1.attn.out_proj": {
+      "module": "Linear",
+      "shape": [
+        64,
+        64
+      ],
+      "weight_bits": 8,
+      "activation_bits": 8,
+      "input": [
+        12,
+        64
+      ],
+      "output": [
+        12,
+        64
+      ],
+      "weight": "p_blocks_1_attn_out_proj_weight",
+      "bias": "NULL",
+      "num_weights": 4096,
+      "weight_bytes": 4096,
+      "sx": 0.03796276077628136,
+      "zx": 110,
+      "sw": 0.00272630387917161,
+      "zw": 0,
+      "sy": 0.038687027990818024,
+      "zy": 134,
+      "M": 1470742062,
+      "R": 39,
+      "bias_scale": 0.0001034980219684397,
+      "int32_bound": 365835,
+      "ratio_error": 7.90361699698483e-13,
+      "boundary": "float32->uint8->float32"
+    },
+    "blocks.1.ffn.gate_proj": {
+      "module": "Linear",
+      "shape": [
+        170,
+        64
+      ],
+      "weight_bits": 8,
+      "activation_bits": 8,
+      "input": [
+        12,
+        64
+      ],
+      "output": [
+        12,
+        170
+      ],
+      "weight": "p_blocks_1_ffn_gate_proj_weight",
+      "bias": "NULL",
+      "num_weights": 10880,
+      "weight_bytes": 10880,
+      "sx": 0.04062836617231369,
+      "zx": 127,
+      "sw": 0.003645693650469184,
+      "zw": 0,
+      "sy": 0.054112616926431656,
+      "zy": 126,
+      "M": 1504807072,
+      "R": 39,
+      "bias_scale": 0.000148118576583341,
+      "int32_bound": 289536,
+      "ratio_error": 4.643750661781354e-13,
+      "boundary": "float32->uint8->float32"
+    },
+    "blocks.1.ffn.up_proj": {
+      "module": "Linear",
+      "shape": [
+        170,
+        64
+      ],
+      "weight_bits": 8,
+      "activation_bits": 8,
+      "input": [
+        12,
+        64
+      ],
+      "output": [
+        12,
+        170
+      ],
+      "weight": "p_blocks_1_ffn_up_proj_weight",
+      "bias": "NULL",
+      "num_weights": 10880,
+      "weight_bytes": 10880,
+      "sx": 0.04062836617231369,
+      "zx": 127,
+      "sw": 0.003498548874631524,
+      "zw": 0,
+      "sy": 0.049934133887290955,
+      "zy": 128,
+      "M": 1564910890,
+      "R": 39,
+      "bias_scale": 0.00014214032475026554,
+      "int32_bound": 283008,
+      "ratio_error": 5.991353246859177e-13,
+      "boundary": "float32->uint8->float32"
+    },
+    "blocks.1.ffn.down_proj": {
+      "module": "Linear",
+      "shape": [
+        64,
+        170
+      ],
+      "weight_bits": 8,
+      "activation_bits": 8,
+      "input": [
+        12,
+        170
+      ],
+      "output": [
+        12,
+        64
+      ],
+      "weight": "p_blocks_1_ffn_down_proj_weight",
+      "bias": "NULL",
+      "num_weights": 10880,
+      "weight_bytes": 10880,
+      "sx": 0.19268454611301422,
+      "zx": 106,
+      "sw": 0.002826402196660638,
+      "zw": 0,
+      "sy": 0.09754501283168793,
+      "zy": 120,
+      "M": 1534672148,
+      "R": 38,
+      "bias_scale": 0.0005446040243963814,
+      "int32_bound": 817712,
+      "ratio_error": 1.1090772397692739e-12,
+      "boundary": "float32->uint8->float32"
+    },
+    "lm_head": {
+      "module": "Linear",
+      "shape": [
+        256,
+        64
+      ],
+      "weight_bits": 8,
+      "activation_bits": 8,
+      "input": [
+        12,
+        64
+      ],
+      "output": [
+        12,
+        256
+      ],
+      "weight": "p_lm_head_weight",
+      "bias": "NULL",
+      "num_weights": 16384,
+      "weight_bytes": 16384,
+      "sx": 0.04169579595327377,
+      "zx": 128,
+      "sw": 0.005005328916013241,
+      "zw": 0,
+      "sy": 0.11264977604150772,
+      "zy": 109,
+      "M": 2037015737,
+      "R": 40,
+      "bias_scale": 0.0002087011731611091,
+      "int32_bound": 343168,
+      "ratio_error": 4.444955688243102e-13,
+      "boundary": "float32->uint8->float32"
+    }
+  },
+  "tensors": {
+    "p_tok_embed_weight": {
+      "name": "tok_embed.weight",
+      "role": "embedding",
+      "shape": [
+        256,
+        64
+      ],
+      "elements": 16384,
+      "dtype": "float",
+      "bytes": 65536
+    },
+    "p_blocks_0_attn_norm_weight": {
+      "name": "blocks.0.attn_norm.weight",
+      "role": "parameter",
+      "shape": [
+        64
+      ],
+      "elements": 64,
+      "dtype": "float",
+      "bytes": 256
+    },
+    "p_blocks_0_attn_q_proj_weight": {
+      "name": "blocks.0.attn.q_proj.weight",
+      "role": "weight",
+      "shape": [
+        64,
+        64
+      ],
+      "elements": 4096,
+      "dtype": "int8_t",
+      "bytes": 4096
+    },
+    "p_blocks_0_attn_k_proj_weight": {
+      "name": "blocks.0.attn.k_proj.weight",
+      "role": "weight",
+      "shape": [
+        16,
+        64
+      ],
+      "elements": 1024,
+      "dtype": "int8_t",
+      "bytes": 1024
+    },
+    "p_blocks_0_attn_v_proj_weight": {
+      "name": "blocks.0.attn.v_proj.weight",
+      "role": "weight",
+      "shape": [
+        16,
+        64
+      ],
+      "elements": 1024,
+      "dtype": "int8_t",
+      "bytes": 1024
+    },
+    "p_blocks_0_attn_cos": {
+      "name": "blocks.0.attn.cos",
+      "role": "rope",
+      "shape": [
+        12,
+        4
+      ],
+      "elements": 48,
+      "dtype": "float",
+      "bytes": 192
+    },
+    "p_blocks_0_attn_sin": {
+      "name": "blocks.0.attn.sin",
+      "role": "rope",
+      "shape": [
+        12,
+        4
+      ],
+      "elements": 48,
+      "dtype": "float",
+      "bytes": 192
+    },
+    "p_blocks_0_attn_out_proj_weight": {
+      "name": "blocks.0.attn.out_proj.weight",
+      "role": "weight",
+      "shape": [
+        64,
+        64
+      ],
+      "elements": 4096,
+      "dtype": "int8_t",
+      "bytes": 4096
+    },
+    "p_blocks_0_ffn_norm_weight": {
+      "name": "blocks.0.ffn_norm.weight",
+      "role": "parameter",
+      "shape": [
+        64
+      ],
+      "elements": 64,
+      "dtype": "float",
+      "bytes": 256
+    },
+    "p_blocks_0_ffn_gate_proj_weight": {
+      "name": "blocks.0.ffn.gate_proj.weight",
+      "role": "weight",
+      "shape": [
+        170,
+        64
+      ],
+      "elements": 10880,
+      "dtype": "int8_t",
+      "bytes": 10880
+    },
+    "p_blocks_0_ffn_up_proj_weight": {
+      "name": "blocks.0.ffn.up_proj.weight",
+      "role": "weight",
+      "shape": [
+        170,
+        64
+      ],
+      "elements": 10880,
+      "dtype": "int8_t",
+      "bytes": 10880
+    },
+    "p_blocks_0_ffn_down_proj_weight": {
+      "name": "blocks.0.ffn.down_proj.weight",
+      "role": "weight",
+      "shape": [
+        64,
+        170
+      ],
+      "elements": 10880,
+      "dtype": "int8_t",
+      "bytes": 10880
+    },
+    "p_blocks_1_attn_norm_weight": {
+      "name": "blocks.1.attn_norm.weight",
+      "role": "parameter",
+      "shape": [
+        64
+      ],
+      "elements": 64,
+      "dtype": "float",
+      "bytes": 256
+    },
+    "p_blocks_1_attn_q_proj_weight": {
+      "name": "blocks.1.attn.q_proj.weight",
+      "role": "weight",
+      "shape": [
+        64,
+        64
+      ],
+      "elements": 4096,
+      "dtype": "int8_t",
+      "bytes": 4096
+    },
+    "p_blocks_1_attn_k_proj_weight": {
+      "name": "blocks.1.attn.k_proj.weight",
+      "role": "weight",
+      "shape": [
+        16,
+        64
+      ],
+      "elements": 1024,
+      "dtype": "int8_t",
+      "bytes": 1024
+    },
+    "p_blocks_1_attn_v_proj_weight": {
+      "name": "blocks.1.attn.v_proj.weight",
+      "role": "weight",
+      "shape": [
+        16,
+        64
+      ],
+      "elements": 1024,
+      "dtype": "int8_t",
+      "bytes": 1024
+    },
+    "p_blocks_1_attn_cos": {
+      "name": "blocks.1.attn.cos",
+      "role": "rope",
+      "shape": [
+        12,
+        4
+      ],
+      "elements": 48,
+      "dtype": "float",
+      "bytes": 192
+    },
+    "p_blocks_1_attn_sin": {
+      "name": "blocks.1.attn.sin",
+      "role": "rope",
+      "shape": [
+        12,
+        4
+      ],
+      "elements": 48,
+      "dtype": "float",
+      "bytes": 192
+    },
+    "p_blocks_1_attn_out_proj_weight": {
+      "name": "blocks.1.attn.out_proj.weight",
+      "role": "weight",
+      "shape": [
+        64,
+        64
+      ],
+      "elements": 4096,
+      "dtype": "int8_t",
+      "bytes": 4096
+    },
+    "p_blocks_1_ffn_norm_weight": {
+      "name": "blocks.1.ffn_norm.weight",
+      "role": "parameter",
+      "shape": [
+        64
+      ],
+      "elements": 64,
+      "dtype": "float",
+      "bytes": 256
+    },
+    "p_blocks_1_ffn_gate_proj_weight": {
+      "name": "blocks.1.ffn.gate_proj.weight",
+      "role": "weight",
+      "shape": [
+        170,
+        64
+      ],
+      "elements": 10880,
+      "dtype": "int8_t",
+      "bytes": 10880
+    },
+    "p_blocks_1_ffn_up_proj_weight": {
+      "name": "blocks.1.ffn.up_proj.weight",
+      "role": "weight",
+      "shape": [
+        170,
+        64
+      ],
+      "elements": 10880,
+      "dtype": "int8_t",
+      "bytes": 10880
+    },
+    "p_blocks_1_ffn_down_proj_weight": {
+      "name": "blocks.1.ffn.down_proj.weight",
+      "role": "weight",
+      "shape": [
+        64,
+        170
+      ],
+      "elements": 10880,
+      "dtype": "int8_t",
+      "bytes": 10880
+    },
+    "p_final_norm_weight": {
+      "name": "final_norm.weight",
+      "role": "parameter",
+      "shape": [
+        64
+      ],
+      "elements": 64,
+      "dtype": "float",
+      "bytes": 256
+    },
+    "p_lm_head_weight": {
+      "name": "lm_head.weight",
+      "role": "weight",
+      "shape": [
+        256,
+        64
+      ],
+      "elements": 16384,
+      "dtype": "int8_t",
+      "bytes": 16384
+    }
+  },
+  "order": [
+    "blocks.0.attn.q_proj",
+    "blocks.0.attn.k_proj",
+    "blocks.0.attn.v_proj",
+    "blocks.0.attn.out_proj",
+    "blocks.0.ffn.gate_proj",
+    "blocks.0.ffn.up_proj",
+    "blocks.0.ffn.down_proj",
+    "blocks.1.attn.q_proj",
+    "blocks.1.attn.k_proj",
+    "blocks.1.attn.v_proj",
+    "blocks.1.attn.out_proj",
+    "blocks.1.ffn.gate_proj",
+    "blocks.1.ffn.up_proj",
+    "blocks.1.ffn.down_proj",
+    "lm_head"
+  ],
+  "tensor_bytes": 169728,
+  "target_weight_bytes": 102144,
+  "workspace_bytes": 50664,
+  "int4": "flat row-major, even low, odd high, two's complement, zero tail",
+  "compile": "gcc -std=c11 -O3 -ffp-contract=off main.c model.c kernels.c -o model -lm",
+  "run": "./model inputs.bin outputs.bin 15",
+  "rounding": "nearest, ties to even",
+  "accumulator": "int32",
+  "requantization": "int64 product with M, rounded division by 2**R",
+  "fp32_ops": [
+    "embedding",
+    "attention",
+    "residual",
+    "normalization",
+    "RoPE and SiLU"
+  ]
+}

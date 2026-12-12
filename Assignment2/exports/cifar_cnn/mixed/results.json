@@ -1,0 +1,91 @@
+{
+  "samples": 512,
+  "workspace": 40960,
+  "tensors": 274440,
+  "descriptors": 320,
+  "batch": 32,
+  "batch_ms": 380.0,
+  "executable_bytes": 382250,
+  "repeats": 15,
+  "target_weight_bytes": 273504,
+  "parameters": 274760,
+  "layer_checks": {
+    "conv1": {
+      "inputs_changed": 0,
+      "outputs_changed": 0,
+      "codes": 16777216,
+      "replayed_samples": 0,
+      "kernel_mismatches": 0,
+      "scale_changes": 0,
+      "bias_changes": 4614,
+      "max_abs_acc": 137082
+    },
+    "conv2": {
+      "inputs_changed": 0,
+      "outputs_changed": 0,
+      "codes": 8388608,
+      "replayed_samples": 0,
+      "kernel_mismatches": 0,
+      "scale_changes": 0,
+      "bias_changes": 35311,
+      "max_abs_acc": 11372
+    },
+    "fc1": {
+      "inputs_changed": 0,
+      "outputs_changed": 0,
+      "codes": 65536,
+      "replayed_samples": 0,
+      "kernel_mismatches": 0,
+      "scale_changes": 0,
+      "bias_changes": 77,
+      "max_abs_acc": 17920
+    },
+    "fc2": {
+      "inputs_changed": 0,
+      "outputs_changed": 0,
+      "codes": 5120,
+      "replayed_samples": 0,
+      "kernel_mismatches": 0,
+      "scale_changes": 0,
+      "bias_changes": 7,
+      "max_abs_acc": 51768
+    }
+  },
+  "first_changed_input": {},
+  "checked_codes": 25236480,
+  "kernel_mismatches": 0,
+  "atol": 0.0001,
+  "rtol": 0.0001,
+  "outside_tolerance": 0,
+  "samples_outside_tolerance": 0,
+  "prediction_changes": 0,
+  "python": {
+    "correct": 355,
+    "count": 512,
+    "accuracy": 0.693359375,
+    "agreement": 0.8984375,
+    "loss": 1.1960997581481934,
+    "perplexity": null,
+    "logit_error": {
+      "mae": 0.7496985068413778,
+      "max": 4.560777187347412
+    }
+  },
+  "c": {
+    "correct": 355,
+    "count": 512,
+    "accuracy": 0.693359375,
+    "agreement": 0.8984375,
+    "loss": 1.1960997581481934,
+    "perplexity": null,
+    "logit_error": {
+      "mae": 0.7496985068413778,
+      "max": 4.560777187347412
+    }
+  },
+  "c_vs_python": {
+    "mae": 0.0,
+    "max": 0.0
+  },
+  "output_sha256": "c8959cf6ab8c755503e339bcbaad7f858ca530ba12541019cfea697849da663c"
+}

@@ -1,5 +1,7 @@
 # Embedded AI · Assignment 2
 
+[Persian report](Assignment2_Report_810105218.pdf) · [Assignment](EAI-HW2.pdf) · [C programs and measurements](exports/) · [Mixed precision configurations](configs/)
+
 The three model folders under `output/` contain the FP32 checkpoints, training records, calibration and test inputs, logits, and per-layer measurements. The Python reference uses signed values in the range −8 to 7. The C kernels read two signed INT4 values from each byte, starting with the low nibble. A final unused high nibble is zero.
 
 Use [EAIoT-Frontend at 1fde08d](https://github.com/EmbeddedMulticore101/EAIoT-Frontend/tree/1fde08d623ff5ac8b498381e7b3c566edb9596ae) with its Python environment and GCC on PATH. The report lists the tested versions. Run from this directory, adjusting the framework path as needed.
@@ -38,3 +40,26 @@ gcc -std=c11 -O3 -ffp-contract=off main.c model.c kernels.c -o model -lm
 - `--num-calibration-batches` selects 32-example batches from the saved training subset. The default uses all 16. `--samples` defaults to `outputs.pt` next to the checkpoint. Use `--seq-len 12` for both language models.
 - `--packed-report` writes an extra copy of `manifest.json`. The manifest records layer order, input and output shapes, tensor types, scales, zero points, multipliers, shifts, and byte counts.
 - Inputs are native little-endian FP32 NCHW images or INT64 token IDs. Outputs are FP32 scores in the model's original axis order. The optional third runner argument gives the number of timed calls after three warm-ups. A fourth path records each integer layer's input and output bytes during inference.
+
+## Check and benchmark all 12 exports
+
+Run from the Assignment2 root. The default input is the saved set of 512 test samples per model. Use `--source rerun` after fresh training and calibration to use the new checkpoints and samples instead.
+
+```powershell
+& $py -u evaluate.py --framework-dir "$framework" --output-dir rerun/exports --repeats 15
+```
+
+The equivalent on Ubuntu with a prepared Python environment is
+
+```bash
+framework="$(realpath ../../EAIoT-Frontend)"
+py="$framework/.venv-cuda/bin/python"
+"$py" -m unittest -v
+"$py" -u evaluate.py --framework-dir "$framework" --output-dir rerun/exports --repeats 15
+```
+
+Use `--models tinyllama --modes mixed` for one experiment. The default modes are `fp32`, `w8a8`, `w4a8` and `mixed`. Each generated directory can also be compiled independently with GCC, without the framework. The manifest contains the compile and run commands. Use a new output filename to preserve the recorded C scores.
+
+Each `results.json` includes cross-entropy, accuracy, agreement with FP32, logit errors, model and workspace bytes, and timing. TinyLlama also reports perplexity. BERT ignores targets equal to −100. The recorded times are medians for batches of 32 after three warm-ups. Timing excludes file I/O and tracing. The executables can be rebuilt from the included sources.
+
+`evaluate.py` compares the full output with Python at absolute and relative tolerances of 0.0001. It records the first differing layer input for each affected sample. If FP32 arithmetic changes an input code, it reruns the Python kernel with that C input and checks its integer output exactly. Any mismatch with an identical input fails the run. The raw C outputs are in `outputs.bin`, with the Python mixed reference in `python.bin` and the other Python references in `output/<model>/outputs.pt`.

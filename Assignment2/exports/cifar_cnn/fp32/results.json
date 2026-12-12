@@ -1,0 +1,46 @@
+{
+  "samples": 512,
+  "workspace": 163840,
+  "tensors": 2180392,
+  "descriptors": 320,
+  "batch": 32,
+  "batch_ms": 318.0,
+  "executable_bytes": 2287914,
+  "repeats": 15,
+  "target_weight_bytes": 2179456,
+  "parameters": 2180712,
+  "atol": 0.0001,
+  "rtol": 0.0001,
+  "outside_tolerance": 0,
+  "samples_outside_tolerance": 0,
+  "prediction_changes": 0,
+  "python": {
+    "correct": 362,
+    "count": 512,
+    "accuracy": 0.70703125,
+    "agreement": 1.0,
+    "loss": 1.1291677951812744,
+    "perplexity": null,
+    "logit_error": {
+      "mae": 0.0,
+      "max": 0.0
+    }
+  },
+  "c": {
+    "correct": 362,
+    "count": 512,
+    "accuracy": 0.70703125,
+    "agreement": 1.0,
+    "loss": 1.1291676759719849,
+    "perplexity": null,
+    "logit_error": {
+      "mae": 2.146681435988285e-06,
+      "max": 1.6689300537109375e-05
+    }
+  },
+  "c_vs_python": {
+    "mae": 2.146681435988285e-06,
+    "max": 1.6689300537109375e-05
+  },
+  "output_sha256": "90f3410b46fe590907880e731647168c9eccaf30861dedf611edc381ce5ff074"
+}
