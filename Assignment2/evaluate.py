@@ -119,12 +119,14 @@ def evaluate(api, name, mode, args):
     x, y = data["inputs"], data["targets"]
     spec = SimpleNamespace(model_file=str(args.framework_dir / "models" / (name+".py")),
                            seq_len=x.shape[1] if x.ndim == 2 else 12)
-    model, _, _ = api["_load_model_and_dummy_input"](spec)
+    model, example, _ = api["_load_model_and_dummy_input"](spec)
     ck = src / "fp32.pt"
     model.load_state_dict(torch.load(ck, map_location="cpu", weights_only=True))
     config = ROOT / "configs" / (name+".json") if mode == "mixed" else None
-    ref, layers, report = export(model, x, data["calibration"], dest, mode, ck,
+    ref, layers, report = export(model, example, x, data["calibration"], dest, mode, ck,
                                  config=config, bits=8 if mode == "w8a8" else 4)
+    if report["mode"] != mode:
+        raise ValueError("Mixed evaluation requires both 4-bit and 8-bit weights")
     c, stats = execute(dest, report, args.repeats, bool(layers))
     if layers:
         path = dest / "trace.bin"

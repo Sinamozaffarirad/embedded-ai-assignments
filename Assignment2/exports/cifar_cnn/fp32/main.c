@@ -18,6 +18,12 @@ int main(int argc, char **argv)
         fprintf(stderr, "usage: %s inputs.bin outputs.bin [repeats] [trace.bin]\n", argv[0]);
         return 2;
     }
+    long repeats = 0;
+    if (argc > 3) {
+        char *end;
+        repeats = strtol(argv[3], &end, 10);
+        if (end == argv[3] || *end || repeats < 0 || repeats > 999) return 6;
+    }
     FILE *src = fopen(argv[1], "rb");
     if (!src || fseek(src, 0, SEEK_END)) return 3;
     long bytes = ftell(src);
@@ -25,8 +31,6 @@ int main(int argc, char **argv)
     rewind(src);
     FILE *dst = fopen(argv[2], "wb");
     if (!dst) return 5;
-    int repeats = argc > 3 ? atoi(argv[3]) : 0;
-    if (repeats < 0 || repeats > 999) return 6;
     if (argc == 5 && !(trace_file = fopen(argv[4], "wb"))) return 7;
     size_t n, total = 0;
     while ((n = fread(x, INPUT_COUNT*sizeof(input_t), 32, src))) {
@@ -51,7 +55,8 @@ int main(int argc, char **argv)
             if (i >= 0) times[i] = 1000.0*(clock()-start)/CLOCKS_PER_SEC;
         }
         qsort(times, repeats, sizeof(double), order);
-        printf("batch %zu\nbatch_ms %.6f\n", n, times[repeats/2]);
+        double median = 0.5 * (times[(repeats-1)/2] + times[repeats/2]);
+        printf("batch %zu\nbatch_ms %.6f\n", n, median);
     }
     fclose(src);
     return 0;

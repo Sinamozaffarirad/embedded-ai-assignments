@@ -4,6 +4,13 @@ from pathlib import Path
 from torch import nn
 
 
+def precision_mode(widths):
+    bits = set(widths.values())
+    if not bits:
+        raise ValueError("No Linear or Conv2d layers")
+    return "mixed" if len(bits) > 1 else f"w{bits.pop()}a8"
+
+
 def read_config(model, path=None, bits=4):
     cfg = json.loads(Path(path).read_text(encoding="utf-8-sig")) if path else {}
     if not isinstance(cfg, dict) or set(cfg) - {"default", "overrides"}:

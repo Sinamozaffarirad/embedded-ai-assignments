@@ -17,19 +17,33 @@ def framework(path):
     return runpy.run_path(str(path / "main.py"))
 
 
+def check_inputs(x, example):
+    if not isinstance(x, torch.Tensor) or x.dtype != example.dtype:
+        raise ValueError(f"Expected {example.dtype} inputs")
+    if x.ndim != example.ndim or len(x) == 0 or x.shape[1:] != example.shape[1:]:
+        raise ValueError(f"Expected samples of shape {tuple(example.shape[1:])}")
+    if x.dtype == torch.long and (x.min() < 0 or x.max() >= 256):
+        raise ValueError("Expected byte token IDs")
+    if x.is_floating_point() and not torch.isfinite(x).all():
+        raise ValueError("Non-finite inputs")
+
+
 @torch.inference_mode()
-def export(model, inputs, calibration, folder, mode, checkpoint, batches=16,
+def export(model, example, inputs, calibration, folder, mode, checkpoint, batches=16,
            config=None, bits=4, report_path=None):
     from converters.packed import Export
-    from quantization.config import read_config
+    from quantization.config import precision_mode, read_config
     from run_reference import BATCH, calibrate, make_reference
     model.eval()
-    if mode != "fp32" and (batches < 1 or batches * BATCH > len(calibration)):
-        raise ValueError("Insufficient calibration samples for the requested batches")
+    check_inputs(inputs, example)
     if mode == "fp32":
         ref, layers = model, {}
     else:
+        check_inputs(calibration, example)
+        if batches < 1 or batches * BATCH > len(calibration):
+            raise ValueError("Insufficient calibration samples for the requested batches")
         widths = read_config(model, config, bits)
+        mode = precision_mode(widths)
         sim = calibrate(model, calibration[:batches * BATCH], widths)
         ref, layers = make_reference(sim, None)
     report = {
@@ -70,15 +84,14 @@ def main():
     if opts.export_fp32_c and opts.quant_config:
         parser.error("A quantization config requires --export-packed-c")
     torch.set_num_threads(4)
-    model, _, name = api["_load_model_and_dummy_input"](args)
+    model, example, name = api["_load_model_and_dummy_input"](args)
     checkpoint = Path(args.weights_path)
     model.load_state_dict(torch.load(checkpoint, map_location="cpu", weights_only=True))
     samples = opts.samples or checkpoint.parent / "outputs.pt"
     data = torch.load(samples, map_location="cpu", weights_only=True)
-    mode = "mixed" if opts.quant_config else f"w{opts.packed_weight_bits}a8"
     out = Path(args.output_dir)
-    export(model, data["inputs"], data["calibration"], out,
-           "fp32" if opts.export_fp32_c else mode, checkpoint, opts.num_calibration_batches,
+    export(model, example, data["inputs"], data.get("calibration"), out,
+           "fp32" if opts.export_fp32_c else "packed", checkpoint, opts.num_calibration_batches,
            opts.quant_config, opts.packed_weight_bits, opts.packed_report)
     print(name, out / "manifest.json")
 

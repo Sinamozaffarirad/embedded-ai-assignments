@@ -5,7 +5,7 @@
   "descriptors": 840,
   "batch": 32,
   "batch_ms": 55.0,
-  "executable_bytes": 296548,
+  "executable_bytes": 296550,
   "repeats": 15,
   "target_weight_bytes": 102144,
   "parameters": 170568,
