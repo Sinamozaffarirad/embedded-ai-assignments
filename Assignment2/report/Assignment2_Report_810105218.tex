@@ -18,6 +18,8 @@
 \setlength{\parskip}{4pt}
 \linespread{1.51}
 \setlength{\emergencystretch}{2em}
+\relpenalty=10000
+\binoppenalty=10000
 \graphicspath{{./}}
 \setcounter{tocdepth}{3}
 \newcommand{\reportsection}[1]{\section*{#1}\addcontentsline{toc}{section}{#1}}
@@ -149,28 +151,28 @@
 \reportmodel{۲. به دست آوردن بازه‌ی ورودی و خروجی}
 برای هر مدل \lr{512} نمونه را بدون جایگذاری از مجموعه‌ی آموزش با \lr{seed} برابر \lr{42} انتخاب کردم. مدل را در حالت \code{eval} روی \lr{16} دسته‌ی \lr{32} نمونه‌ای اجرا کردم. در کنار \lr{observer} ورودی فریم‌ورک، یک \code{MinMaxObserver} دیگر را به کمک \code{forward hook} روی خروجی هر لایه قرار دادم. به این ترتیب، برای مثال، خروجی \code{conv1} پیش از اعمال \lr{ReLU} ثبت شد.
 
-با وارد کردن صفر در هر دو بازه، حتی اگر همه‌ی مقادیر مثبت یا منفی باشند، صفر هم قابل نمایش است. برای ورودی، \lr{$l=\min(x_{\min},0)$} و \lr{$h=\max(x_{\max},0)$} را در نظر گرفتم. با همان \lr{$\epsilon=10^{-7}$} فریم‌ورک، پارامترها را از رابطه‌های زیر به دست آوردم.
+با وارد کردن صفر در هر دو بازه، حتی اگر همه‌ی مقادیر مثبت یا منفی باشند، صفر هم قابل نمایش است. برای ورودی، \lr{$\ell=\min(x_{\min},0)$} و \lr{$h=\max(x_{\max},0)$} را در نظر گرفتم. با همان \lr{$\epsilon=10^{-7}$} فریم‌ورک، پارامترها را از رابطه‌های زیر به دست آوردم.
 \[
-s_x=\max\left(\frac{h-l}{255},\epsilon\right),\qquad
-z_x=\operatorname{clamp}\left(\operatorname{round}\!\left(\frac{-l}{s_x}\right),0,255\right)
+s_x=\max\left(\frac{h-\ell}{255},\epsilon\right),\qquad
+z_x=\operatorname{clamp}\!\left(\operatorname{round}\!\left(-\frac{\ell}{s_x}\right),0,255\right)
 \]
 برای خروجی هم از همین روابط استفاده کردم. در \code{conv1} بازه‌ی ورودی تقریباً \lr{$[-1.9895,2.1265]$} و بازه‌ی خروجی \lr{$[-7.4709,7.1956]$} شد. از این دو بازه \lr{$z_x=123$} و \lr{$z_y=130$} به دست آمد. پس از \lr{ReLU} و \lr{MaxPool} ورودی \code{conv2} مقدار منفی ندارد و نقطه‌ی صفر آن صفر است.
 
 \clearpage
 \reportmodel{۳. اتصال لایه‌ها در مرجع عددی}
 \reporttopic{\rtltopicnumber{۳}{۱} مدل تصویر}
-ورودی مدل تصویر به شکل \lr{$[B,3,32,32]$} است. داده‌خوان فریم‌ورک هر کانال را با میانگین و انحراف معیار همان کانال نرمال می‌کند. در تابع \code{cifar\_forward} از \code{reference.py} کد ورودی را از رابطه‌ی زیر به دست آوردم.
+برای دسته‌ای شامل \lr{$B$} تصویر، ابعاد ورودی به‌ترتیب \lr{$[B,3,32,32]$} است. داده‌خوان فریم‌ورک هر کانال را با میانگین و انحراف معیار همان کانال نرمال می‌کند. در تابع \code{cifar\_forward} از \code{reference.py} کد ورودی را از رابطه‌ی زیر به دست آوردم.
 \[
-q_x=\operatorname{clamp}\left(\operatorname{round}\!\left(\frac{x}{s_x}\right)+z_x,0,255\right)
+q_x=\operatorname{clamp}\!\left(\operatorname{round}\!\left(\frac{x}{s_x}\right)+z_x,0,255\right)
 \]
 پس از هر کانولوشن، برای اعمال \lr{ReLU} مقادیر کوچک‌تر از \lr{$z_y$} را با \lr{$z_y$} جایگزین کردم. چون با افزایش کد، مقدار واقعی هم زیاد می‌شود، برای \lr{MaxPool} کافی است بزرگ‌ترین کد هر ناحیه را برداریم. بعد از دومین \lr{MaxPool} ابعاد خروجی \lr{$[B,64,8,8]$} است. این خروجی را به شکل \lr{$[B,4096]$} درآوردم و به اولین لایه‌ی خطی دادم.
 
 اگر \lr{$q$} کد پس از \lr{ReLU} و در صورت نیاز پس از \lr{MaxPool} باشد، برای ورود به لایه‌ی بعد از رابطه‌ی زیر استفاده کردم. در این رابطه، پارامترهای دارای علامت پریم به ورودی لایه‌ی بعد مربوط‌اند.
 \[
- q'_x=\operatorname{clamp}\left(\operatorname{round}\!\left((q-z_y)\frac{s_y}{s'_x}\right)+z'_x,0,255\right)
+ q'_x=\operatorname{clamp}\!\left(\operatorname{round}\!\left((q-z_y)\frac{s_y}{s'_x}\right)+z'_x,0,255\right)
 \]
 
-مثلاً در خروجی \code{conv1} کد \lr{130} نماینده‌ی صفر است. اگر همین کد بدون تبدیل وارد \code{conv2} شود، با توجه به \lr{$s'_x\simeq0.02822$} و \lr{$z'_x=0$}، مقدار تقریبیِ فعال‌سازی \lr{3.67} به دست می‌آید. پس \lr{130} را از کد خروجی کم کردم و حاصل را با نسبت مقیاس‌ها به کد ورودی لایه‌ی بعد تبدیل کردم. در پیاده‌سازی برای این نسبت از ضرب و شیفت صحیح استفاده کردم. فقط در پایان، ده امتیاز هر تصویر را به شکل اعشاری برگرداندم.
+مثلاً در خروجی \code{conv1} کد \lr{130} نماینده‌ی صفر است. اگر همین کد بدون تبدیل وارد \code{conv2} شود، با توجه به \lr{$s'_x\approx0.02822$} و \lr{$z'_x=0$}، مقدار تقریبیِ فعال‌سازی \lr{3.67} به دست می‌آید. پس \lr{130} را از کد خروجی کم کردم و حاصل را با نسبت مقیاس‌ها به کد ورودی لایه‌ی بعد تبدیل کردم. در پیاده‌سازی برای این نسبت از ضرب و شیفت صحیح استفاده کردم. فقط در پایان، ده امتیاز هر تصویر را به شکل اعشاری برگرداندم.
 
 \reporttopic{\rtltopicnumber{۳}{۲} مدل‌های زبانی}
 ورودی هر دو مدل، شناسه‌های \code{int64} با شکل \lr{$[B,12]$} است. هر شناسه، سطر متناظر با یک بایت از متن را در جدول \lr{embedding} مشخص می‌کند. شناسه‌ها را بدون تغییر به مدل دادم. درست پیش از هر لایه‌ی خطی، ورودی اعشاری آن را با \lr{$s_x$} و \lr{$z_x$} همان لایه به کد هشت‌بیتی تبدیل کردم. ضرب در وزن روی بعد آخر انجام می‌شود و ترتیب نمونه‌ها و موقعیت‌های توکن‌ها ثابت می‌ماند.
@@ -205,28 +207,28 @@ q_x=\operatorname{clamp}\left(\operatorname{round}\!\left(\frac{x}{s_x}\right)+z
 \clearpage
 \reportsection{پ) پیاده‌سازی و صحت \lr{C}}
 \reportmodel{۱. تبدیل وزن و \lr{bias} و کنترل سرریز}
-برای هر تانسور وزن یک مقیاس مشترک و \lr{zero-point} برابر صفر گرفتم. اگر تعداد بیت‌های وزن \lr{$b$} باشد، حد پایین \lr{$-2^{b-1}$} و حد بالای آن \lr{$2^{b-1}-1$} است. در حالت چهار بیتی مقدار \lr{$-8$} هم قابل نمایش است، هرچند در تبدیل متقارن، بزرگ‌ترین قدرمطلق وزن را بر \lr{7} تقسیم می‌کنیم.
+برای همه‌ی وزن‌های \lr{$w_k$} در هر تانسور، مقیاس مشترک و نقطه‌ی صفر برابر صفر در نظر گرفتم. اگر تعداد بیت‌های هر وزن \lr{$n_w$} باشد، حد پایین \lr{$-2^{n_w-1}$} و حد بالای آن \lr{$2^{n_w-1}-1$} است. در حالت چهار بیتی، بازه‌ی کدها \lr{$[-8,7]$} است و برای محاسبه‌ی مقیاس متقارن، بزرگ‌ترین قدرمطلق وزن را بر \lr{7} تقسیم می‌کنیم.
 \[
-s_w=\max\left(\frac{\max |w|}{2^{b-1}-1},\epsilon\right),\qquad
-q_w=\operatorname{clamp}\left(\operatorname{round}\!\left(\frac{w}{s_w}\right),-2^{b-1},2^{b-1}-1\right)
+s_w=\max\left(\frac{\max_k\lvert w_k\rvert}{2^{n_w-1}-1},\epsilon\right),\qquad
+q_w=\operatorname{clamp}\!\left(\operatorname{round}\!\left(\frac{w}{s_w}\right),-2^{n_w-1},2^{n_w-1}-1\right)
 \]
-واحد هر حاصل‌ضرب برابر \lr{$s_xs_w$} است. بنابراین پیش از جمع، \lr{bias} هر خروجی را بر همین مقدار تقسیم کردم و به نزدیک‌ترین عدد صحیح گرد کردم. برای لایه‌ی بدون \lr{bias} از صفر استفاده کردم.
+گام هر حاصل‌ضرب برابر \lr{$s_xs_w$} است. بنابراین پیش از جمع، \lr{bias} هر خروجی را بر همین مقدار تقسیم کردم و به نزدیک‌ترین عدد صحیح گرد کردم. برای لایه‌ی بدون \lr{bias} از صفر استفاده کردم. در رابطه‌ی زیر، \lr{$i$} اندیس ورودی و \lr{$j$} اندیس خروجی است.
 \[
-q_{b,j}=\operatorname{round}\left(\frac{b_j}{s_xs_w}\right),\qquad
-a_j=q_{b,j}+\sum_i(q_{x,i}-z_x)q_{w,ji}
+q_{b,j}=\operatorname{round}\!\left(\frac{b_j}{s_xs_w}\right),\qquad
+a_j=q_{b,j}+\sum_i (q_{x,i}-z_x)\,q_{w,j,i}
 \]
 در کانولوشن، جمع روی کانال‌ها و خانه‌های فیلتر انجام می‌شود. در مرجع ابتدا \lr{$z_x$} را کم کردم و سپس به اطراف تصویر صفر اضافه کردم. در \lr{C} ضرب مربوط به خانه‌های خارج تصویر را انجام ندادم. این کار معادل حاشیه‌گذاری با کد \lr{$z_x$} است.
 
 ابتدا بررسی کردم که \lr{bias} گرد‌شده در \lr{INT32} جا بگیرد. برای هر سطر وزن با جمع قدرمطلق جمله‌ها، کران زیر را به دست آوردم. این کران تمام مجموع‌های میانی را هم پوشش می‌دهد. اگر از حد مجاز بگذرد، برنامه پیش از تولید کد متوقف می‌شود.
 \[
-|a_j|\leq |q_{b,j}|+\max(z_x,255-z_x)\sum_i|q_{w,ji}|
+\lvert a_j\rvert\leq \lvert q_{b,j}\rvert+\max(z_x,255-z_x)\sum_i \lvert q_{w,j,i}\rvert
 \]
 برای انباشته‌گر در \lr{C} از \code{int32\_t} و در مرجع از \lr{INT64} استفاده کردم. بزرگ‌ترین کران در \code{fc1} مدل \lr{CIFAR10 CNN} در حالت \lr{W8A8} برابر \lr{20,289,510} بود. بیشترین قدرمطلق مشاهده‌شده در آزمون \lr{362,942} شد. هر دو مقدار از حد بالای \lr{INT32}، یعنی \lr{2,147,483,647}، کوچک‌ترند.
 
 \reportmodel{۲. تبدیل حاصل جمع به کد خروجی}
 برای تقریب نسبت \lr{$r=\dfrac{s_xs_w}{s_y}$}، از \lr{$R=62$} شروع کردم و آن را کاهش دادم تا \lr{$M=\operatorname{round}(r\,2^R)$} بین \lr{1} و \lr{$2^{31}-1$} قرار بگیرد. در این صورت، حاصل‌ضرب دو عدد \lr{32} بیتی در \lr{INT64} جا می‌گیرد. حاصل را بر \lr{$2^R$} تقسیم و گرد کردم، \lr{$z_y$} را افزودم و خروجی را به بازه‌ی مجاز محدود کردم. در \lr{99} تبدیل خروجی لایه‌ها، \lr{$R$} بین \lr{33} و \lr{42} بیت و \lr{$M$} بین \lr{1,096,150,080} و \lr{2,141,364,699} بود.
 \[
- q_{y,j}=\operatorname{clamp}\!\left(\operatorname{round}\left(\frac{a_j M}{2^R}\right)+z_y,\,0,\,255\right)
+ q_{y,j}=\operatorname{clamp}\!\left(\operatorname{round}\!\left(\frac{a_j M}{2^R}\right)+z_y,\,0,\,255\right)
 \]
 
 \clearpage
@@ -234,11 +236,20 @@ a_j=q_{b,j}+\sum_i(q_{x,i}-z_x)q_{w,ji}
 اگر فاصله‌ی یک عدد از دو عدد صحیح مجاور برابر باشد، عدد زوج را انتخاب می‌کنم. مثلاً \lr{$-2.5$} و \lr{$-1.5$} هر دو به \lr{$-2$} گرد می‌شوند. در \lr{Python} از خارج‌قسمت حاصل از شیفت و بیت‌های باقی‌مانده استفاده کردم. در \lr{C} تقسیم صحیح به سمت صفر انجام می‌شود. اگر دو برابر قدرمطلق باقی‌مانده از مقسوم‌علیه بزرگ‌تر باشد، یا اگر برابر باشند و خارج‌قسمت فرد باشد، یک واحد در جهت علامت حاصل‌ضرب به خارج‌قسمت اضافه می‌کنم.
 
 \minorhead{یک نمونه از \code{conv1}}
-اولین تصویر آزمون اندیس \lr{5,588} را در مجموعه‌ی \lr{CIFAR-10} دارد. برای فیلتر اول در حالت چهار بیتی، \lr{$b=-0.196903$} و \lr{$s_xs_w\simeq0.00096944$} بود، پس \lr{$q_b=-203$} شد. در خانه‌ی بالا و سمت چپ خروجی، مجموع حاصل‌ضرب‌ها \lr{$36$} و مقدار انباشته‌گر پس از افزودن \lr{bias} برابر \lr{$-167$} بود. با \lr{$M=1158283656$} و \lr{$R=36$}، حاصل تقسیم تقریباً \lr{$-2.81483$} شد. آن را به \lr{$-3$} گرد کردم و با افزودن \lr{130} به کد \lr{127} رسیدم. این کد مربوط به خروجی پیش از \lr{ReLU} است.
-
-در فایل \code{quantization/int4.py} تانسور وزن را به ترتیب سطری به یک بردار تبدیل کردم. برای لایه‌ی خطی، اندیس وزن سطر \lr{$j$} و ستون \lr{$i$} برابر \lr{$j N_{\mathrm{in}}+i$} است. برای کانولوشن، ترتیب محورها را به شکل کانال خروجی، کانال ورودی در گروه، سطر و ستون فیلتر نگه داشتم. پس از هر سطر یا فیلتر هیچ بایتی به آرایه اضافه نکردم. اگر هر گروه \lr{$C_g=\dfrac{C_{\mathrm{in}}}{g}$} کانال داشته باشد، اندیس وزنِ فیلتر \lr{$j$}، کانال \lr{$c$} و خانه‌ی \lr{$(u,v)$} را به شکل زیر به دست می‌آوریم.
+اولین تصویر آزمون در مجموعه‌ی \lr{CIFAR-10} اندیس \lr{5,588} دارد. برای فیلتر اول در حالت چهار بیتی، مقدار \lr{bias} و گام تبدیل آن را به دست آوردم.
 \[
- i=\big((jC_g+c)K_h+u\big)K_w+v .
+ b\approx -0.196903,\qquad s_xs_w\approx 0.00096944,\qquad
+ q_b=\operatorname{round}\!\left(\frac{b}{s_xs_w}\right)=-203
+\]
+در خانه‌ی بالا و سمت چپ خروجی، مجموع حاصل‌ضرب‌ها \lr{36} بود. با افزودن \lr{bias} صحیح، مقدار انباشته‌گر به \lr{$a=36-203=-167$} رسید. با ضرایب \lr{$M=1{,}158{,}283{,}656$} و \lr{$R=36$} و نقطه‌ی صفر \lr{$z_y=130$}، کد خروجی پیش از \lr{ReLU} را محاسبه کردم.
+\[
+ \frac{aM}{2^R}\approx -2.81483,\qquad
+ q_y=\operatorname{round}\!\left(\frac{aM}{2^R}\right)+z_y=-3+130=127
+\]
+
+در فایل \code{quantization/int4.py} تانسور وزن را به ترتیب سطری به یک بردار تبدیل کردم. اندیس‌ها از صفر شروع می‌شوند. در لایه‌ی خطی با \lr{$N_{\mathrm{in}}$} ورودی، اندیس وزن سطر \lr{$j$} و ستون \lr{$i$} برابر \lr{$jN_{\mathrm{in}}+i$} است. برای کانولوشن، ترتیب محورها را به شکل کانال خروجی، کانال ورودی در گروه، سطر و ستون فیلتر نگه داشتم. پس از هر سطر یا فیلتر هیچ بایتی به آرایه اضافه نکردم. برای \lr{$g$} گروه، هر گروه \lr{$C_g=\dfrac{C_{\mathrm{in}}}{g}$} کانال ورودی دارد. اگر ابعاد فیلتر \lr{$K_h\times K_w$} باشد، اندیس وزنِ فیلتر \lr{$j$} در کانال \lr{$c$} و خانه‌ی \lr{$(u,v)$} از رابطه‌ی زیر به دست می‌آید.
+\[
+ i=\bigl((jC_g+c)K_h+u\bigr)K_w+v
 \]
 برای \lr{$N$} وزن، تعداد بایت‌ها \lr{$\left\lceil\dfrac{N}{2}\right\rceil$} است. هنگام خواندن، شماره‌ی بایت را با تقسیم صحیح اندیس وزن بر دو به دست آوردم.
 \begin{latin}
@@ -285,7 +296,7 @@ W=\begin{bmatrix}-8&0&1\\-1&7&-2\end{bmatrix}
 \reportmodel{۵. مقایسه‌ی خروجی کامل \lr{Python} و \lr{C}}
 با ورودی یکسان، خروجی هر برنامه‌ی \lr{C} را با مرجع همان حالت مقایسه کردم. میانگین (\lr{MAE}) و بیشینه‌ی قدرمطلق خطا را روی همه‌ی امتیازهای خام خروجی (\lr{logits}) محاسبه کردم. هر نمونه‌ای را که دست‌کم یک امتیاز آن شرط زیر را نقض کرد، یک بار در ستون «خارج از حد» شمردم. ستون آخر تعداد تغییر پیش‌بینی‌ها را برای تصاویر یا توکن‌های معتبر نشان می‌دهد.
 \[
- |y_C-y_{\mathrm{Python}}|\leq 10^{-4}+10^{-4}|y_{\mathrm{Python}}|
+ \lvert y_{\mathrm{C}}-y_{\mathrm{Python}}\rvert\leq 10^{-4}+10^{-4}\,\lvert y_{\mathrm{Python}}\rvert
 \]
 \begin{center}
 \linespread{1.18}\small
@@ -366,7 +377,7 @@ W=\begin{bmatrix}-8&0&1\\-1&7&-2\end{bmatrix}
 \reporttopic{\rtltopicnumber{۱}{۲} مدل \lr{TinyLlama}}
 در یک اجرای مدل روی هر پنجره، برای هر یک از \lr{12} موقعیت، بایت بعدی را پیش‌بینی کردم. از مجموع \lr{6,144} موقعیت، مدل پایه در \lr{2,710}، مرجع هشت بیتی در \lr{2,723} و مرجع چهار بیتی در \lr{2,383} موقعیت به بایت درست رسیدند. با کاهش عرض وزن از \lr{8} بیت به \lr{4} بیت، تعداد \lr{630} پاسخ درست به پاسخ غلط و \lr{290} پاسخ غلط به پاسخ درست تبدیل شد. در مجموع \lr{340} پاسخ درست از دست رفت.
 
-برای این مدل، \lr{perplexity} را از رابطه‌ی \lr{$\exp(\mathrm{loss})$} به دست آوردم. این مقدار برای مدل پایه \lr{6.4620}، برای مرجع هشت بیتی \lr{6.4888} و برای مرجع چهار بیتی \lr{7.9113} شد. با این‌که مرجع هشت بیتی \lr{13} پیش‌بینی درست بیشتر از مدل پایه داشت، میانگین هزینه کمی افزایش یافت. برای محاسبه‌ی دقت فقط توکن با بیشترین امتیاز را در نظر می‌گیریم. در هزینه، احتمالی که مدل به توکن درست می‌دهد نیز دخالت دارد.
+برای این مدل، \lr{perplexity} را از رابطه‌ی \lr{$\mathrm{PPL}=\exp(\mathcal{L})$} به دست آوردم. در این رابطه \lr{$\mathcal{L}$} میانگین هزینه روی توکن‌های معتبر است. این مقدار برای مدل پایه \lr{6.4620}، برای مرجع هشت بیتی \lr{6.4888} و برای مرجع چهار بیتی \lr{7.9113} شد. با این‌که مرجع هشت بیتی \lr{13} پیش‌بینی درست بیشتر از مدل پایه داشت، میانگین هزینه کمی افزایش یافت. برای محاسبه‌ی دقت فقط توکن با بیشترین امتیاز را در نظر می‌گیریم. در هزینه، احتمالی که مدل به توکن درست می‌دهد نیز دخالت دارد.
 
 \reporttopic{\rtltopicnumber{۱}{۳} مدل \lr{BERT}}
 داده‌خوان \lr{BERT} هر موقعیت را با احتمال \pct{15} برای پیش‌بینی انتخاب می‌کند. در موقعیت‌های انتخاب‌شده، با احتمال \pct{80} شناسه‌ی \lr{mask}، با احتمال \pct{10} یک بایت تصادفی و در بقیه‌ی موارد بایت اصلی در ورودی قرار می‌گیرد. برای کالیبراسیون و آزمون از همان روش زمان آموزش استفاده کردم. ورودی‌های کالیبراسیون و ورودی‌ها و برچسب‌های آزمون را یک بار ذخیره کردم تا در همه‌ی حالت‌ها یکسان باشند.
@@ -381,7 +392,7 @@ W=\begin{bmatrix}-8&0&1\\-1&7&-2\end{bmatrix}
 \reportmodel{۲. خطای تبدیل وزن و \lr{bias}}
 برای جدا کردن خطای تبدیل \lr{bias} از خطای وزن، مقدار هر کدام را با مقیاس خودش به مقدار اعشاری برگرداندم. سپس قدرمطلق اختلاف را با مقدار اولیه به دست آوردم. برای محاسبه‌ی میانگین، همه‌ی وزن‌ها را کنار هم قرار دادم و همین کار را جداگانه برای \lr{bias}ها انجام دادم. در نتیجه هر وزن، مستقل از تعداد وزن‌های لایه‌اش، یک بار در میانگین دخالت دارد.
 \[
-e_w=|q_ws_w-w|,\qquad e_b=|q_bs_xs_w-b|
+e_w=\lvert q_w s_w-w\rvert,\qquad e_b=\lvert q_b s_xs_w-b\rvert
 \]
 \begin{center}
 \linespread{1.20}\small
@@ -602,31 +613,65 @@ e_w=|q_ws_w-w|,\qquad e_b=|q_bs_xs_w-b|
 \clearpage
 \reportsection{ث) راهنمای بازتولید}
 \reportmodel{۱. محیط اجرا و فایل‌های تحویلی}
-آموزش را در \lr{Windows 11} با \lr{RTX 3060 Laptop GPU} و \lr{CUDA 12.8} انجام دادم. مرجع عددی را با چهار رشته روی \lr{AMD Ryzen 7 5800H} با \lr{16} گیگابایت حافظه‌ی سیستم اجرا کردم. نسخه‌ی \lr{Python} برابر \lr{3.14.6}، نسخه‌ی \lr{PyTorch} برابر \lr{2.11.0+cu128} و نسخه‌ی \lr{torchvision} برابر \lr{0.26.0+cu128} بود. برنامه‌های \lr{C} را برای اندازه‌گیری با \lr{GCC 16.2.0} کامپایل کردم.
+آموزش را در \lr{Windows 11} با \lr{RTX 3060 Laptop GPU} و \lr{CUDA 12.8} انجام دادم. مرجع عددی را با چهار رشته روی \lr{AMD Ryzen 7 5800H} با \lr{16} گیگابایت حافظه‌ی سیستم اجرا کردم. از \lr{Python 3.14.6}، \lr{PyTorch 2.11.0+cu128} و \lr{torchvision 0.26.0+cu128} استفاده کردم و برنامه‌های \lr{C} را با \lr{GCC 16.2.0} کامپایل کردم.
 
 در محیط فریم‌ورک، نسخه‌های \lr{NumPy}، \lr{ONNX}، \lr{onnxsim} و \lr{ONNX Runtime} به‌ترتیب \lr{2.5.5}، \lr{1.23.2}، \lr{0.8.1} و \lr{1.26.0} بودند. برای تولید کد از مسیر مستقیم \lr{C} استفاده کردم. هر \lr{12} برنامه را در \lr{Ubuntu 24.04} با \lr{GCC 13.3.0} هم کامپایل و اجرا کردم. فایل خروجی هر \lr{9} برنامه‌ی کوانتایزشده با نسخه‌ی ویندوز بایت‌به‌بایت برابر بود. در سه برنامه‌ی پایه بیشترین اختلاف \lr{logits} بین دو سیستم \lr{$1.34\times10^{-5}$} بود و هیچ پیش‌بینی‌ای تغییر نکرد.
 
+\begin{center}
+\linespread{1.1}\small
+\begin{minipage}[t]{0.43\linewidth}
+\centering\textbf{فایل‌های پوشه‌ی اصلی}
+\par\smallskip
 \begin{latin}
-\begin{lstlisting}
-Assignment2_810105218/
-  README.md    main.py   train.py   evaluate.py   run_reference.py
-  reference.py   check_codes.py   verify_results.py
-  test_config.py   test_int4.py   test_reference.py
-  configs/   quantization/   converters/
-  exports/
-    cifar_cnn/   -> fp32/   w8a8/   w4a8/   mixed/
-    tinyllama/   -> fp32/   w8a8/   w4a8/   mixed/
-    bert/        -> fp32/   w8a8/   w4a8/   mixed/
-  report/Assignment2_Report_810105218.pdf
-  output/         cifar_cnn/   tinyllama/   bert/
-\end{lstlisting}
+\setlength{\fboxsep}{6pt}
+\noindent\colorbox{codebg}{\vbox to 155pt{\offinterlineskip
+\ttfamily\small
+\hbox to \dimexpr\linewidth-2\fboxsep\relax{\vrule width0pt height7.8pt depth2.7pt README.md\hfil}
+\vskip 12pt
+\hbox to \dimexpr\linewidth-2\fboxsep\relax{\vrule width0pt height7.8pt depth2.7pt main.py\hfil}
+\hbox to \dimexpr\linewidth-2\fboxsep\relax{\vrule width0pt height7.8pt depth2.7pt train.py\hfil}
+\hbox to \dimexpr\linewidth-2\fboxsep\relax{\vrule width0pt height7.8pt depth2.7pt run\_reference.py\hfil}
+\hbox to \dimexpr\linewidth-2\fboxsep\relax{\vrule width0pt height7.8pt depth2.7pt reference.py\hfil}
+\hbox to \dimexpr\linewidth-2\fboxsep\relax{\vrule width0pt height7.8pt depth2.7pt evaluate.py\hfil}
+\vskip 12pt
+\hbox to \dimexpr\linewidth-2\fboxsep\relax{\vrule width0pt height7.8pt depth2.7pt check\_codes.py\hfil}
+\hbox to \dimexpr\linewidth-2\fboxsep\relax{\vrule width0pt height7.8pt depth2.7pt verify\_results.py\hfil}
+\vskip 12pt
+\hbox to \dimexpr\linewidth-2\fboxsep\relax{\vrule width0pt height7.8pt depth2.7pt test\_config.py\hfil}
+\hbox to \dimexpr\linewidth-2\fboxsep\relax{\vrule width0pt height7.8pt depth2.7pt test\_int4.py\hfil}
+\hbox to \dimexpr\linewidth-2\fboxsep\relax{\vrule width0pt height7.8pt depth2.7pt test\_reference.py\hfil}
+\vfil}}
 \end{latin}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.54\linewidth}
+\centering\textbf{ساختار پوشه‌ها}
+\par\smallskip
+\begin{latin}
+\setlength{\fboxsep}{6pt}
+\noindent\colorbox{codebg}{\vbox to 155pt{\offinterlineskip
+\ttfamily\small
+\hbox to \dimexpr\linewidth-2\fboxsep\relax{\vrule width0pt height7.8pt depth2.7pt Assignment2\_810105218/\hfil}
+\hbox to \dimexpr\linewidth-2\fboxsep\relax{\vrule width0pt height7.8pt depth2.7pt ├──~configs/\hfil}
+\hbox to \dimexpr\linewidth-2\fboxsep\relax{\vrule width0pt height7.8pt depth2.7pt ├──~converters/\hfil}
+\hbox to \dimexpr\linewidth-2\fboxsep\relax{\vrule width0pt height7.8pt depth2.7pt ├──~quantization/\hfil}
+\hbox to \dimexpr\linewidth-2\fboxsep\relax{\vrule width0pt height7.8pt depth2.7pt ├──~report/\hfil}
+\hbox to \dimexpr\linewidth-2\fboxsep\relax{\vrule width0pt height7.8pt depth2.7pt ├──~output/\hfil}
+\hbox to \dimexpr\linewidth-2\fboxsep\relax{\vrule width0pt height7.8pt depth2.7pt │~~~├──~cifar\_cnn/\hfil}
+\hbox to \dimexpr\linewidth-2\fboxsep\relax{\vrule width0pt height7.8pt depth2.7pt │~~~├──~tinyllama/\hfil}
+\hbox to \dimexpr\linewidth-2\fboxsep\relax{\vrule width0pt height7.8pt depth2.7pt │~~~└──~bert/\hfil}
+\hbox to \dimexpr\linewidth-2\fboxsep\relax{\vrule width0pt height7.8pt depth2.7pt └──~exports/\hfil}
+\hbox to \dimexpr\linewidth-2\fboxsep\relax{\vrule width0pt height7.8pt depth2.7pt ~~~~├──~cifar\_cnn/\hfil}
+\hbox to \dimexpr\linewidth-2\fboxsep\relax{\vrule width0pt height7.8pt depth2.7pt ~~~~├──~tinyllama/\hfil}
+\hbox to \dimexpr\linewidth-2\fboxsep\relax{\vrule width0pt height7.8pt depth2.7pt ~~~~└──~bert/\hfil}
+\vfil}}
+\end{latin}
+\end{minipage}
+\end{center}
+گزارش در \code{report/Assignment2\_Report\_810105218.pdf} است. در \code{output} برای هر مدل، وزن‌ها در \code{fp32.pt}، تنظیمات و هزینه‌ی هر دور در \code{training.json} و معیارهای مرجع و ضرایب لایه‌ها در \code{metrics.json} ذخیره شده‌اند. فایل \code{outputs.pt} شامل اندیس‌ها، ورودی‌های کالیبراسیون، ورودی و برچسب آزمون و پنج خروجی است. مثلاً \code{w4a8\_qdq} و \code{w4a8\_integer} به‌ترتیب خروجی شبیه‌سازی و مرجع صحیح چهار بیتی‌اند.
 
-در زیرپوشه‌ی هر مدل در \code{output}، فایل \code{fp32.pt} وزن‌های آموزش‌دیده و \code{training.json} تنظیمات و هزینه‌ی هر دور را نگه می‌دارند. برای تکرارپذیری، محاسبات قطعی را فعال کردم. در مدل‌های زبانی، برای محاسبه‌ی هزینه به ازای هر توکن یک سطر از \lr{256} امتیاز ساختم. در دو نوبت آموزش مستقل با \lr{seed} یکسان روی همین سیستم، تمام تانسورهای ذخیره‌شده و هزینه‌های آموزش سه مدل برابر بودند.
+در \code{exports} هر مدل چهار زیرپوشه‌ی \code{fp32}، \code{w8a8}، \code{w4a8} و \code{mixed} دارد. مثلاً کد \lr{C} و نتایج اجرای چهار بیتی مدل تصویر در \code{exports/cifar\_cnn/w4a8/} قرار دارند. در \code{results.json} هر حالت، دقت، هزینه، زمان‌ها و اندازه‌ی آرایه‌ها را ثبت کردم. اولین اختلاف ورودی و تغییرهای پیش‌بینی در \code{first\_changed\_input} و \code{prediction\_details} و نتایج آزمون‌های تکمیلی در \code{bias\_control} و \code{single\_w8\_layer} آمده‌اند. خروجی مرجع حالت ترکیبی در \code{python.bin} است.
 
-فایل \code{outputs.pt} شامل اندیس نمونه‌ها، ورودی‌های کالیبراسیون، ورودی و برچسب آزمون و پنج تانسور خروجی است. مثلاً \code{w4a8\_qdq} خروجی شبیه‌سازی و \code{w4a8\_integer} خروجی مرجع چهار بیتی پس از تبدیل به مقدار اعشاری است. در \code{metrics.json} معیارهای مرجع و پارامترهای تبدیل هر لایه را آورده‌ام.
-
-در \code{results.json} هر برنامه دقت، هزینه، زمان‌های خام و اندازه‌ی آرایه‌ها را ثبت کردم. اولین اختلاف ورودی هر نمونه در \code{first\_changed\_input} و جزئیات تغییر پیش‌بینی در \code{prediction\_details} آمده‌اند. نتیجه‌ی دو آزمایش تکمیلی در قسمت‌های \code{bias\_control} و \code{single\_w8\_layer} است. در حالت ترکیبی خروجی مرجع در \code{python.bin} قرار دارد.
+برای تکرارپذیری، محاسبات قطعی را فعال کردم. در مدل‌های زبانی، برای محاسبه‌ی هزینه به ازای هر توکن یک سطر از \lr{256} امتیاز ساختم. در دو نوبت آموزش مستقل با \lr{seed} یکسان روی همین سیستم، تمام تانسورهای ذخیره‌شده و هزینه‌های آموزش سه مدل برابر بودند.
 
 \clearpage
 \reportmodel{۲. دستورهای اجرا}
