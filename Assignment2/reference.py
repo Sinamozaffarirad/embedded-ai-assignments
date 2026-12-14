@@ -37,6 +37,7 @@ class IntegerLayer(nn.Module):
     def __init__(self, layer, output_params, check=None):
         super().__init__()
         self.check = check
+        self.control = None
         self.bits = 4 if layer.w_qmax == 7 else 8
         self.has_bias = layer.bias is not None
         self.sx = layer.a_scale.item()
@@ -69,7 +70,7 @@ class IntegerLayer(nn.Module):
         self.bias_differences = 0
         self.bias_residual = b / step - qb
 
-    def codes(self, qx):
+    def accumulate(self, qx):
         x = qx.long() - self.zx
         if self.conv is None:
             acc = F.linear(x, self.weight.long(), self.bias.long())
@@ -78,21 +79,31 @@ class IntegerLayer(nn.Module):
         self.max_acc = max(self.max_acc, acc.abs().max().item())
         if self.max_acc > INT32_MAX:
             raise OverflowError("Accumulator outside int32")
+        return acc
+
+    def direct(self, acc, original_bias=False):
+        x = acc.double()
+        if original_bias and self.has_bias:
+            x += self.bias_residual.view(1, -1, 1, 1) if self.conv else self.bias_residual
+        scaled = (x * (self.sx * self.sw / self.sy)).round()
+        return (scaled + self.zy).clamp(0, 255).byte()
+
+    def codes(self, qx, source=None):
+        acc = self.accumulate(qx)
+        if self.control is not None:
+            return self.control(acc)
         qy = requantize(acc, self.m, self.shift, self.zy)
         if self.check is not None:
-            self.check(self, qx, qy)
+            self.check(self, qx, qy, source)
             self.checked += qy.numel()
-            scaled = (acc.double() * (self.sx * self.sw / self.sy)).round()
-            direct = (scaled + self.zy).clamp(0, 255).byte()
+            direct = self.direct(acc)
             self.scale_differences += (qy != direct).sum().item()
             if self.has_bias:
-                delta = self.bias_residual.view(1, -1, 1, 1) if self.conv else self.bias_residual
-                restored = ((acc.double() + delta) * (self.sx * self.sw / self.sy)).round()
-                self.bias_differences += ((restored + self.zy).clamp(0, 255).byte() != direct).sum().item()
+                self.bias_differences += (self.direct(acc, True) != direct).sum().item()
         return qy
 
     def forward(self, x):
-        qy = self.codes(quantize(x, self.sx, self.zx))
+        qy = self.codes(quantize(x, self.sx, self.zx), x)
         return (qy.float() - self.zy) * self.sy
 
 

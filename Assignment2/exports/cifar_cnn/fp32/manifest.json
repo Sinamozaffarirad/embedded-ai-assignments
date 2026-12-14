@@ -1,7 +1,7 @@
 {
   "model": "CIFARCNN",
   "mode": "fp32",
-  "checkpoint_sha256": "7122db95d040898d2e1773022f70b614c3a9be94270a61355b2d1ff30bbe1f5f",
+  "checkpoint_sha256": "9a4710883b0729bdab3bff2b0ead677012b628860177e5d38673cd5f18d48fbb",
   "calibration_samples": 0,
   "batch_size": 32,
   "input_dtype": "float",
@@ -41,6 +41,11 @@
       "bias": "p_conv1_bias",
       "num_weights": 864,
       "weight_bytes": 3456,
+      "weight_dtype": "float",
+      "bias_dtype": "float",
+      "bias_bytes": 128,
+      "kernel_input_dtype": "float",
+      "kernel_output_dtype": "float",
       "stride": [
         1,
         1
@@ -79,6 +84,11 @@
       "bias": "p_conv2_bias",
       "num_weights": 18432,
       "weight_bytes": 73728,
+      "weight_dtype": "float",
+      "bias_dtype": "float",
+      "bias_bytes": 256,
+      "kernel_input_dtype": "float",
+      "kernel_output_dtype": "float",
       "stride": [
         1,
         1
@@ -110,7 +120,12 @@
       "weight": "p_fc1_weight",
       "bias": "p_fc1_bias",
       "num_weights": 524288,
-      "weight_bytes": 2097152
+      "weight_bytes": 2097152,
+      "weight_dtype": "float",
+      "bias_dtype": "float",
+      "bias_bytes": 512,
+      "kernel_input_dtype": "float",
+      "kernel_output_dtype": "float"
     },
     "fc2": {
       "module": "Linear",
@@ -129,7 +144,12 @@
       "weight": "p_fc2_weight",
       "bias": "p_fc2_bias",
       "num_weights": 1280,
-      "weight_bytes": 5120
+      "weight_bytes": 5120,
+      "weight_dtype": "float",
+      "bias_dtype": "float",
+      "bias_bytes": 40,
+      "kernel_input_dtype": "float",
+      "kernel_output_dtype": "float"
     }
   },
   "tensors": {
@@ -231,6 +251,14 @@
   "tensor_bytes": 2180392,
   "target_weight_bytes": 2179456,
   "workspace_bytes": 163840,
+  "byte_order": "little",
   "compile": "gcc -std=c11 -O3 -ffp-contract=off main.c model.c kernels.c -o model -lm",
-  "run": "./model inputs.bin outputs.bin 15"
+  "run": "./model inputs.bin measured.bin 15",
+  "input_layout": "NCHW",
+  "fp32_ops": [
+    "Conv2d",
+    "ReLU",
+    "MaxPool2d",
+    "Linear"
+  ]
 }

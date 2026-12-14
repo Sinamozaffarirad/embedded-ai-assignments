@@ -3,11 +3,37 @@
   "workspace": 163840,
   "tensors": 2180392,
   "descriptors": 320,
-  "batch": 32,
-  "batch_ms": 245.0,
-  "executable_bytes": 2287916,
-  "repeats": 15,
   "target_weight_bytes": 2179456,
+  "batch": 32,
+  "batch_ms": 500.6531,
+  "trials_ms": [
+    492.9355,
+    489.9836,
+    492.8766,
+    493.7407,
+    492.2155,
+    492.6878,
+    501.2318,
+    500.6531,
+    534.1606,
+    507.4091,
+    517.9173,
+    514.6787,
+    518.3721,
+    494.8775,
+    513.5071
+  ],
+  "q1_ms": 492.90605,
+  "q3_ms": 514.0929000000001,
+  "warmup": 3,
+  "executable_bytes": 2288970,
+  "weight_offsets": {
+    "conv1": 2223712,
+    "conv2": 2149856,
+    "fc1": 52448,
+    "fc2": 46816
+  },
+  "repeats": 15,
   "parameters": 2180712,
   "atol": 0.0001,
   "rtol": 0.0001,
@@ -19,7 +45,7 @@
     "count": 512,
     "accuracy": 0.70703125,
     "agreement": 1.0,
-    "loss": 1.1291677951812744,
+    "loss": 1.0577376906981146,
     "perplexity": null,
     "logit_error": {
       "mae": 0.0,
@@ -31,16 +57,17 @@
     "count": 512,
     "accuracy": 0.70703125,
     "agreement": 1.0,
-    "loss": 1.1291676759719849,
+    "loss": 1.0577376113606438,
     "perplexity": null,
     "logit_error": {
-      "mae": 2.146681435988285e-06,
+      "mae": 2.18550972022058e-06,
       "max": 1.6689300537109375e-05
     }
   },
   "c_vs_python": {
-    "mae": 2.146681435988285e-06,
+    "mae": 2.18550972022058e-06,
     "max": 1.6689300537109375e-05
   },
-  "output_sha256": "90f3410b46fe590907880e731647168c9eccaf30861dedf611edc381ce5ff074"
+  "output_sha256": "073e99c1119fee4b927bd417404be00316b9ac53d3bb84f4cf5c09c222095f6b",
+  "prediction_details": []
 }

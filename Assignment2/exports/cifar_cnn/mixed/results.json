@@ -3,11 +3,37 @@
   "workspace": 40960,
   "tensors": 274440,
   "descriptors": 320,
-  "batch": 32,
-  "batch_ms": 376.0,
-  "executable_bytes": 382764,
-  "repeats": 15,
   "target_weight_bytes": 273504,
+  "batch": 32,
+  "batch_ms": 852.7651,
+  "trials_ms": [
+    842.2134,
+    833.5937,
+    857.8724,
+    844.4887,
+    898.6494,
+    889.316,
+    858.3992,
+    852.7651,
+    853.9705,
+    854.4527,
+    854.1208,
+    843.033,
+    844.3904,
+    848.2465,
+    830.0602
+  ],
+  "q1_ms": 843.7117000000001,
+  "q3_ms": 856.16255,
+  "warmup": 3,
+  "executable_bytes": 383818,
+  "weight_offsets": {
+    "conv1": 320864,
+    "conv2": 311520,
+    "fc1": 49120,
+    "fc2": 47328
+  },
+  "repeats": 15,
   "parameters": 274760,
   "layer_checks": {
     "conv1": {
@@ -17,8 +43,8 @@
       "replayed_samples": 0,
       "kernel_mismatches": 0,
       "scale_changes": 0,
-      "bias_changes": 4614,
-      "max_abs_acc": 137082
+      "bias_changes": 2967,
+      "max_abs_acc": 139867
     },
     "conv2": {
       "inputs_changed": 0,
@@ -27,8 +53,8 @@
       "replayed_samples": 0,
       "kernel_mismatches": 0,
       "scale_changes": 0,
-      "bias_changes": 35311,
-      "max_abs_acc": 11372
+      "bias_changes": 29363,
+      "max_abs_acc": 11541
     },
     "fc1": {
       "inputs_changed": 0,
@@ -37,8 +63,8 @@
       "replayed_samples": 0,
       "kernel_mismatches": 0,
       "scale_changes": 0,
-      "bias_changes": 77,
-      "max_abs_acc": 17920
+      "bias_changes": 68,
+      "max_abs_acc": 20699
     },
     "fc2": {
       "inputs_changed": 0,
@@ -48,44 +74,106 @@
       "kernel_mismatches": 0,
       "scale_changes": 0,
       "bias_changes": 7,
-      "max_abs_acc": 51768
+      "max_abs_acc": 57490
     }
   },
   "first_changed_input": {},
   "checked_codes": 25236480,
   "kernel_mismatches": 0,
+  "bias_control": {
+    "direct_vs_integer_logits_changed": 0,
+    "rounded": {
+      "correct": 366,
+      "count": 512,
+      "accuracy": 0.71484375,
+      "agreement": 1.0,
+      "loss": 1.1047859408784744,
+      "perplexity": null,
+      "logit_error": {
+        "mae": 0.0,
+        "max": 0.0
+      }
+    },
+    "original": {
+      "correct": 367,
+      "count": 512,
+      "accuracy": 0.716796875,
+      "agreement": 0.99609375,
+      "loss": 1.1080647260172898,
+      "perplexity": null,
+      "logit_error": {
+        "mae": 0.0441311316593783,
+        "max": 0.39091968536376953
+      }
+    },
+    "changed_predictions": 2
+  },
   "atol": 0.0001,
   "rtol": 0.0001,
   "outside_tolerance": 0,
   "samples_outside_tolerance": 0,
   "prediction_changes": 0,
   "python": {
-    "correct": 355,
+    "correct": 366,
     "count": 512,
-    "accuracy": 0.693359375,
-    "agreement": 0.8984375,
-    "loss": 1.1960997581481934,
+    "accuracy": 0.71484375,
+    "agreement": 0.921875,
+    "loss": 1.1047859408784744,
     "perplexity": null,
     "logit_error": {
-      "mae": 0.7496985068413778,
-      "max": 4.560777187347412
+      "mae": 0.6600333049362235,
+      "max": 3.988971710205078
     }
   },
   "c": {
-    "correct": 355,
+    "correct": 366,
     "count": 512,
-    "accuracy": 0.693359375,
-    "agreement": 0.8984375,
-    "loss": 1.1960997581481934,
+    "accuracy": 0.71484375,
+    "agreement": 0.921875,
+    "loss": 1.1047859408784744,
     "perplexity": null,
     "logit_error": {
-      "mae": 0.7496985068413778,
-      "max": 4.560777187347412
+      "mae": 0.6600333049362235,
+      "max": 3.988971710205078
     }
   },
   "c_vs_python": {
     "mae": 0.0,
     "max": 0.0
   },
-  "output_sha256": "c8959cf6ab8c755503e339bcbaad7f858ca530ba12541019cfea697849da663c"
+  "output_sha256": "f6d31bdaef1c3bb2939b1ed4790f7b57551b4978efbd03432cf3638fb45ad807",
+  "python_sha256": "f6d31bdaef1c3bb2939b1ed4790f7b57551b4978efbd03432cf3638fb45ad807",
+  "single_w8_layer": {
+    "conv1": {
+      "extra_bytes": 432,
+      "scores": {
+        "correct": 355,
+        "count": 512,
+        "accuracy": 0.693359375,
+        "agreement": 0.888671875,
+        "loss": 1.1582807609030186,
+        "perplexity": null,
+        "logit_error": {
+          "mae": 0.8115911720124132,
+          "max": 5.172969579696655
+        }
+      }
+    },
+    "fc2": {
+      "extra_bytes": 640,
+      "scores": {
+        "correct": 365,
+        "count": 512,
+        "accuracy": 0.712890625,
+        "agreement": 0.900390625,
+        "loss": 1.1072483529160526,
+        "perplexity": null,
+        "logit_error": {
+          "mae": 0.8087324520827679,
+          "max": 4.937396049499512
+        }
+      }
+    }
+  },
+  "prediction_details": []
 }

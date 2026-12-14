@@ -15,14 +15,31 @@ static float out[768];
 static float wide[2040];
 static float up[2040];
 static float logits[3072];
+size_t target_weight_bytes(void) {
+    return sizeof(p_blocks_0_attn_q_proj_weight) +
+        sizeof(p_blocks_0_attn_k_proj_weight) +
+        sizeof(p_blocks_0_attn_v_proj_weight) +
+        sizeof(p_blocks_0_attn_out_proj_weight) +
+        sizeof(p_blocks_0_ffn_gate_proj_weight) +
+        sizeof(p_blocks_0_ffn_up_proj_weight) +
+        sizeof(p_blocks_0_ffn_down_proj_weight) +
+        sizeof(p_blocks_1_attn_q_proj_weight) +
+        sizeof(p_blocks_1_attn_k_proj_weight) +
+        sizeof(p_blocks_1_attn_v_proj_weight) +
+        sizeof(p_blocks_1_attn_out_proj_weight) +
+        sizeof(p_blocks_1_ffn_gate_proj_weight) +
+        sizeof(p_blocks_1_ffn_up_proj_weight) +
+        sizeof(p_blocks_1_ffn_down_proj_weight) +
+        sizeof(p_lm_head_weight);
+}
 size_t tensor_bytes(void) {
     return sizeof(p_tok_embed_weight) +
         sizeof(p_blocks_0_attn_norm_weight) +
         sizeof(p_blocks_0_attn_q_proj_weight) +
         sizeof(p_blocks_0_attn_k_proj_weight) +
         sizeof(p_blocks_0_attn_v_proj_weight) +
-        sizeof(p_blocks_0_attn_cos) +
-        sizeof(p_blocks_0_attn_sin) +
+        sizeof(p_blocks_0_attn_rope_cos) +
+        sizeof(p_blocks_0_attn_rope_sin) +
         sizeof(p_blocks_0_attn_out_proj_weight) +
         sizeof(p_blocks_0_ffn_norm_weight) +
         sizeof(p_blocks_0_ffn_gate_proj_weight) +
@@ -32,8 +49,8 @@ size_t tensor_bytes(void) {
         sizeof(p_blocks_1_attn_q_proj_weight) +
         sizeof(p_blocks_1_attn_k_proj_weight) +
         sizeof(p_blocks_1_attn_v_proj_weight) +
-        sizeof(p_blocks_1_attn_cos) +
-        sizeof(p_blocks_1_attn_sin) +
+        sizeof(p_blocks_1_attn_rope_cos) +
+        sizeof(p_blocks_1_attn_rope_sin) +
         sizeof(p_blocks_1_attn_out_proj_weight) +
         sizeof(p_blocks_1_ffn_norm_weight) +
         sizeof(p_blocks_1_ffn_gate_proj_weight) +
@@ -82,8 +99,8 @@ static int forward_one(const input_t *x, float *y)
     linear_fp(&p_blocks_0_attn_q_proj, normalized, q, STEPS);
     linear_fp(&p_blocks_0_attn_k_proj, normalized, k, STEPS);
     linear_fp(&p_blocks_0_attn_v_proj, normalized, v, STEPS);
-    rope(q, 8, 8, p_blocks_0_attn_cos, p_blocks_0_attn_sin);
-    rope(k, 2, 8, p_blocks_0_attn_cos, p_blocks_0_attn_sin);
+    rope(q, 8, 8, p_blocks_0_attn_rope_cos, p_blocks_0_attn_rope_sin);
+    rope(k, 2, 8, p_blocks_0_attn_rope_cos, p_blocks_0_attn_rope_sin);
     attention(q, k, v, context, 8, 2, 1, scores);
     linear_fp(&p_blocks_0_attn_out_proj, context, out, STEPS);
     residual(hidden, out);
@@ -98,8 +115,8 @@ static int forward_one(const input_t *x, float *y)
     linear_fp(&p_blocks_1_attn_q_proj, normalized, q, STEPS);
     linear_fp(&p_blocks_1_attn_k_proj, normalized, k, STEPS);
     linear_fp(&p_blocks_1_attn_v_proj, normalized, v, STEPS);
-    rope(q, 8, 8, p_blocks_1_attn_cos, p_blocks_1_attn_sin);
-    rope(k, 2, 8, p_blocks_1_attn_cos, p_blocks_1_attn_sin);
+    rope(q, 8, 8, p_blocks_1_attn_rope_cos, p_blocks_1_attn_rope_sin);
+    rope(k, 2, 8, p_blocks_1_attn_rope_cos, p_blocks_1_attn_rope_sin);
     attention(q, k, v, context, 8, 2, 1, scores);
     linear_fp(&p_blocks_1_attn_out_proj, context, out, STEPS);
     residual(hidden, out);

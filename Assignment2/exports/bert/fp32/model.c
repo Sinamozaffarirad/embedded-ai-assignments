@@ -13,10 +13,26 @@ static float v[768];
 static float out[768];
 static float wide[3072];
 static float logits[3072];
+size_t target_weight_bytes(void) {
+    return sizeof(p_encoder_0_attention_self_query_weight) +
+        sizeof(p_encoder_0_attention_self_key_weight) +
+        sizeof(p_encoder_0_attention_self_value_weight) +
+        sizeof(p_encoder_0_attention_output_dense_weight) +
+        sizeof(p_encoder_0_intermediate_dense_weight) +
+        sizeof(p_encoder_0_output_dense_weight) +
+        sizeof(p_encoder_1_attention_self_query_weight) +
+        sizeof(p_encoder_1_attention_self_key_weight) +
+        sizeof(p_encoder_1_attention_self_value_weight) +
+        sizeof(p_encoder_1_attention_output_dense_weight) +
+        sizeof(p_encoder_1_intermediate_dense_weight) +
+        sizeof(p_encoder_1_output_dense_weight) +
+        sizeof(p_mlm_transform_dense_weight) +
+        sizeof(p_embeddings_word_embeddings_weight);
+}
 size_t tensor_bytes(void) {
     return sizeof(p_embeddings_word_embeddings_weight) +
-        sizeof(p_position) +
-        sizeof(p_type) +
+        sizeof(p_embeddings_position_embeddings_weight) +
+        sizeof(p_embeddings_token_type_embeddings_weight) +
         sizeof(p_embeddings_LayerNorm_weight) +
         sizeof(p_embeddings_LayerNorm_bias) +
         sizeof(p_encoder_0_attention_self_query_weight) +
@@ -88,7 +104,7 @@ static int forward_one(const input_t *x, float *y)
 {
     for (int i = 0; i < STEPS; ++i) {
         if (x[i] < 0 || x[i] >= VOCAB) return 1;
-        for (int j = 0; j < DIM; ++j) hidden[i*DIM+j] = p_embeddings_word_embeddings_weight[x[i]*DIM+j] + p_position[i*DIM+j] + p_type[j];
+        for (int j = 0; j < DIM; ++j) hidden[i*DIM+j] = p_embeddings_word_embeddings_weight[x[i]*DIM+j] + p_embeddings_position_embeddings_weight[i*DIM+j] + p_embeddings_token_type_embeddings_weight[j];
     }
     norm(hidden, hidden, p_embeddings_LayerNorm_weight, p_embeddings_LayerNorm_bias, 0x1.19799812dea11p-40f);
     linear_fp(&p_encoder_0_attention_self_query, hidden, q, STEPS);

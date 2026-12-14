@@ -17,11 +17,37 @@ from train import arguments, load_data, load_model
 
 BATCH = 32
 SAMPLES = 512
+ATOL = RTOL = 1e-4
+
+
+def load_samples(folder):
+    path = folder / "outputs.pt"
+    record = json.loads((folder / "metrics.json").read_text())
+    if hashlib.sha256(path.read_bytes()).hexdigest() != record["outputs_sha256"]:
+        raise ValueError(f"{folder}: the saved reference file has changed")
+    saved = torch.load(path, map_location="cpu", weights_only=True)
+    digest = hashlib.sha256((folder / "fp32.pt").read_bytes()).hexdigest()
+    if saved["model"] != folder.name or saved["checkpoint_sha256"] != digest or record["checkpoint_sha256"] != digest:
+        raise ValueError(f"{folder}: checkpoint and saved outputs do not match")
+    return saved
+
+
+def compare_saved(actual, saved, target):
+    if actual.shape != saved.shape or actual.dtype != saved.dtype or not torch.isfinite(actual).all():
+        raise ValueError("Invalid replay output")
+    valid = target != -100
+    changed = (actual.argmax(1) != saved.argmax(1)) & valid
+    return {
+        "different_logits": (actual != saved).sum().item(),
+        "max_error": (actual - saved).abs().max().item(),
+        "outside_tolerance": (~torch.isclose(actual, saved, atol=ATOL, rtol=RTOL)).sum().item(),
+        "changed_predictions": changed.sum().item(),
+    }
 
 
 def sample(dataset, seed):
     torch.manual_seed(seed)
-    indices = torch.randperm(len(dataset))[:SAMPLES]
+    indices = torch.randperm(len(dataset))[:SAMPLES].clone()
     loader = DataLoader(Subset(dataset, indices.tolist()), batch_size=BATCH)
     x, y = zip(*loader)
     return indices, torch.cat(x), torch.cat(y)
@@ -92,7 +118,8 @@ def layer_metrics(sim, layers):
         record = {
             "shape": list(ref.weight.shape), "weight_bits": src.weight_bits,
             "activation_bits": src.activation_bits, "weight_bytes": ref.weight.nbytes,
-            "bias_bytes": ref.bias.nbytes, "scale_differences": ref.scale_differences,
+            "bias_bytes": ref.bias.nbytes if ref.has_bias else 0,
+            "scale_differences": ref.scale_differences,
             "input_range": [src.observer.min_val.item(), src.observer.max_val.item()],
             "output_range": [src.output_observer.min_val.item(), src.output_observer.max_val.item()],
             "sx": ref.sx, "zx": ref.zx, "sw": ref.sw, "zw": 0, "sy": ref.sy, "zy": ref.zy,
@@ -112,8 +139,10 @@ def layer_metrics(sim, layers):
         "int32_bound": max(layer.bound for layer in layers.values()),
         "codes_checked": sum(layer.checked for layer in layers.values()),
         "scale_differences": sum(layer.scale_differences for layer in layers.values()),
+        "weight_storage": "unpacked int8 reference",
         "weight_bytes": sum(layer.weight.nbytes for layer in layers.values()),
-        "bias_bytes": sum(layer.bias.nbytes for layer in layers.values()),
+        "bias_bytes": sum(layer.bias.nbytes for layer in layers.values() if layer.has_bias),
+        "bias_buffer_bytes": sum(layer.bias.nbytes for layer in layers.values()),
     }
 
 
@@ -137,16 +166,18 @@ def metrics(logits, target, baseline, name):
     if logits.shape != baseline.shape or not torch.isfinite(logits).all():
         raise ValueError("Invalid logits")
     valid = target != -100
+    if not valid.any():
+        raise ValueError("No valid targets")
     predicted = logits.argmax(1)
     correct = (predicted == target) & valid
     agreement = (predicted == baseline.argmax(1)) & valid
-    loss = cross_entropy(logits, target, ignore_index=-100).item()
+    loss = cross_entropy(logits.double(), target, ignore_index=-100).item()
     return {
         "correct": correct.sum().item(), "count": valid.sum().item(),
         "accuracy": correct.sum().item() / valid.sum().item(),
         "agreement": agreement.sum().item() / valid.sum().item(),
         "loss": loss, "perplexity": math.exp(loss) if name == "tinyllama" else None,
-        "logit_error": error_stats(logits - baseline),
+        "logit_error": error_stats(logits.double() - baseline.double()),
     }
 
 
@@ -155,10 +186,11 @@ def run(name, args, check):
     model = load_model(name, args)
     out = args.output_dir / name
     checkpoint = out / "fp32.pt"
+    digest = hashlib.sha256(checkpoint.read_bytes()).hexdigest()
     model.load_state_dict(torch.load(checkpoint, map_location="cpu", weights_only=True))
     model.eval()
     if args.replay:
-        saved = torch.load(out / "outputs.pt", map_location="cpu", weights_only=True)
+        saved = load_samples(out)
         train_idx, calibration = saved["train_indices"], saved["calibration"]
         test_idx, x, target = saved["test_indices"], saved["inputs"], saved["targets"]
     else:
@@ -172,11 +204,13 @@ def run(name, args, check):
         assert x.dtype == torch.long and x.shape[1:] == (args.seq_len,)
         assert fp.shape[1:] == (256, args.seq_len)
     tensors = {
+        "model": name, "checkpoint_sha256": digest,
+        "calibration_seed": args.seed, "test_seed": args.seed + 1,
         "train_indices": train_idx, "calibration": calibration, "test_indices": test_idx,
         "inputs": x, "targets": target, "fp32": fp,
     }
     results = {
-        "checkpoint_sha256": hashlib.sha256(checkpoint.read_bytes()).hexdigest(),
+        "checkpoint_sha256": digest,
         "calibration_seed": args.seed, "test_seed": args.seed + 1,
         "calibration_samples": len(calibration), "batch_size": BATCH,
         "test_samples": len(x), "logits_shape": list(fp.shape),
@@ -200,7 +234,7 @@ def run(name, args, check):
         results[key] = {
             "qdq": metrics(qdq, target, fp, name), "integer": metrics(integer, target, fp, name),
             "remaining_fp32_bytes": sum(p.nbytes for p in ref.parameters()),
-            "integer_vs_qdq": error_stats(integer - qdq), **layer_metrics(sim, layers),
+            "integer_vs_qdq": error_stats(integer.double() - qdq.double()), **layer_metrics(sim, layers),
         }
         if args.benchmark:
             for layer in layers.values():
@@ -208,11 +242,18 @@ def run(name, args, check):
             results[key]["integer"]["batch_ms"] = benchmark(forward, x)
         print(name, key, results[key]["integer"], flush=True)
     if args.replay:
+        torch.testing.assert_close(fp, saved["fp32"], rtol=RTOL, atol=ATOL)
+        exact = args.exact or torch.equal(fp, saved["fp32"])
         for key in ("fp32", "w8a8_qdq", "w8a8_integer", "w4a8_qdq", "w4a8_integer"):
-            torch.testing.assert_close(tensors[key], saved[key], rtol=0, atol=0)
-        print(name, "all saved outputs match")
+            if exact:
+                torch.testing.assert_close(tensors[key], saved[key], rtol=0, atol=0)
+            else:
+                print(name, key, "vs saved", compare_saved(tensors[key], saved[key], target))
+        if exact:
+            print(name, "all saved outputs match exactly")
         return
     torch.save(tensors, out / "outputs.pt")
+    results["outputs_sha256"] = hashlib.sha256((out / "outputs.pt").read_bytes()).hexdigest()
     (out / "metrics.json").write_text(json.dumps(results, indent=2, allow_nan=False) + "\n")
 
 

@@ -26,10 +26,14 @@ def build_checker():
     lib.linear.restype = lib.conv2d.restype = None
     lib.scale_output.argtypes = [ct.c_int] * 4
     lib.scale_output.restype = ct.c_uint8
+    lib.quantize.argtypes = [ct.c_void_p, ct.c_void_p, ct.c_size_t, ct.c_float, ct.c_int]
+    lib.quantize.restype = None
+    lib.relu_pool.argtypes = [ct.c_void_p, ct.c_void_p] + [ct.c_int] * 9
+    lib.relu_pool.restype = None
     return lib
 
 
-def compare(lib, layer, qx, qy):
+def compare(lib, layer, qx, qy, source=None):
     x = qx.contiguous()
     out = torch.empty(qy.shape, dtype=torch.uint8)
     w = layer.weight.contiguous()

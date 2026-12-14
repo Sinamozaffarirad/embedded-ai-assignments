@@ -1,7 +1,7 @@
 {
   "model": "BertStyleMLM",
   "mode": "fp32",
-  "checkpoint_sha256": "2e8207799848f0c7a8435e5c7612539c7829561d7e586014cbf2c908d1d92f0b",
+  "checkpoint_sha256": "67f87ec212cc361da84aad42628814489616dc503f3a2f16e9eda807d1f24cb4",
   "calibration_samples": 0,
   "batch_size": 32,
   "input_dtype": "int64_t",
@@ -35,7 +35,12 @@
       "weight": "p_encoder_0_attention_self_query_weight",
       "bias": "p_encoder_0_attention_self_query_bias",
       "num_weights": 4096,
-      "weight_bytes": 16384
+      "weight_bytes": 16384,
+      "weight_dtype": "float",
+      "bias_dtype": "float",
+      "bias_bytes": 256,
+      "kernel_input_dtype": "float",
+      "kernel_output_dtype": "float"
     },
     "encoder.0.attention.self.key": {
       "module": "Linear",
@@ -56,7 +61,12 @@
       "weight": "p_encoder_0_attention_self_key_weight",
       "bias": "p_encoder_0_attention_self_key_bias",
       "num_weights": 4096,
-      "weight_bytes": 16384
+      "weight_bytes": 16384,
+      "weight_dtype": "float",
+      "bias_dtype": "float",
+      "bias_bytes": 256,
+      "kernel_input_dtype": "float",
+      "kernel_output_dtype": "float"
     },
     "encoder.0.attention.self.value": {
       "module": "Linear",
@@ -77,7 +87,12 @@
       "weight": "p_encoder_0_attention_self_value_weight",
       "bias": "p_encoder_0_attention_self_value_bias",
       "num_weights": 4096,
-      "weight_bytes": 16384
+      "weight_bytes": 16384,
+      "weight_dtype": "float",
+      "bias_dtype": "float",
+      "bias_bytes": 256,
+      "kernel_input_dtype": "float",
+      "kernel_output_dtype": "float"
     },
     "encoder.0.attention.output.dense": {
       "module": "Linear",
@@ -98,7 +113,12 @@
       "weight": "p_encoder_0_attention_output_dense_weight",
       "bias": "p_encoder_0_attention_output_dense_bias",
       "num_weights": 4096,
-      "weight_bytes": 16384
+      "weight_bytes": 16384,
+      "weight_dtype": "float",
+      "bias_dtype": "float",
+      "bias_bytes": 256,
+      "kernel_input_dtype": "float",
+      "kernel_output_dtype": "float"
     },
     "encoder.0.intermediate.dense": {
       "module": "Linear",
@@ -119,7 +139,12 @@
       "weight": "p_encoder_0_intermediate_dense_weight",
       "bias": "p_encoder_0_intermediate_dense_bias",
       "num_weights": 16384,
-      "weight_bytes": 65536
+      "weight_bytes": 65536,
+      "weight_dtype": "float",
+      "bias_dtype": "float",
+      "bias_bytes": 1024,
+      "kernel_input_dtype": "float",
+      "kernel_output_dtype": "float"
     },
     "encoder.0.output.dense": {
       "module": "Linear",
@@ -140,7 +165,12 @@
       "weight": "p_encoder_0_output_dense_weight",
       "bias": "p_encoder_0_output_dense_bias",
       "num_weights": 16384,
-      "weight_bytes": 65536
+      "weight_bytes": 65536,
+      "weight_dtype": "float",
+      "bias_dtype": "float",
+      "bias_bytes": 256,
+      "kernel_input_dtype": "float",
+      "kernel_output_dtype": "float"
     },
     "encoder.1.attention.self.query": {
       "module": "Linear",
@@ -161,7 +191,12 @@
       "weight": "p_encoder_1_attention_self_query_weight",
       "bias": "p_encoder_1_attention_self_query_bias",
       "num_weights": 4096,
-      "weight_bytes": 16384
+      "weight_bytes": 16384,
+      "weight_dtype": "float",
+      "bias_dtype": "float",
+      "bias_bytes": 256,
+      "kernel_input_dtype": "float",
+      "kernel_output_dtype": "float"
     },
     "encoder.1.attention.self.key": {
       "module": "Linear",
@@ -182,7 +217,12 @@
       "weight": "p_encoder_1_attention_self_key_weight",
       "bias": "p_encoder_1_attention_self_key_bias",
       "num_weights": 4096,
-      "weight_bytes": 16384
+      "weight_bytes": 16384,
+      "weight_dtype": "float",
+      "bias_dtype": "float",
+      "bias_bytes": 256,
+      "kernel_input_dtype": "float",
+      "kernel_output_dtype": "float"
     },
     "encoder.1.attention.self.value": {
       "module": "Linear",
@@ -203,7 +243,12 @@
       "weight": "p_encoder_1_attention_self_value_weight",
       "bias": "p_encoder_1_attention_self_value_bias",
       "num_weights": 4096,
-      "weight_bytes": 16384
+      "weight_bytes": 16384,
+      "weight_dtype": "float",
+      "bias_dtype": "float",
+      "bias_bytes": 256,
+      "kernel_input_dtype": "float",
+      "kernel_output_dtype": "float"
     },
     "encoder.1.attention.output.dense": {
       "module": "Linear",
@@ -224,7 +269,12 @@
       "weight": "p_encoder_1_attention_output_dense_weight",
       "bias": "p_encoder_1_attention_output_dense_bias",
       "num_weights": 4096,
-      "weight_bytes": 16384
+      "weight_bytes": 16384,
+      "weight_dtype": "float",
+      "bias_dtype": "float",
+      "bias_bytes": 256,
+      "kernel_input_dtype": "float",
+      "kernel_output_dtype": "float"
     },
     "encoder.1.intermediate.dense": {
       "module": "Linear",
@@ -245,7 +295,12 @@
       "weight": "p_encoder_1_intermediate_dense_weight",
       "bias": "p_encoder_1_intermediate_dense_bias",
       "num_weights": 16384,
-      "weight_bytes": 65536
+      "weight_bytes": 65536,
+      "weight_dtype": "float",
+      "bias_dtype": "float",
+      "bias_bytes": 1024,
+      "kernel_input_dtype": "float",
+      "kernel_output_dtype": "float"
     },
     "encoder.1.output.dense": {
       "module": "Linear",
@@ -266,7 +321,12 @@
       "weight": "p_encoder_1_output_dense_weight",
       "bias": "p_encoder_1_output_dense_bias",
       "num_weights": 16384,
-      "weight_bytes": 65536
+      "weight_bytes": 65536,
+      "weight_dtype": "float",
+      "bias_dtype": "float",
+      "bias_bytes": 256,
+      "kernel_input_dtype": "float",
+      "kernel_output_dtype": "float"
     },
     "mlm_transform.dense": {
       "module": "Linear",
@@ -287,7 +347,12 @@
       "weight": "p_mlm_transform_dense_weight",
       "bias": "p_mlm_transform_dense_bias",
       "num_weights": 4096,
-      "weight_bytes": 16384
+      "weight_bytes": 16384,
+      "weight_dtype": "float",
+      "bias_dtype": "float",
+      "bias_bytes": 256,
+      "kernel_input_dtype": "float",
+      "kernel_output_dtype": "float"
     },
     "decoder": {
       "module": "Linear",
@@ -308,7 +373,12 @@
       "weight": "p_embeddings_word_embeddings_weight",
       "bias": "p_decoder_bias",
       "num_weights": 16384,
-      "weight_bytes": 65536
+      "weight_bytes": 65536,
+      "weight_dtype": "float",
+      "bias_dtype": "float",
+      "bias_bytes": 1024,
+      "kernel_input_dtype": "float",
+      "kernel_output_dtype": "float"
     }
   },
   "tensors": {
@@ -323,8 +393,8 @@
       "dtype": "float",
       "bytes": 65536
     },
-    "p_position": {
-      "name": "position",
+    "p_embeddings_position_embeddings_weight": {
+      "name": "embeddings.position_embeddings.weight",
       "role": "parameter",
       "shape": [
         12,
@@ -334,8 +404,8 @@
       "dtype": "float",
       "bytes": 3072
     },
-    "p_type": {
-      "name": "type",
+    "p_embeddings_token_type_embeddings_weight": {
+      "name": "embeddings.token_type_embeddings.weight",
       "role": "parameter",
       "shape": [
         2,
@@ -768,8 +838,9 @@
   "tensor_bytes": 487680,
   "target_weight_bytes": 475136,
   "workspace_bytes": 43056,
+  "byte_order": "little",
   "compile": "gcc -std=c11 -O3 -ffp-contract=off main.c model.c kernels.c -o model -lm",
-  "run": "./model inputs.bin outputs.bin 15",
+  "run": "./model inputs.bin measured.bin 15",
   "shared_embedding": {
     "embedding": "p_embeddings_word_embeddings_weight",
     "decoder": "p_embeddings_word_embeddings_weight",
@@ -778,8 +849,10 @@
   "fp32_ops": [
     "embedding",
     "attention",
+    "softmax",
     "residual",
-    "normalization",
-    "GELU"
+    "LayerNorm",
+    "GELU",
+    "Linear"
   ]
 }

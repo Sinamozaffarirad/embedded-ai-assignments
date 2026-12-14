@@ -3,11 +3,48 @@
   "workspace": 45552,
   "tensors": 476160,
   "descriptors": 840,
-  "batch": 32,
-  "batch_ms": 27.0,
-  "executable_bytes": 600130,
-  "repeats": 15,
   "target_weight_bytes": 408576,
+  "batch": 32,
+  "batch_ms": 54.531,
+  "trials_ms": [
+    63.9118,
+    60.634,
+    53.9965,
+    54.531,
+    54.6778,
+    54.2352,
+    54.7181,
+    54.2311,
+    54.1078,
+    54.0853,
+    54.2065,
+    54.2611,
+    54.7916,
+    54.7645,
+    56.4184
+  ],
+  "q1_ms": 54.2188,
+  "q3_ms": 54.77805,
+  "warmup": 3,
+  "executable_bytes": 601204,
+  "weight_offsets": {
+    "blocks.0.attn.q_proj": 453088,
+    "blocks.0.attn.k_proj": 448992,
+    "blocks.0.attn.v_proj": 444896,
+    "blocks.0.attn.out_proj": 428128,
+    "blocks.0.ffn.gate_proj": 384608,
+    "blocks.0.ffn.up_proj": 341088,
+    "blocks.0.ffn.down_proj": 297568,
+    "blocks.1.attn.q_proj": 281184,
+    "blocks.1.attn.k_proj": 277088,
+    "blocks.1.attn.v_proj": 272992,
+    "blocks.1.attn.out_proj": 256224,
+    "blocks.1.ffn.gate_proj": 212704,
+    "blocks.1.ffn.up_proj": 169184,
+    "blocks.1.ffn.down_proj": 125664,
+    "lm_head": 60128
+  },
+  "repeats": 15,
   "parameters": 477000,
   "atol": 0.0001,
   "rtol": 0.0001,
@@ -19,8 +56,8 @@
     "count": 6144,
     "accuracy": 0.4410807291666667,
     "agreement": 1.0,
-    "loss": 1.8659372329711914,
-    "perplexity": 6.461989438314765,
+    "loss": 1.86593722623431,
+    "perplexity": 6.461989394781108,
     "logit_error": {
       "mae": 0.0,
       "max": 0.0
@@ -31,16 +68,17 @@
     "count": 6144,
     "accuracy": 0.4410807291666667,
     "agreement": 1.0,
-    "loss": 1.8659372329711914,
-    "perplexity": 6.461989438314765,
+    "loss": 1.86593720727007,
+    "perplexity": 6.461989272234392,
     "logit_error": {
-      "mae": 1.022621255546835e-06,
-      "max": 2.09808349609375e-05
+      "mae": 1.0193115263709234e-06,
+      "max": 2.002716064453125e-05
     }
   },
   "c_vs_python": {
-    "mae": 1.022621255546835e-06,
-    "max": 2.09808349609375e-05
+    "mae": 1.0193115263709234e-06,
+    "max": 2.002716064453125e-05
   },
-  "output_sha256": "e527f2cfd275b44b3a8bff761839bcdcbc2cccd543b54361e4054261980e45fe"
+  "output_sha256": "7f0e047ddbd579d9f89733e5ec7f5a0e3ce831d14ea356b958b3a2712b41c09e",
+  "prediction_details": []
 }

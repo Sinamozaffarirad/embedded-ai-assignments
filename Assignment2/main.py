@@ -89,6 +89,8 @@ def main():
     model.load_state_dict(torch.load(checkpoint, map_location="cpu", weights_only=True))
     samples = opts.samples or checkpoint.parent / "outputs.pt"
     data = torch.load(samples, map_location="cpu", weights_only=True)
+    if "model" in data and data["model"] != name:
+        parser.error(f"Samples for {data['model']} cannot be used with {name}")
     out = Path(args.output_dir)
     export(model, example, data["inputs"], data.get("calibration"), out,
            "fp32" if opts.export_fp32_c else "packed", checkpoint, opts.num_calibration_batches,

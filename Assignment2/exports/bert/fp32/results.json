@@ -3,11 +3,47 @@
   "workspace": 43056,
   "tensors": 487680,
   "descriptors": 784,
-  "batch": 32,
-  "batch_ms": 31.0,
-  "executable_bytes": 623801,
-  "repeats": 15,
   "target_weight_bytes": 475136,
+  "batch": 32,
+  "batch_ms": 64.8933,
+  "trials_ms": [
+    64.1846,
+    65.8857,
+    64.8933,
+    63.7898,
+    63.9675,
+    65.5094,
+    64.0707,
+    64.9624,
+    73.2156,
+    64.4217,
+    63.8322,
+    64.6652,
+    66.8001,
+    66.5163,
+    67.6202
+  ],
+  "q1_ms": 64.12765,
+  "q3_ms": 66.201,
+  "warmup": 3,
+  "executable_bytes": 625396,
+  "weight_offsets": {
+    "encoder.0.attention.self.query": 468896,
+    "encoder.0.attention.self.key": 452256,
+    "encoder.0.attention.self.value": 435616,
+    "encoder.0.attention.output.dense": 418976,
+    "encoder.0.intermediate.dense": 353184,
+    "encoder.0.output.dense": 286624,
+    "encoder.1.attention.self.query": 269984,
+    "encoder.1.attention.self.key": 253344,
+    "encoder.1.attention.self.value": 236704,
+    "encoder.1.attention.output.dense": 220064,
+    "encoder.1.intermediate.dense": 154272,
+    "encoder.1.output.dense": 87712,
+    "mlm_transform.dense": 71072,
+    "decoder": 488352
+  },
+  "repeats": 15,
   "parameters": 488464,
   "atol": 0.0001,
   "rtol": 0.0001,
@@ -19,7 +55,7 @@
     "count": 922,
     "accuracy": 0.47396963123644253,
     "agreement": 1.0,
-    "loss": 1.803533911705017,
+    "loss": 1.8035342671183403,
     "perplexity": null,
     "logit_error": {
       "mae": 0.0,
@@ -31,16 +67,17 @@
     "count": 922,
     "accuracy": 0.47396963123644253,
     "agreement": 1.0,
-    "loss": 1.8035337924957275,
+    "loss": 1.8035342788707887,
     "perplexity": null,
     "logit_error": {
-      "mae": 1.6989023948384603e-06,
-      "max": 1.71661376953125e-05
+      "mae": 1.692780008610839e-06,
+      "max": 1.52587890625e-05
     }
   },
   "c_vs_python": {
-    "mae": 1.6989023948384603e-06,
-    "max": 1.71661376953125e-05
+    "mae": 1.692780008610839e-06,
+    "max": 1.52587890625e-05
   },
-  "output_sha256": "42dbd25ec4a24577d424abb001dd73219cc3f535671e4c5bfe5fc593f08ea161"
+  "output_sha256": "e4a7e22e1b682e99600c28ab9657123ea38b900e91cae0070ae214afea7cbd3a",
+  "prediction_details": []
 }

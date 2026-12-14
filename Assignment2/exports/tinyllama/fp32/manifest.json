@@ -1,7 +1,7 @@
 {
   "model": "TinyLlama",
   "mode": "fp32",
-  "checkpoint_sha256": "d7e4402b61df34e3377ab6e36035e9ad63ce6cb1efc8315a33c8da9d60670b6e",
+  "checkpoint_sha256": "3f5f2515c64e2ce7218fbf8db413d373e2d5b2b7af8633c2686b4d9460a2b890",
   "calibration_samples": 0,
   "batch_size": 32,
   "input_dtype": "int64_t",
@@ -35,7 +35,12 @@
       "weight": "p_blocks_0_attn_q_proj_weight",
       "bias": "NULL",
       "num_weights": 4096,
-      "weight_bytes": 16384
+      "weight_bytes": 16384,
+      "weight_dtype": "float",
+      "bias_dtype": null,
+      "bias_bytes": 0,
+      "kernel_input_dtype": "float",
+      "kernel_output_dtype": "float"
     },
     "blocks.0.attn.k_proj": {
       "module": "Linear",
@@ -56,7 +61,12 @@
       "weight": "p_blocks_0_attn_k_proj_weight",
       "bias": "NULL",
       "num_weights": 1024,
-      "weight_bytes": 4096
+      "weight_bytes": 4096,
+      "weight_dtype": "float",
+      "bias_dtype": null,
+      "bias_bytes": 0,
+      "kernel_input_dtype": "float",
+      "kernel_output_dtype": "float"
     },
     "blocks.0.attn.v_proj": {
       "module": "Linear",
@@ -77,7 +87,12 @@
       "weight": "p_blocks_0_attn_v_proj_weight",
       "bias": "NULL",
       "num_weights": 1024,
-      "weight_bytes": 4096
+      "weight_bytes": 4096,
+      "weight_dtype": "float",
+      "bias_dtype": null,
+      "bias_bytes": 0,
+      "kernel_input_dtype": "float",
+      "kernel_output_dtype": "float"
     },
     "blocks.0.attn.out_proj": {
       "module": "Linear",
@@ -98,7 +113,12 @@
       "weight": "p_blocks_0_attn_out_proj_weight",
       "bias": "NULL",
       "num_weights": 4096,
-      "weight_bytes": 16384
+      "weight_bytes": 16384,
+      "weight_dtype": "float",
+      "bias_dtype": null,
+      "bias_bytes": 0,
+      "kernel_input_dtype": "float",
+      "kernel_output_dtype": "float"
     },
     "blocks.0.ffn.gate_proj": {
       "module": "Linear",
@@ -119,7 +139,12 @@
       "weight": "p_blocks_0_ffn_gate_proj_weight",
       "bias": "NULL",
       "num_weights": 10880,
-      "weight_bytes": 43520
+      "weight_bytes": 43520,
+      "weight_dtype": "float",
+      "bias_dtype": null,
+      "bias_bytes": 0,
+      "kernel_input_dtype": "float",
+      "kernel_output_dtype": "float"
     },
     "blocks.0.ffn.up_proj": {
       "module": "Linear",
@@ -140,7 +165,12 @@
       "weight": "p_blocks_0_ffn_up_proj_weight",
       "bias": "NULL",
       "num_weights": 10880,
-      "weight_bytes": 43520
+      "weight_bytes": 43520,
+      "weight_dtype": "float",
+      "bias_dtype": null,
+      "bias_bytes": 0,
+      "kernel_input_dtype": "float",
+      "kernel_output_dtype": "float"
     },
     "blocks.0.ffn.down_proj": {
       "module": "Linear",
@@ -161,7 +191,12 @@
       "weight": "p_blocks_0_ffn_down_proj_weight",
       "bias": "NULL",
       "num_weights": 10880,
-      "weight_bytes": 43520
+      "weight_bytes": 43520,
+      "weight_dtype": "float",
+      "bias_dtype": null,
+      "bias_bytes": 0,
+      "kernel_input_dtype": "float",
+      "kernel_output_dtype": "float"
     },
     "blocks.1.attn.q_proj": {
       "module": "Linear",
@@ -182,7 +217,12 @@
       "weight": "p_blocks_1_attn_q_proj_weight",
       "bias": "NULL",
       "num_weights": 4096,
-      "weight_bytes": 16384
+      "weight_bytes": 16384,
+      "weight_dtype": "float",
+      "bias_dtype": null,
+      "bias_bytes": 0,
+      "kernel_input_dtype": "float",
+      "kernel_output_dtype": "float"
     },
     "blocks.1.attn.k_proj": {
       "module": "Linear",
@@ -203,7 +243,12 @@
       "weight": "p_blocks_1_attn_k_proj_weight",
       "bias": "NULL",
       "num_weights": 1024,
-      "weight_bytes": 4096
+      "weight_bytes": 4096,
+      "weight_dtype": "float",
+      "bias_dtype": null,
+      "bias_bytes": 0,
+      "kernel_input_dtype": "float",
+      "kernel_output_dtype": "float"
     },
     "blocks.1.attn.v_proj": {
       "module": "Linear",
@@ -224,7 +269,12 @@
       "weight": "p_blocks_1_attn_v_proj_weight",
       "bias": "NULL",
       "num_weights": 1024,
-      "weight_bytes": 4096
+      "weight_bytes": 4096,
+      "weight_dtype": "float",
+      "bias_dtype": null,
+      "bias_bytes": 0,
+      "kernel_input_dtype": "float",
+      "kernel_output_dtype": "float"
     },
     "blocks.1.attn.out_proj": {
       "module": "Linear",
@@ -245,7 +295,12 @@
       "weight": "p_blocks_1_attn_out_proj_weight",
       "bias": "NULL",
       "num_weights": 4096,
-      "weight_bytes": 16384
+      "weight_bytes": 16384,
+      "weight_dtype": "float",
+      "bias_dtype": null,
+      "bias_bytes": 0,
+      "kernel_input_dtype": "float",
+      "kernel_output_dtype": "float"
     },
     "blocks.1.ffn.gate_proj": {
       "module": "Linear",
@@ -266,7 +321,12 @@
       "weight": "p_blocks_1_ffn_gate_proj_weight",
       "bias": "NULL",
       "num_weights": 10880,
-      "weight_bytes": 43520
+      "weight_bytes": 43520,
+      "weight_dtype": "float",
+      "bias_dtype": null,
+      "bias_bytes": 0,
+      "kernel_input_dtype": "float",
+      "kernel_output_dtype": "float"
     },
     "blocks.1.ffn.up_proj": {
       "module": "Linear",
@@ -287,7 +347,12 @@
       "weight": "p_blocks_1_ffn_up_proj_weight",
       "bias": "NULL",
       "num_weights": 10880,
-      "weight_bytes": 43520
+      "weight_bytes": 43520,
+      "weight_dtype": "float",
+      "bias_dtype": null,
+      "bias_bytes": 0,
+      "kernel_input_dtype": "float",
+      "kernel_output_dtype": "float"
     },
     "blocks.1.ffn.down_proj": {
       "module": "Linear",
@@ -308,7 +373,12 @@
       "weight": "p_blocks_1_ffn_down_proj_weight",
       "bias": "NULL",
       "num_weights": 10880,
-      "weight_bytes": 43520
+      "weight_bytes": 43520,
+      "weight_dtype": "float",
+      "bias_dtype": null,
+      "bias_bytes": 0,
+      "kernel_input_dtype": "float",
+      "kernel_output_dtype": "float"
     },
     "lm_head": {
       "module": "Linear",
@@ -329,7 +399,12 @@
       "weight": "p_lm_head_weight",
       "bias": "NULL",
       "num_weights": 16384,
-      "weight_bytes": 65536
+      "weight_bytes": 65536,
+      "weight_dtype": "float",
+      "bias_dtype": null,
+      "bias_bytes": 0,
+      "kernel_input_dtype": "float",
+      "kernel_output_dtype": "float"
     }
   },
   "tensors": {
@@ -387,8 +462,8 @@
       "dtype": "float",
       "bytes": 4096
     },
-    "p_blocks_0_attn_cos": {
-      "name": "blocks.0.attn.cos",
+    "p_blocks_0_attn_rope_cos": {
+      "name": "blocks.0.attn.rope.cos",
       "role": "rope",
       "shape": [
         12,
@@ -398,8 +473,8 @@
       "dtype": "float",
       "bytes": 192
     },
-    "p_blocks_0_attn_sin": {
-      "name": "blocks.0.attn.sin",
+    "p_blocks_0_attn_rope_sin": {
+      "name": "blocks.0.attn.rope.sin",
       "role": "rope",
       "shape": [
         12,
@@ -506,8 +581,8 @@
       "dtype": "float",
       "bytes": 4096
     },
-    "p_blocks_1_attn_cos": {
-      "name": "blocks.1.attn.cos",
+    "p_blocks_1_attn_rope_cos": {
+      "name": "blocks.1.attn.rope.cos",
       "role": "rope",
       "shape": [
         12,
@@ -517,8 +592,8 @@
       "dtype": "float",
       "bytes": 192
     },
-    "p_blocks_1_attn_sin": {
-      "name": "blocks.1.attn.sin",
+    "p_blocks_1_attn_rope_sin": {
+      "name": "blocks.1.attn.rope.sin",
       "role": "rope",
       "shape": [
         12,
@@ -624,13 +699,18 @@
   "tensor_bytes": 476160,
   "target_weight_bytes": 408576,
   "workspace_bytes": 45552,
+  "byte_order": "little",
   "compile": "gcc -std=c11 -O3 -ffp-contract=off main.c model.c kernels.c -o model -lm",
-  "run": "./model inputs.bin outputs.bin 15",
+  "run": "./model inputs.bin measured.bin 15",
   "fp32_ops": [
     "embedding",
     "attention",
+    "softmax",
     "residual",
-    "normalization",
-    "RoPE and SiLU"
+    "RMSNorm",
+    "RoPE",
+    "SiLU",
+    "gating",
+    "Linear"
   ]
 }

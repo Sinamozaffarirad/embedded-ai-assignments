@@ -72,16 +72,17 @@ void conv2d(const Layer *l, const Conv *s, const void *x, void *y, int batch)
     int oh = (s->h + 2*s->ph - s->dh*(s->kh-1) - 1)/s->sh + 1;
     int ow = (s->w + 2*s->pw - s->dw*(s->kw-1) - 1)/s->sw + 1;
     int channels = s->c / s->groups;
-    const int32_t *bias = l->bias;
-    const float *fb = l->bias, *fw = l->weight;
+    const int32_t *bias = l->bits == 32 ? NULL : l->bias;
+    const float *fb = l->bits == 32 ? l->bias : NULL;
+    const float *fw = l->bits == 32 ? l->weight : NULL;
     size_t dst = 0;
     for (int b = 0; b < batch; ++b)
     for (int j = 0; j < l->out; ++j) {
         int start = j / (l->out / s->groups) * channels;
         for (int r = 0; r < oh; ++r)
         for (int t = 0; t < ow; ++t) {
-            int32_t acc = l->bits != 32 && bias ? bias[j] : 0;
-            float f = l->bits == 32 && fb ? fb[j] : 0;
+            int32_t acc = bias ? bias[j] : 0;
+            float f = fb ? fb[j] : 0;
             for (int c = 0; c < channels; ++c)
             for (int u = 0; u < s->kh; ++u) {
                 int yy = r*s->sh + u*s->dh - s->ph;

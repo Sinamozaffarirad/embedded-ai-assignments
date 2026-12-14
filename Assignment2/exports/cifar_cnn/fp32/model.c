@@ -5,6 +5,12 @@
 FILE *trace_file;
 static float a[8192];
 static float b[32768];
+size_t target_weight_bytes(void) {
+    return sizeof(p_conv1_weight) +
+        sizeof(p_conv2_weight) +
+        sizeof(p_fc1_weight) +
+        sizeof(p_fc2_weight);
+}
 size_t tensor_bytes(void) {
     return sizeof(p_conv1_weight) +
         sizeof(p_conv1_bias) +

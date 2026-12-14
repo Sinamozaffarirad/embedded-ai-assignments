@@ -22,6 +22,12 @@ class PackingTests(unittest.TestCase):
         for size in (0, 1, 2, 3, 17, 127, 128, 4097):
             self.roundtrip(torch.randint(-8, 8, (size,), generator=generator))
 
+    def test_every_pair(self):
+        raw = bytes(range(256))
+        signed = [((k+8) % 16)-8 for b in raw for k in (b % 16, b // 16)]
+        self.assertEqual(unpack_int4(raw, 512).tolist(), signed)
+        self.assertEqual(pack_int4(torch.tensor(signed)), raw)
+
     def test_no_row_padding(self):
         w = torch.tensor([[-8, 0, 1], [-1, 7, -2]])
         self.assertEqual(self.roundtrip(w), bytes.fromhex("08 f1 e7"))
@@ -29,6 +35,10 @@ class PackingTests(unittest.TestCase):
         self.roundtrip(w.T)
 
     def test_invalid(self):
+        with self.assertRaises(TypeError):
+            unpack_int4([0], 2)
+        with self.assertRaises(ValueError):
+            pack_int4(torch.tensor([2**64-1], dtype=torch.uint64))
         for v in (-9, 8, 256, 1.5, float("nan")):
             with self.assertRaises(ValueError):
                 pack_int4(torch.tensor([v]))

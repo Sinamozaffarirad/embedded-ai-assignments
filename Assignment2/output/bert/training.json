@@ -7,8 +7,11 @@
   "lr": 0.001,
   "seq_len": 12,
   "training_loss": [
-    2.736769914627075
+    2.7367707259248593
   ],
   "device": "cuda",
-  "torch": "2.11.0+cu128"
+  "torch": "2.11.0+cu128",
+  "deterministic": true,
+  "cuda": "12.8",
+  "hardware": "NVIDIA GeForce RTX 3060 Laptop GPU"
 }

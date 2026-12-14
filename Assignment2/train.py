@@ -1,5 +1,6 @@
 import argparse
 import json
+import os
 import sys
 from importlib import import_module
 from pathlib import Path
@@ -34,8 +35,11 @@ def arguments(reference=False):
     parser.add_argument("--seq-len", type=int, default=12)
     if reference:
         parser.add_argument("--replay", action="store_true")
+        parser.add_argument("--exact", action="store_true")
         parser.add_argument("--benchmark", action="store_true")
     args = parser.parse_args()
+    if reference and args.exact and not args.replay:
+        parser.error("--exact requires --replay")
     use_framework(args.framework_dir)
     return args
 
@@ -55,6 +59,11 @@ def load_data(name, args):
     )
 
 
+def batch_loss(logits, target):
+    scores = logits.movedim(1, -1).reshape(-1, logits.shape[1])
+    return cross_entropy(scores, target.reshape(-1), ignore_index=-100)
+
+
 def train_model(name, args, device):
     model = load_model(name, args)
     train, _ = load_data(name, args)
@@ -63,21 +72,24 @@ def train_model(name, args, device):
     if name == "cifar_cnn":
         images, labels = zip(*train)
         cache = TensorDataset(torch.cat(images), torch.cat(labels))
+        del images, labels
         train = DataLoader(cache, batch_size=train.batch_size, shuffle=True)
     optimizer = torch.optim.Adam(model.parameters(), lr=0.001)
     history = []
     for epoch in range(epochs):
-        total = torch.zeros((), device=device)
+        total = torch.zeros((), dtype=torch.float64, device=device)
         count = torch.zeros((), dtype=torch.long, device=device)
         for x, target in train:
             target = target.to(device)
             optimizer.zero_grad(set_to_none=True)
-            loss = cross_entropy(model(x.to(device)), target, ignore_index=-100)
+            loss = batch_loss(model(x.to(device)), target)
             loss.backward()
             optimizer.step()
             valid = (target != -100).sum()
-            total += loss.detach() * valid
+            total += loss.detach().double() * valid
             count += valid
+        if not count.item() or not torch.isfinite(total):
+            raise ValueError(f"Invalid training loss for {name} at epoch {epoch + 1}")
         history.append((total / count).item())
         print(name, epoch + 1, history[-1], flush=True)
 
@@ -89,14 +101,21 @@ def train_model(name, args, device):
         "samples": len(train.dataset), "optimizer": "Adam", "lr": 0.001,
         "seq_len": None if name == "cifar_cnn" else args.seq_len,
         "training_loss": history, "device": str(device), "torch": torch.__version__,
+        "deterministic": torch.are_deterministic_algorithms_enabled(),
+        "cuda": torch.version.cuda if device.type == "cuda" else None,
+        "hardware": torch.cuda.get_device_name(device) if device.type == "cuda" else "CPU",
     }
     (out / "training.json").write_text(json.dumps(record, indent=2) + "\n")
 
 
 if __name__ == "__main__":
+    os.environ["CUBLAS_WORKSPACE_CONFIG"] = ":4096:8"
+    torch.use_deterministic_algorithms(True)
+    torch.backends.cudnn.benchmark = False
+    torch.backends.cuda.matmul.allow_tf32 = False
+    torch.backends.cudnn.allow_tf32 = False
     args = arguments()
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-    torch.backends.cudnn.allow_tf32 = False
     torch.set_num_threads(4)
     for name in args.models:
         train_model(name, args, device)
