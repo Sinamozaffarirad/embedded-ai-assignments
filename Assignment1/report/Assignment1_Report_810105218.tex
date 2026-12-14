@@ -101,7 +101,7 @@
 
 ۶۰٬۰۰۰ تصویر برای آموزش و ۱۰٬۰۰۰ تصویر برای آزمون استفاده شد. \lr{data loader} فریم‌ورک با اعمال \code{ToTensor()} و سپس \code{Normalize((0.5,), (0.5,))} شدت پیکسل‌ها را به بازه‌ی \lr{$[-1,1]$} نگاشت می‌کند. در دستور اجرای پایه، ۵ \lr{epoch} و \lr{CUDA} را مشخص کردم و بقیه‌ی تنظیمات آموزش را روی مقدار پیش‌فرض فریم‌ورک گذاشتم. این تنظیمات شامل بهینه‌ساز \lr{Adam} با نرخ یادگیری \lr{0.001} و اندازه‌ی دسته‌ی ۶۴ برای آموزش و ۱٬۰۰۰ برای آزمون بودند. با گزینه‌ی \code{--classification true}، فریم‌ورک تابع هزینه‌ی \lr{CrossEntropyLoss} و معیار دقت را به‌کار برد.
 
-دقت آزمون مدل پایه \pct{97.31} بود. به عبارت دیگر ۹٬۷۳۱ تصویر از ۱۰٬۰۰۰ تصویر درست دسته‌بندی شدند. پس از بارگذاری دوباره‌ی وزن‌های ذخیره‌شده، همین دقت به دست آمد. فایل‌های \lr{PT} و \lr{ONNX}\termnote{\lr{Open Neural Network Exchange}.} این اجرا در پوشه‌ی \code{eaiot\_mlp\_baseline} ذخیره شدند و اندازه‌ی آن‌ها در جدول \ref{tab:mlp-base} آمده است.
+دقت آزمون مدل پایه \pct{97.31} بود. به عبارت دیگر ۹٬۷۳۱ تصویر از ۱۰٬۰۰۰ تصویر درست دسته‌بندی شدند. پس از بارگذاری دوباره‌ی وزن‌های ذخیره‌شده، همین دقت به دست آمد. فایل‌های \lr{PT} و \lr{ONNX}\termnote{\lr{Open Neural Network Exchange}.} این اجرا در پوشه‌ی \code{output/eaiot\_mlp\_baseline/} ذخیره شدند و اندازه‌ی آن‌ها در جدول \ref{tab:mlp-base} آمده است.
 
 \noindent\begin{minipage}{\linewidth}
 \begin{center}
@@ -125,7 +125,7 @@
 
 \textbf{پس از آموزش.} وزن‌های ذخیره‌شده‌ی مدل پایه را بارگذاری کردم، در هر لایه‌ی خطی \pct{20} از وزن‌ها را هرس کردم و بلافاصله دقت آزمون را سنجیدم. با مقایسه‌ی مدل هرس‌شده و مدل پایه دیدم که وزن‌های هرس‌نشده و همه‌ی \lr{bias}ها تغییری نکرده‌اند.
 
-\textbf{حین آموزش.} یک اجرای تازه با ۵ \lr{epoch} انجام دادم و \lr{mask} را در پایان \lr{epoch}های ۲ و ۴ اعمال کردم تا پس از مرحله‌ی دوم هرس، یک \lr{epoch} برای سازگار شدن وزن‌های باقی‌مانده وجود داشته باشد. فریم‌ورک در هر مرحله حدود \pct{10.56} از وزن‌های باقی‌مانده را صفر کرد تا پس از دو مرحله به هرس هدفِ \pct{20} برسد، زیرا \lr{$1-\sqrt{0.8}\approx0.1056$} است. جدول \ref{tab:mlp-20} نتیجه‌ی هر دو اجرا را نشان می‌دهد.
+\textbf{حین آموزش.} یک اجرای تازه با ۵ \lr{epoch} انجام دادم و \lr{mask} را در پایان \lr{epoch}های ۲ و ۴ اعمال کردم تا پس از مرحله‌ی دوم هرس، یک \lr{epoch} برای سازگار شدن وزن‌های باقی‌مانده وجود داشته باشد. فریم‌ورک در هر مرحله همان نسبت \lr{$r$} را از وزن‌هایی که هنوز صفر نشده بودند هرس کرد. پس از مرحله‌ی اول، سهم \lr{$1-r$} از وزن‌های اولیه باقی می‌ماند. مرحله‌ی دوم روی همین وزن‌ها اجرا می‌شود، پس سهم نهایی \lr{$(1-r)^2$} است. برای هرس کل \pct{20} باید \pct{80} از وزن‌ها باقی بمانند. بنابراین از \lr{$(1-r)^2=0.8$} به \lr{$r=1-\sqrt{0.8}\approx0.1056$} می‌رسیم. یعنی هر مرحله حدود \pct{10.56} از وزن‌های باقی‌مانده را صفر می‌کند. جدول \ref{tab:mlp-20} نتیجه‌ی هر دو اجرا را نشان می‌دهد.
 
 \noindent\begin{minipage}{\linewidth}
 \begin{center}
@@ -143,7 +143,9 @@
 \end{center}
 \end{minipage}\par
 
-از ۲۳۴٬۷۵۲ وزن خطی، در هر دو حالت حدود \pct{20} صفر شد. اختلاف یک وزن ناشی از گرد کردن تعداد وزن‌های حذف‌شده در هر لایه و هر مرحله است. در پوشه‌های \code{after} و \code{during}، فریم‌ورک فایل‌های \code{mnist\_mlp\_pruned.pt} و \code{mnist\_mlp\_pruned.onnx} را ساخت. وزن‌های دو خروجی \lr{ONNX} با وزن‌های ذخیره‌شده در فایل‌های \lr{PT} مطابقت داشت. اندازه‌ی \lr{ONNX} تغییر نکرد، چون ماتریس‌های وزن به‌صورت متراکم ذخیره می‌شوند و خانه‌های صفر هم در فایل فضا می‌گیرند.
+از ۲۳۴٬۷۵۲ وزن خطی، در هر دو حالت حدود \pct{20} صفر شد. اختلاف یک وزن ناشی از گرد کردن تعداد وزن‌های حذف‌شده در هر لایه و هر مرحله است.
+
+فریم‌ورک فایل‌های \code{mnist\_mlp\_pruned.pt} و \code{mnist\_mlp\_pruned.onnx} را برای هر دو اجرا ساخت. فایل‌های هرس پس از آموزش در \code{output/eaiot\_mlp\_pruning\_20/after/} و فایل‌های هرس حین آموزش در \code{output/eaiot\_mlp\_pruning\_20/during/} قرار دارند. وزن‌های دو خروجی \lr{ONNX} با وزن‌های ذخیره‌شده در فایل‌های \lr{PT} مطابقت داشت. اسکریپت \code{run\_mlp\_pruning.py} همین دو اجرای هرس را از طریق فریم‌ورک انجام می‌دهد و دستورها، دقت و شمار وزن‌های صفر را در \code{metrics.json} ثبت می‌کند. اندازه‌ی \lr{ONNX} تغییر نکرد، چون ماتریس‌های وزن به‌صورت متراکم ذخیره می‌شوند و خانه‌های صفر هم در فایل فضا می‌گیرند.
 
 \clearpage
 \reporttopic{\rtltopicnumber{۱}{۳} مقایسه‌ی زوجی با \lr{seed} تصادفی یکسان}
@@ -172,14 +174,18 @@
 \end{center}
 \end{minipage}\par
 
-در این سه مقایسه، بیشترین افت دقت در هرس پس از آموزش \lr{0.10} و در هرس حین آموزش \lr{0.29} واحد درصد بود. بنابراین مقدار \lr{0.2} در هر دو حالت شرط افت حداکثر \lr{0.5} واحد درصد را برآورده کرد. جهت تغییر دقت به \lr{seed} بستگی داشت و افزایش دقت در هر سه اجرا تکرار نشد. پس افزایش دقت در آزمایش اولیه را نمی‌توان نتیجه‌ی هرس دانست. نتایج کامل این آزمایش در فایل زیر ثبت شده‌اند. مسیر نسبت به ریشه‌ی بسته نوشته شده است.
+در این سه مقایسه، بیشترین افت دقت در هرس پس از آموزش \lr{0.10} و در هرس حین آموزش \lr{0.29} واحد درصد بود. بنابراین مقدار \lr{0.2} در هر دو حالت شرط افت حداکثر \lr{0.5} واحد درصد را برآورده کرد. جهت تغییر دقت به \lr{seed} بستگی داشت و افزایش دقت در هر سه اجرا تکرار نشد. پس افزایش دقت در آزمایش اولیه را نمی‌توان نتیجه‌ی هرس دانست. اسکریپت \code{run\_mlp\_paired\_study.py} نتایج هر seed و اثر انگشت ترتیب دسته‌ها را در فایل زیر ثبت می‌کند تا یکسان بودن ترتیب داده‌ها قابل بررسی باشد. مسیر نسبت به پوشه‌ی استخراج‌شده از \lr{ZIP} نوشته شده است.
 \par\nobreak\noindent{\footnotesize\code{output/eaiot\_mlp\_pruning\_20/paired\_metrics.json}}\par
+
+یکی از توضیح‌های ممکن برای بهبودهای کوچک \lr{MLP} این است که بعضی از اتصال‌ها اطلاعاتی تکراری یا کم‌اثر داشته‌اند. اگر وزن‌های دیگر بتوانند همان اطلاعات را حفظ کنند، صفر کردن بخشی از وزن‌ها می‌تواند وابستگی مدل به الگوهای خاص داده‌ی آموزش را کم کند. \lr{Han} و همکاران پس از هرس و آموزش دوباره‌ی شبکه‌های تصویری، در برخی اجراها افزایش جزئی دقت دیدند و کاهش بیش‌برازش را به‌عنوان توضیح احتمالی مطرح کردند.\termnote{\href{https://proceedings.neurips.cc/paper_files/paper/2015/hash/ae0eb3eed39d2bcef4622b2499a05fe6-Abstract.html}{\lr{Han et al., Learning Both Weights and Connections for Efficient Neural Networks, NeurIPS 2015}}.} در این تمرین، میانگین بهبود در سه مقایسه فقط \lr{0.033} واحد درصد پس از آموزش و \lr{0.013} واحد درصد حین آموزش بود.
 
 \reporttopic{\rtltopicnumber{۱}{۴} انتخاب بیشترین نرخ هرس در اعتبارسنجی}
 
 برای انتخاب نرخ هرس، با \lr{seed} برابر ۴۲، ۵٬۰۰۰ تصویر را از مجموعه‌ی آموزش \lr{MNIST} برای اعتبارسنجی کنار گذاشتم. مدل پایه و همه‌ی مدل‌های هرس حین آموزش با ۵۵٬۰۰۰ تصویر باقی‌مانده، وزن اولیه‌ی یکسان و ترتیب \lr{batch}های یکسان در پنج \lr{epoch} آموزش دیدند. اسکریپت مقایسه‌ی زوجی و اسکریپت جست‌وجوی نرخ، هر دو پیش‌پردازش و اندازه‌ی دسته‌ی آموزش را از \lr{data loader} آماده‌ی \lr{MNIST} گرفتند. برای حفظ تنظیمات اجرای پایه، هر دو اسکریپت از \lr{Adam} با نرخ یادگیری \lr{0.001} و تابع هزینه‌ی \lr{CrossEntropyLoss} استفاده کردند. در روش پس از آموزش، هر نرخ را روی یک کپی از همان مدل پایه اعمال کردم. انتخاب نرخ فقط با دقت اعتبارسنجی انجام شد و در پایان، مدل پایه و مدل منتخب هر روش را روی ۱۰٬۰۰۰ تصویر آزمون سنجیدم.
 
 {\interlinepenalty=10000 برای هر روش، ابتدا نرخ‌های هرس \pct{20}، \pct{30} و به همین ترتیب تا \pct{90} را آزمودم. دقت مدل پایه روی داده‌ی اعتبارسنجی \pct{96.24} بود. هر نرخ زمانی پذیرفته می‌شد که افت دقت از \lr{0.5} واحد درصد بیشتر نباشد، یعنی دقت دست‌کم \pct{95.74} باشد.\par}
+
+در جست‌وجوی نرخ هرس حین آموزش، چند مدل روی اعتبارسنجی از مدل پایه بهتر بودند. بیشترین افزایش در نرخ \pct{80} دیده شد که دقت را از \pct{96.24} به \pct{97.72} رساند. این نرخ فقط روی مجموعه‌ی اعتبارسنجی سنجیده شد. \lr{Jin} و همکاران نشان دادند که اثر هرس به میزان تنکی و روند آموزش وابسته است. در آزمایش‌های آن‌ها، در بعضی شرایط مدل پس از هرس بهتر آموزش دید و در شرایط دیگر، هرس حساسیت مدل به نمونه‌های نویزی را کاهش داد.\termnote{\href{https://proceedings.neurips.cc/paper_files/paper/2022/file/f7ede9414083fceab9e63d9100a80b36-Paper-Conference.pdf}{\lr{Jin et al., Pruning’s Effect on Generalization Through the Lens of Training and Regularization, NeurIPS 2022}}.}
 
 {\interlinepenalty=10000 نرخ \pct{99} را نیز آزمودم تا عملکرد مدل را وقتی حدود همه‌ی وزن‌های هر لایه‌ی خطی صفر می‌شوند بسنجم. در این نرخ، دقت اعتبارسنجی پس از هرسِ مدل آموزش‌دیده \pct{17.36} و با هرس حین آموزش \pct{70.68} بود. هر دو دقت کمتر از حد پذیرش بودند.\par}
 
@@ -207,7 +213,7 @@
 
 \reporttopic{\rtltopicnumber{۱}{۵} مقایسه‌ی مدل هرس‌شده و خروجی‌های \lr{quantization}}
 
-مدل هرس حین آموزش با نرخ \pct{95} را به \code{pruned\_fp32.onnx} تبدیل کردم و نسخه‌های \lr{dynamic} و \lr{static} را از همین فایل ساختم. در \lr{dynamic quantization}، مقیاس و نقطه‌ی صفر فعال‌سازی‌ها هنگام \lr{inference} محاسبه می‌شوند. در \lr{static quantization}، برای برآورد این پارامترها، \lr{calibration} با ۲۰ تصویر از هر کلاس، در مجموع ۲۰۰ تصویر از بخش آموزش، انجام شد. دقت هر سه فایل روی همان ۱۰٬۰۰۰ تصویر آزمون و با \lr{CPUExecutionProvider} در \lr{ONNX Runtime} اندازه‌گیری شد. نتایج در جدول \ref{tab:mlp-onnx} آمده‌اند.
+مدلی را که حین آموزش با نرخ \pct{95} هرس شده بود، در فایل \code{pruned\_fp32.onnx} ذخیره کردم. هر دو نسخه‌ی \lr{dynamic} و \lr{static} از همین فایل ساخته شدند. در روش \lr{dynamic}، مقیاس و نقطه‌ی صفر فعال‌سازی‌ها هنگام اجرا محاسبه می‌شوند. در روش \lr{static}، این دو مقدار را پیش از اجرا با \lr{calibration} برآورد کردم. برای این کار از هر کلاس ۲۰ تصویر آموزشی برداشتم که در مجموع ۲۰۰ تصویر شد. هر سه فایل را روی همان ۱۰٬۰۰۰ تصویر آزمون با \lr{ONNX Runtime} و \lr{CPUExecutionProvider} ارزیابی کردم. اسکریپت \code{run\_mlp\_compression.py} جست‌وجوی نرخ هرس، انتخاب مدل روی اعتبارسنجی و مقایسه‌ی فایل‌های \lr{ONNX} را انجام می‌دهد. فایل‌های این مقایسه در \code{output/eaiot\_mlp\_compression\_results/} قرار دارند. جدول \ref{tab:mlp-onnx} نتایج را نشان می‌دهد.
 
 \noindent\begin{minipage}{\linewidth}
 \begin{center}
@@ -264,11 +270,13 @@
 
 \reporttopic{\rtltopicnumber{۲}{۲} تبدیل به \lr{C} و اجرای ورودی نمونه}
 
-برای تبدیل هر دو فایل \lr{ONNX} هرس‌شده به \lr{C}، \code{onnx2c} را از پوشه‌ی \code{onnx2c/build} با گزینه‌ی \code{--quant-c false} اجرا کردم. خروجی‌ها \code{mnist\_cnn\_pruned.c} و \code{mnist\_cnn\_pruned\_quant.c} بودند. در پوشه‌ی هر نسخه، فایل اجرایی \code{mnist\_cnn.exe} و خروجی آن در \code{c\_output.txt} ذخیره شد. فریم‌ورک اولین تصویر آزمون را با نوع \lr{float32} و شکل \lr{$1\times1\times28\times28$} در ورودی مشترک \code{mnist\_input.bin} قرار داد.
+هر دو فایل \lr{ONNX} هرس‌شده را با \code{onnx2c} و گزینه‌ی \code{--quant-c false} تبدیل کردم. مسیر مبدل در نصب مجاور فریم‌ورک \code{../EAIoT-Frontend/onnx2c/build/} بود. خروجی‌ها \code{mnist\_cnn\_pruned.c} و \code{mnist\_cnn\_pruned\_quant.c} بودند و نتیجه‌ی اجرای هرکدام در \code{c\_output.txt} ذخیره شد. ورودی نمونه اولین تصویر آزمون با نوع \lr{float32} و شکل \lr{$1\times1\times28\times28$} بود.
 
 برنامه‌ی \code{main.c} ورودی را می‌خواند، \code{entry} را فراخوانی می‌کند و کلاس پیش‌بینی‌شده را چاپ می‌کند. هر دو نسخه را جداگانه کامپایل و اجرا کردم و هر دو رقم واقعی ۷ را تشخیص دادند. حداکثر اختلاف \lr{logit}های خروجی با فایل \lr{ONNX} متناظر در این نمونه، برای مدل \lr{FP32} حدود \lr{$1.93\times10^{-6}$} و برای مدل \lr{static} حدود \lr{1.19} بود. در پیاده‌سازی \code{onnx2c}، عملگرهای \code{QLinearConv} و \code{QGemm} حاصل جمع صحیح ۳۲ بیتی را مستقیم برای تبدیل به اعشاری نگه می‌دارند. این تفاوت در نحوه‌ی محاسبه می‌تواند علت اختلاف امتیازها باشد.
 
 \netroncomparison{mnist_cnn_netron_comparison.png}{fig:mnist_cnn-netron}{مقایسه‌ی نخستین کانولوشن و مسیر آن تا نخستین \lr{MaxPool} در \lr{MNIST CNN}}{این برش از دو فایل \lr{ONNX} مدل هرس‌شده در \lr{Netron} گرفته شد. در نسخه‌ی \lr{static}، مسیر \code{QuantizeLinear}، \code{QLinearConv} و \code{DequantizeLinear} جای \code{Conv} را گرفته است. \code{Relu} و \code{MaxPool} در هر دو نسخه دیده می‌شوند.}
+
+در \lr{ZIP} یک نسخه از این ورودی در \code{output/eaiot\_mnist\_cnn/fp32/} قرار دارد. هر دو برنامه همان فایل را می‌خوانند. فایل \code{evaluation.json} تعداد پاسخ‌های درست و امتیازهای همین نمونه را برای مقایسه‌ی \lr{C} و \lr{ONNX Runtime} ثبت کرده است.
 
 \clearpage
 \reportmodel{۳. اجرای مدل \lr{Sine LSTM}}
@@ -276,7 +284,7 @@
 
 مدل آماده‌ی \lr{Sine LSTM} با \lr{hidden state} صدتایی، دوازده مقدار پیاپی موج را می‌گیرد و با یک لایه‌ی خطی مقدار سیزدهم را پیش‌بینی می‌کند. خروجی یک عدد اعشاری پیوسته است و برچسب کلاس ندارد. بنابراین معیار این آزمایش \lr{MSE} است که میانگین مربع اختلاف پیش‌بینی‌ها با مقادیر واقعی را اندازه می‌گیرد.
 
-اسکریپت آزمایش کلاس آماده‌ی فریم‌ورک را با طول سری ۲۴٬۰۰۰، پنجره‌ی ۱۲تایی و نویز گاوسی با انحراف معیار \lr{$\sigma=0.05$} فراخواند. تقسیم زمانی به ۱۹٬۱۸۸ پنجره‌ی آموزش و ۴٬۷۸۸ پنجره‌ی آزمون انجامید. پنجره‌هایی که از مرز تقسیم عبور می‌کردند کنار گذاشته شدند. اسکریپت برای حلقه‌ی آماده‌ی آموزش پنج \lr{epoch} روی \lr{CUDA}، \lr{Adam} با نرخ \lr{0.001}، دسته‌های ۶۴تایی و \lr{MSELoss} را تعیین کرد. روند خطا در جدول \ref{tab:sine-history} آمده است.
+با کلاس آماده‌ی فریم‌ورک، یک سری سینوسی با ۲۴٬۰۰۰ مقدار و نویز گاوسی با انحراف معیار \lr{$\sigma=0.05$} ساختم. ورودی مدل پنجره‌ای از ۱۲ مقدار پیاپی بود. سری را به‌ترتیب زمان به بخش آموزش و آزمون تقسیم کردم. پس از حذف پنجره‌هایی که از مرز دو بخش عبور می‌کردند، ۱۹٬۱۸۸ پنجره برای آموزش و ۴٬۷۸۸ پنجره برای آزمون باقی ماند. مدل را در پنج \lr{epoch} روی \lr{CUDA} آموزش دادم. تنظیمات آموزش شامل \lr{Adam} با نرخ \lr{0.001}، دسته‌های ۶۴تایی و تابع هزینه‌ی \lr{MSELoss} بود. جدول \ref{tab:sine-history} روند خطا را نشان می‌دهد.
 
 \noindent\begin{minipage}{\linewidth}
 \begin{center}
@@ -299,7 +307,7 @@
 
 وزن‌های آموزش‌دیده در \code{sine\_lstm.pt} ذخیره شدند. برای خروجی \lr{ONNX} از تبدیل سلول \lr{LSTM} به عملگرهای خطی و توابع فعال‌سازی در فریم‌ورک استفاده کردم. نسخه‌ی \lr{FP32} با نام \code{sine\_lstm.onnx}، حجم ۲۱۲٬۵۰۲ بایت و \lr{MSE} آزمون \lr{0.002806} داشت. برای \lr{static quantization} از ۲۰۰ پنجره با فاصله‌های تقریبا یکسان در طول بخش آموزش برای \lr{calibration} استفاده کردم. حجم فایل \code{sine\_lstm\_static.onnx} به ۱۱۶٬۶۳۴ بایت رسید و \lr{MSE} آزمون به \lr{0.058520} افزایش یافت.
 
-هر دو فایل \lr{ONNX} با همان ۴٬۷۸۸ پنجره‌ی آزمون ارزیابی شدند. با \code{onnx2c} فایل \code{sine\_lstm\_static.c} را از مدل \lr{INT8} ساختم و آن را با \code{main.c} کامپایل کردم. برنامه ۱۲ مقدار \lr{float32} را از اولین پنجره‌ی آزمون در \code{sine\_input.bin} می‌خواند. جدول \ref{tab:sine-sample} مقدار واقعی و خروجی هر اجرا را برای همین ورودی نشان می‌دهد.
+هر دو فایل \lr{ONNX} با همان ۴٬۷۸۸ پنجره‌ی آزمون ارزیابی شدند. با \code{onnx2c} فایل \code{sine\_lstm\_static.c} را از مدل \lr{INT8} ساختم و آن را با \code{main.c} کامپایل کردم. اسکریپت \code{run.py} مدل و ورودی نمونه را ذخیره می‌کند و \code{deploy.py} نمونه را با کد تولیدشده اجرا می‌کند. برنامه‌ی \lr{C} دوازده مقدار \lr{float32} را از اولین پنجره‌ی آزمون در \code{sine\_input.bin} می‌خواند. جدول \ref{tab:sine-sample} مقدار واقعی و خروجی هر اجرا را برای همین ورودی نشان می‌دهد.
 
 \noindent\begin{minipage}{\linewidth}
 \begin{center}
@@ -315,7 +323,7 @@
 \end{center}
 \end{minipage}\par
 
-اختلاف دو خروجی \lr{INT8} برای این پنجره حدود \lr{0.115} بود. خروجی نمونه، برنامه و روند خطا به‌ترتیب در \code{c\_output.txt}، \code{sine\_lstm.exe} و \code{metrics.json} ذخیره شدند.
+اختلاف دو خروجی \lr{INT8} برای این پنجره حدود \lr{0.115} بود. در \code{output/eaiot\_sine\_lstm/}، خروجی نمونه، برنامه و روند خطا به‌ترتیب در \code{c\_output.txt}، \code{sine\_lstm.exe} و \code{metrics.json} ذخیره شدند.
 
 \netroncomparison{sine_lstm_netron_comparison.png}{fig:sine_lstm-netron}{مقایسه‌ی لایه‌ی خطی ورودی سلول \lr{LSTM} در نخستین گام زمانی}{این برش از دو فایل \lr{ONNX} در \lr{Netron} نشان می‌دهد که در نسخه‌ی \lr{static}، عملگر \code{Gemm} لایه‌ی \code{linear\_ih} به \code{QGemm} تبدیل شده است. ورودی این عملگر با \code{QuantizeLinear} به نمایش ۸ بیتی می‌رود و خروجی آن با \code{DequantizeLinear} به ممیز شناور برمی‌گردد.}
 
@@ -334,9 +342,9 @@
 
 \reportmodel{۲. هرس پس از آموزش و حین آموزش}
 
-هر دو روش از وزن‌های مدل پایه شروع شدند. ساختار تنظیمات هرس فریم‌ورک به‌طور پیش‌فرض \lr{L1 unstructured} را لایه‌به‌لایه روی وزن کانولوشن‌ها و لایه‌ی خطی اجرا کرد. اسکریپت نرخ و زمان اعمال هرس را تعیین کرد. در هرس پس از آموزش، \lr{mask} یک‌بار روی وزن‌های پایه اعمال شد. برای هرس حین آموزش، اسکریپت، حلقه‌ی آموزش فریم‌ورک را برای دو \lr{epoch} روی \lr{CUDA} با \lr{Adam}، نرخ یادگیری \lr{0.0001}، دسته‌های ۱۲۸تایی و تابع هزینه‌ی \lr{CrossEntropyLoss} فراخواند. \lr{mask} در پایان \lr{epoch} اول اعمال شد تا وزن‌های باقی‌مانده در \lr{epoch} دوم فرصت سازگاری داشته باشند.
+در هر دو روش از وزن‌های مدل پایه شروع کردم. فریم‌ورک با روش پیش‌فرض \lr{L1 unstructured}، وزن‌های کانولوشن و لایه‌ی خطی را در هر لایه جداگانه هرس کرد. در روش پس از آموزش، \lr{mask} یک‌بار روی وزن‌های پایه اعمال شد. در روش حین آموزش، مدل را دو \lr{epoch} روی \lr{CUDA} تنظیم کردم. برای این مرحله از \lr{Adam} با نرخ \lr{0.0001}، دسته‌های ۱۲۸تایی و \lr{CrossEntropyLoss} استفاده شد. در پایان \lr{epoch} اول، \lr{mask} اعمال شد و در \lr{epoch} دوم آموزش با وزن‌های باقی‌مانده ادامه پیدا کرد.
 
-با \lr{seed} برابر ۴۲، از مجموعه‌ی آموزش ۴۵٬۰۰۰ تصویر را برای \lr{fine-tuning} و ۵٬۰۰۰ تصویر را برای انتخاب نرخ هرس جدا کردم. این ۵٬۰۰۰ تصویر در تنظیم محلی وزن‌ها استفاده نشدند و وزن‌های آماده از مجموعه‌ی آموزش اصلی به دست آمده‌اند. دقت پایه روی آن‌ها \pct{99.94} بود و حد پذیرش \pct{98.94} در نظر گرفته شد. از بین نرخ‌های آزموده‌شده، بیشترین نرخ قبول‌شده برای هر روش انتخاب و سپس روی مجموعه‌ی آزمون رسمی ارزیابی شد. جدول \ref{tab:cifar-pruning} نتیجه را نشان می‌دهد.
+با \lr{seed} برابر ۴۲، از داده‌ی آموزش ۴۵٬۰۰۰ تصویر برای \lr{fine-tuning} و ۵٬۰۰۰ تصویر برای اعتبارسنجی جدا کردم. وزن‌های مدل آماده از آموزش روی کل مجموعه‌ی اولیه به دست آمده بودند. در تنظیم دوباره‌ی وزن‌ها، از ۵٬۰۰۰ تصویر اعتبارسنجی استفاده نکردم. دقت مدل پایه روی این تصاویر \pct{99.94} بود و حد پذیرش را \pct{98.94} در نظر گرفتم. برای هر روش، بالاترین نرخ هرس را که به این حد رسید انتخاب کردم. سپس دقت مدل‌های منتخب را روی مجموعه‌ی آزمون رسمی سنجیدم. نتیجه در جدول \ref{tab:cifar-pruning} آمده است.
 
 \noindent\begin{minipage}{\linewidth}
 \begin{center}
@@ -378,7 +386,9 @@
 \end{center}
 \end{minipage}\par
 
-با \code{onnx2c} و بدون فعال کردن گزینه‌ی \lr{quantization} خود مبدل، فایل \code{pruned\_during\_static.c} را تولید کردم. برنامه‌ی \code{main.c} تصویر اول آزمون را از \code{cifar10\_input.bin} خواند، تابع \code{entry} را اجرا کرد و از میان ۱۰ امتیاز، کلاس با بزرگ‌ترین امتیاز را چاپ کرد. برچسب واقعی، پیش‌بینی \lr{ONNX Runtime} و پیش‌بینی \lr{C} همگی کلاس ۳، یعنی گربه، بودند. بیشترین اختلاف مطلق \lr{logit}ها بین \lr{C} و \lr{ONNX Runtime} برای نسخه‌ی \lr{INT8} روی همین تصویر حدود \lr{1.62} بود. دقت \pct{91.41} مربوط به آزمون کامل \lr{ONNX Runtime} است. خروجی برنامه‌ی \lr{C} در \code{c\_output.txt} ذخیره شد.
+با \code{onnx2c} و بدون فعال کردن گزینه‌ی \lr{quantization} خود مبدل، فایل \code{pruned\_during\_static.c} را تولید کردم. برنامه‌ی \code{main.c} تصویر اول آزمون را از \code{cifar10\_input.bin} خواند، تابع \code{entry} را اجرا کرد و از میان ۱۰ امتیاز، کلاس با بزرگ‌ترین امتیاز را چاپ کرد. برچسب واقعی، پیش‌بینی \lr{ONNX Runtime} و پیش‌بینی \lr{C} همگی کلاس ۳، یعنی گربه، بودند. بیشترین اختلاف مطلق \lr{logit}ها بین \lr{C} و \lr{ONNX Runtime} برای نسخه‌ی \lr{INT8} روی همین تصویر حدود \lr{1.62} بود. خروجی این نمونه در \code{c\_output.txt} ذخیره شد.
+
+روی همان ۱۰٬۰۰۰ تصویر، برنامه‌ی \lr{C} تعداد ۹٬۲۱۲ تصویر (\pct{92.12}) و \lr{ONNX Runtime} تعداد ۹٬۱۴۱ تصویر (\pct{91.41}) را درست تشخیص دادند. پیش‌بینی دو اجرا در ۹٬۵۹۱ تصویر یکسان و در ۴۰۹ تصویر متفاوت بود. یکی از علت‌های احتمالی این تفاوت آن است که مبدل حاصل جمع ۳۲ بیتی بعضی عملگرها را مستقیم به عدد اعشاری تبدیل می‌کند. در این مسیر، مرحله‌ی گرد کردن و محدود کردن نتیجه به بازه‌ی ۸ بیتی حذف می‌شود.
 
 \netroncomparison{cifar10_netron_comparison.png}{fig:cifar10-netron}{مقایسه‌ی نخستین کانولوشن مدل هرس‌شده‌ی \lr{CIFAR-10} تا نخستین \lr{ReLU}}{در این برش از گراف \lr{Netron}، \code{Conv} نخست در نسخه‌ی \lr{FP32} دیده می‌شود. در نسخه‌ی \lr{static}، کانولوشن با \code{QLinearConv} انجام می‌شود و خروجی پیش از \code{Relu} با \code{DequantizeLinear} به ممیز شناور برمی‌گردد.}
 
@@ -389,7 +399,7 @@
 
 دیتاست \lr{TREC Question Classification}\termnote{\href{https://cogcomp.seas.upenn.edu/Data/QA/QC/}{صفحه‌ی دیتاست دسته‌بندی پرسش‌ها}.} را انتخاب کردم. در این کار مدل باید نوع پاسخ مورد انتظار پرسش را تشخیص دهد. برای مثال، پرسش درباره‌ی تعداد در کلاس \lr{NUM} قرار می‌گیرد. مدل برای شش کلاس \lr{ABBR, DESC, ENTY, HUM, LOC, NUM} امتیاز تولید می‌کند. با \lr{seed} برابر ۴۲ از داده‌ی آموزش رسمی حداکثر ۶۰۰ پرسش از هر کلاس برداشتم و حدود یک‌دهم هر کلاس را برای اعتبارسنجی کنار گذاشتم. در پایان ۲٬۷۷۸ پرسش برای آموزش، ۳۰۸ پرسش برای اعتبارسنجی و ۵۰۰ پرسش رسمی برای آزمون داشتم.
 
-برای ساخت \lr{tokenizer} در \code{dataset.py}، حروف انگلیسی را کوچک کردم و هر دنباله از کاراکترهای واژه و هر نشانه‌ی نگارشی را به‌صورت یک توکن جدا گرفتم. واژگان از ۲٬۰۴۵ توکن پرتکرار داده‌ی آموزش و سه شناسه‌ی رزروشده ساخته شد. توکن‌های هم‌فراوان بر اساس ترتیب لغت‌نامه‌ای مرتب شدند. شناسه‌ی ۰ برای \lr{PAD}، شناسه‌ی ۱ برای کلمه‌های خارج از واژگان (\lr{UNK}) و شناسه‌ی ۲ برای شروع پرسش (\lr{CLS}) است. پس از \lr{CLS} حداکثر ۳۱ توکن از پرسش را نگه داشتم و جای خالی را با \lr{PAD} پر کردم. در نتیجه ورودی نمونه‌ی مدل آرایه‌ای از نوع \lr{int64} با شکل \lr{$1\times32$} است، یعنی یک پرسش با طول ثابت ۳۲.
+در \code{dataset.py} ابتدا حروف انگلیسی را کوچک کردم. سپس واژه‌ها و نشانه‌های نگارشی را به توکن‌های جداگانه تبدیل کردم. واژگان شامل ۲٬۰۴۵ توکن پرتکرار داده‌ی آموزش و سه شناسه‌ی ویژه بود. اگر دو توکن به یک اندازه تکرار شده بودند، ترتیب لغت‌نامه‌ای را در نظر گرفتم. شناسه‌ی ۰ برای \lr{PAD}، شناسه‌ی ۱ برای توکن خارج از واژگان (\lr{UNK}) و شناسه‌ی ۲ برای شروع پرسش (\lr{CLS}) است. پس از \lr{CLS} حداکثر ۳۱ توکن را نگه داشتم و جای خالی را با \lr{PAD} پر کردم. بنابراین هر پرسش با آرایه‌ای از نوع \lr{int64} و شکل \lr{$1\times32$} وارد مدل می‌شود.
 
 مدل در \code{model.py} یک \lr{encoder} شبیه \lr{BERT} با دو بلوک است. \lr{Token embedding} با \lr{learned positional embedding} جمع می‌شود. هر بلوک \lr{self-attention} دوطرفه با چهار \lr{attention head} دارد. عرض نمایش هر توکن ۴۸ و عرض هر head برابر ۱۲ است. هر بلوک یک \lr{FFN}\termnote{\lr{Feed-Forward Network}.} با عرض میانی ۹۶ نیز دارد. \lr{Padding mask} از توجه به محل‌های پرشده جلوگیری می‌کند. در انتها بردار موقعیت \lr{CLS} به لایه‌ی خطی دسته‌بندی داده می‌شود. مدل ۱۳۸٬۰۵۴ پارامتر دارد.
 
@@ -398,7 +408,7 @@
 
 آموزش از وزن‌های اولیه روی \lr{CUDA} با حلقه‌ی آماده‌ی فریم‌ورک انجام شد. اسکریپت این آزمایش \lr{Adam}، تابع هزینه‌ی \lr{CrossEntropyLoss} و دسته‌های ۶۴تایی را تعیین کرد. ابتدا مدل را ۲۵ \lr{epoch} با نرخ یادگیری \lr{0.002} آموزش دادم. بهترین دقت اعتبارسنجی در \lr{epoch} پانزدهم به دست آمد. از وزن‌های همان مرحله برای پنج \lr{epoch} دیگر با نرخ کمترِ \lr{0.0003} استفاده کردم. اولین \lr{epoch} این مرحله بهترین دقت اعتبارسنجی را داشت. این مدل را به‌عنوان پایه نگه داشتم. دقت آن روی آموزش \pct{98.27}، روی اعتبارسنجی \pct{79.55} و روی آزمون \pct{82.80} بود.
 
-پس از \lr{fine-tuning}، روش پیش‌فرض هرس فریم‌ورک، \lr{L1 unstructured} به‌صورت لایه‌به‌لایه، روی چهار لایه‌ی خطی \lr{FFN}، یعنی \code{ffn\_in} و \code{ffn\_out} در هر دو بلوک، اعمال شد. برای اینکه اثر هرس روی بخش مشخصی از مدل سنجیده شود، هرس را به \lr{FFN} محدود کردم و وزن‌های \lr{attention} و دسته‌بند را ثابت نگه داشتم. برای انتخاب نرخ، بیشترین نرخ آزموده‌شده‌ای را برداشتم که افت اعتبارسنجی آن نسبت به پایه حداکثر یک واحد درصد باشد. جدول \ref{tab:trec-pruning} نتیجه را نشان می‌دهد.
+پس از \lr{fine-tuning}، چهار لایه‌ی خطی \lr{FFN} را هرس کردم. این چهار لایه همان \code{ffn\_in} و \code{ffn\_out} در دو بلوک مدل‌اند. فریم‌ورک روش پیش‌فرض \lr{L1 unstructured} را در هر لایه جداگانه اجرا کرد. وزن‌های \lr{attention} و دسته‌بند را ثابت نگه داشتم تا اثر هرس روی \lr{FFN} را جداگانه بسنجم. بالاترین نرخ هرس را که دقت اعتبارسنجی را حداکثر یک واحد درصد نسبت به مدل پایه پایین می‌آورد، انتخاب کردم. جدول \ref{tab:trec-pruning} نتیجه را نشان می‌دهد.
 
 \noindent\begin{minipage}{\linewidth}
 \begin{center}
@@ -417,7 +427,7 @@
 \end{center}
 \end{minipage}\par
 
-در نرخ منتخب، ۷٬۳۷۲ وزن از ۱۸٬۴۳۲ وزن هدف صفر شدند و دقت آزمون \lr{0.60} واحد درصد افت کرد. مدل هرس‌شده با نام‌های \code{pruned.pt} و \code{pruned.onnx} ذخیره شد. حجم فایل \lr{ONNX} متراکم پیش و پس از هرس ۵۷۳٬۷۴۱ بایت بود.
+در نرخ منتخب، ۷٬۳۷۲ وزن از ۱۸٬۴۳۲ وزن هدف صفر شدند. دقت آموزش از \pct{98.27} به \pct{98.31} و دقت اعتبارسنجی از \pct{79.55} به \pct{79.87} رسید. تغییر اعتبارسنجی معادل یک پاسخ درست بیشتر از ۳۰۸ پرسش بود. این نتیجه نشان می‌دهد که بخشی از وزن‌های \lr{FFN} را می‌توان با تغییر اندک در دقت حذف کرد. روی مجموعه‌ی آزمون، دقت \lr{0.60} واحد درصد افت کرد، بنابراین افزایش دقت اعتبارسنجی در آزمون تکرار نشد. مدل هرس‌شده با نام‌های \code{pruned.pt} و \code{pruned.onnx} ذخیره شد. حجم فایل \lr{ONNX} متراکم پیش و پس از هرس ۵۷۳٬۷۴۱ بایت بود.
 
 \clearpage
 \reportmodel{۳. \lr{Dynamic quantization} و اجرای \lr{C}}
@@ -446,6 +456,12 @@
 فایل \code{pruned\_dynamic.c} با \code{onnx2c} بدون خطا تولید شد و همراه \code{main.c} با \lr{GCC} کامپایل شد. برنامه ۳۲ شناسه‌ی اولین پرسش آزمون را از \code{trec\_input.bin} خواند. برچسب واقعی و پیش‌بینی هر دو اجرا، یعنی \lr{C} و \lr{ONNX Runtime} برای نسخه‌ی \lr{INT8}، کلاس \lr{NUM} با شناسه‌ی ۵ بود. بیشترین اختلاف مطلق شش \lr{logit} خروجی روی همین نمونه حدود \lr{0.1994} بود. خروجی برنامه در \code{c\_output.txt} ثبت شد.
 
 
+\textbf{اجرای فایل تحویلی.} همان فایل \lr{C} داخل \lr{ZIP} را یک‌بار در ویندوز و یک‌بار در \lr{Ubuntu} روی \lr{WSL} کامپایل کردم. امتیازهای خروجی برای هر ۵۰۰ پرسش در دو محیط دقیقا یکسان بودند و هر دو اجرا ۴۱۱ پاسخ درست داشتند.
+
+\textbf{تولید دوباره از \lr{ONNX}.} با تنظیمات پیش‌فرض \code{onnx2c} در \lr{WSL}، سه تبدیل از پنج تبدیل همان ۴۱۱ پاسخ درست را داشتند و دو تبدیل دیگر فقط ۱۳۸ پاسخ درست داشتند. با گزینه‌ی \code{--optimizations=fold\_casts}، هر پنج تبدیل تمام امتیازهای فایل تحویلی را بازتولید کردند. به همین دلیل، اسکریپت تولید \lr{C} مدل \lr{Transformer} از این گزینه استفاده می‌کند.
+
+\textbf{علت اختلاف با \lr{ONNX Runtime}.} در سه پرسشی که کلاس پیش‌بینی‌شده فرق داشت، خروجی نخستین \code{MatMulInteger} را بررسی کردم. روی پردازنده‌ی این آزمایش، مسیر ضرب \lr{U8S8} در \lr{ONNX Runtime} جمع هر جفت حاصل‌ضرب را به بازه‌ی ۱۶ بیتی محدود می‌کرد. حلقه‌ی \lr{C} این محدودیت میانی را ندارد.\termnote{\href{https://onnxruntime.ai/docs/performance/model-optimizations/quantization.html}{راهنمای \lr{ONNX Runtime} درباره‌ی اشباع ۱۶ بیتی در ضرب \lr{U8S8}}.} برای کنترل، در یک کپی آزمایشی از گراف، هر ۹ ضرب کوانتیزه را با ضرب \lr{INT32} بدون اشباع میانی جایگزین کردم. با این تغییر، کلاس پیش‌بینی‌شده برای هر ۵۰۰ پرسش با برنامه‌ی \lr{C} یکسان شد و بیشترین اختلاف امتیاز از حدود \lr{0.502} به \lr{0.0076} رسید.
+
 \netroncomparison{transformer_netron_comparison.png}{fig:transformer-netron}{مقایسه‌ی لایه‌ی \code{ffn\_in} در بلوک اول \lr{Transformer} هرس‌شده}{در برش گراف \lr{Netron}، \code{Gemm} نسخه‌ی \lr{FP32} در نسخه‌ی \lr{dynamic} با مسیر \code{DynamicQuantizeLinear} و \code{MatMulInteger} جایگزین شده است. گره‌های \code{Cast} و \code{Mul} نتیجه‌ی ضرب صحیح را به مقیاس اعشاری برمی‌گردانند و \code{Add} مقدار \lr{bias} را اضافه می‌کند.}
 
 \clearpage
@@ -472,13 +488,15 @@
 \end{center}
 \end{minipage}\par
 
-برای تبدیل مدل‌های \lr{Sine} و \lr{CIFAR-10} به \lr{C}، از پارامترهای مشترک مقیاس و نقطه‌ی صفر در ورودی مبدل کپی گرفتم. مبدل هنگام ساخت کد، این پارامترها را برای محاسبات داخلی خود بازنویسی می‌کند. با این تغییر، بازنویسی یک عملگر روی پارامتر مشترک عملگرهای دیگر اثر نمی‌گذارد.
+اسکریپت‌های \code{deploy.py} در \lr{Sine LSTM} و \lr{CIFAR-10} پیش از ساخت \lr{C}، فایل \code{onnx2c\_fix.py} را فراخوانی می‌کنند. مبدل هنگام ساخت کد، مقیاس و نقطه‌ی صفر بعضی عملگرها را بازنویسی می‌کند. این اسکریپت در یک کپی از مدل، برای هر عملگر مربوط مقادیر جدا می‌سازد تا بازنویسی روی عملگرهای دیگر اثر نگذارد. ارزیابی \lr{ONNX Runtime} با فایل اصلی انجام شد.
 
-در \lr{CIFAR-10} هر دو برنامه تصویر نمونه را درست تشخیص دادند، اما روی کل آزمون، برنامه‌ی \lr{C} در مجموع ۷۱ پاسخ درست بیشتر داشت. در مدل سینوسی، خطای برنامه‌ی \lr{C} از خطای فایل \lr{ONNX} بیشتر بود. بنابراین برای گزارش اثر \lr{quantization}، مدل اعشاری و مدل کوانتیزه را در یک محیط، یعنی \lr{ONNX Runtime}، مقایسه کردم.
+در \lr{CIFAR-10} هر دو برنامه تصویر نمونه را درست تشخیص دادند، اما روی کل آزمون، برنامه‌ی \lr{C} در مجموع ۷۱ پاسخ درست بیشتر داشت. در نسخه‌های \lr{static} مدل سینوسی و \lr{MNIST CNN}، یکی از علت‌های احتمالی افزایش خطا یا افت دقت، شیوه‌ی محاسبه‌ی مبدل است. برای نمونه، \code{QGemm} در کد \lr{C} حاصل جمع ۳۲ بیتی را به \code{DequantizeLinear} می‌دهد تا مستقیم به عدد اعشاری تبدیل شود. در \lr{ONNX Runtime}، این مقدار ابتدا با گرد کردن و محدود کردن به بازه‌ی ۸ بیتی تبدیل می‌شود. این تفاوت می‌تواند مقدار پیش‌بینی موج را عوض کند یا ترتیب امتیاز کلاس‌های نزدیک را تغییر دهد.
+
+در \lr{Transformer}، که از روش \lr{dynamic} استفاده کرد، پیش‌بینی دو اجرا در ۳ پرسش فرق داشت و برنامه‌ی \lr{C} در مجموع یک پاسخ درست کمتر داشت. در آزمایش کنترلی، با حذف اشباع ۱۶ بیتی در ضرب‌های \lr{ONNX Runtime}، هر سه اختلاف کلاس برطرف شد. گزینه‌ی \code{--optimizations=fold\_casts} هم برای پایدار کردن تبدیل به \lr{C} استفاده شد. برای سنجش اثر خود \lr{quantization}، هر دو مدل اعشاری و کوانتیزه را در \lr{ONNX Runtime} مقایسه کردم.
 
 \clearpage
-\reportsection{پیوست: ساختار بسته‌ی تحویل}
-مسیرهای زیر نسبت به پوشه‌ی اصلی \code{Assignment1\_810105218} نوشته شده‌اند. دستورهای پیوست بعدی را از همین پوشه شروع کنید.
+\reportsection{پیوست: ساختار فایل \lr{ZIP}}
+مسیرهای داخل گزارش و درخت زیر نسبت به پوشه‌ی اصلی \code{Assignment1\_810105218} نوشته شده‌اند. دستورهای پیوست بعدی را از همین پوشه شروع کنید.
 
 \begin{latin}
 \begin{lstlisting}
@@ -512,18 +530,31 @@ Assignment1_810105218/
   \item پوشه‌ی \code{report/} فایل PDF گزارش، شکل‌های \lr{Netron} و دستورهای اجرا را در همان PDF دارد.
   \item پوشه‌های \lr{CNN}، \lr{LSTM} و \lr{Transformer} فایل \code{main.c} متناظر را دارند. کد مدل و آماده‌سازی داده‌ی \lr{CIFAR-10} و \lr{Transformer} نیز در پوشه‌ی همان مدل است. سه اسکریپت \lr{MLP} در پوشه‌ی \code{mnist\_mlp/} قرار دارند و مدل آماده را از فریم‌ورک می‌گیرند.
   \item در \code{output/}، فایل‌های \lr{PT} برای بارگذاری وزن‌ها، فایل‌های \lr{ONNX} برای بررسی گراف و اجرا، و فایل‌های \lr{JSON} برای نتایج قرار دارند. اسکریپت \code{evaluate\_c\_programs.py} نتیجه‌ی آزمون کامل را در \code{c\_evaluation.json} ثبت می‌کند. فایل \code{onnx2c\_fix.py} ورودی مبدل را برای مدل‌های سینوسی و \lr{CIFAR-10} آماده می‌کند.
-  \item برای آزمون نمونه‌ی \lr{C}، فایل تولیدشده‌ی \lr{C} و ورودی \lr{BIN} را از خروجی همان مدل بردارید و فایل \lr{C} را با \code{main.c} آن مدل کامپایل کنید. در \lr{MNIST CNN}، این فایل‌ها در زیرپوشه‌های \code{fp32/} و \code{static/} قرار دارند. خروجی هر نمونه در \code{c\_output.txt} ثبت شده است.
+  \item برای آزمون نمونه‌ی \lr{C}، فایل تولیدشده‌ی \lr{C} و ورودی \lr{BIN} را از خروجی همان مدل بردارید و فایل \lr{C} را با \code{main.c} آن مدل کامپایل کنید. در \lr{MNIST CNN}، دو فایل \lr{C} در \code{output/eaiot\_mnist\_cnn/fp32/} و \code{output/eaiot\_mnist\_cnn/static/} قرار دارند. خروجی هر نمونه در \code{c\_output.txt} ثبت شده است.
 \end{itemize}
 
 \clearpage
 \reportsection{پیوست: دستورهای اجرا}
-دستورها برای \lr{PowerShell} هستند. ابتدا از ریشه‌ی بسته مسیرها را تنظیم کنید. در خط دوم، مسیر نصب فریم‌ورک را وارد کنید. برای اجرای دوباره‌ی آزمایش‌ها، از یک کپی کاری و پوشه‌های خروجی خالی استفاده کنید. در اجراهای \lr{quantization}، نوع داده‌ی وزن‌ها از پیش‌فرض فریم‌ورک، \lr{QInt8}، گرفته شد. در حالت \lr{static}، نوع فعال‌سازی \lr{QUInt8} و قالب \lr{QOperator} نیز تنظیمات پیش‌فرض ابزار بودند.
-\lstset{basicstyle=\linespread{1.08}\ttfamily\footnotesize,aboveskip=4pt,belowskip=4pt}
+اگر در ویندوز کار می‌کنید، دستورهای \lr{PowerShell} را اجرا کنید. در \lr{Ubuntu} از دستورهای \lr{Bash} استفاده کنید. کار را از پوشه‌ی استخراج‌شده از \lr{ZIP} شروع کنید. در بخش \lr{PowerShell}، مسیر نصب فریم‌ورک را در خط دوم وارد کنید. برای تکرار آزمایش‌ها، \lr{ZIP} را در یک پوشه‌ی جداگانه استخراج کنید و دستورها را با پوشه‌های خروجی خالی اجرا کنید.
+
+در \lr{quantization}، نوع وزن‌ها همان پیش‌فرض فریم‌ورک، یعنی \lr{QInt8}، بود. در روش \lr{static} نیز فریم‌ورک از \lr{QUInt8} برای فعال‌سازی‌ها و از قالب \lr{QOperator} برای گراف استفاده کرد.
+\lstset{basicstyle=\linespread{1.08}\ttfamily\footnotesize,aboveskip=4pt,belowskip=4pt}\par\textbf{\lr{Windows (PowerShell)}}
 \begin{latin}
 \begin{lstlisting}
 $project = (Get-Location).Path
 $framework = (Resolve-Path '<path-to-EAIoT-Frontend>').Path
 $py = Join-Path $framework '.venv-cuda/Scripts/python.exe'
+\end{lstlisting}
+\end{latin}
+
+\par\textbf{\lr{Ubuntu (Bash)}}\par
+از پوشه‌ی استخراج‌شده از \lr{ZIP} شروع کنید. اگر فریم‌ورک در پوشه‌ی مجاور نیست، متغیر \code{EAIOT\_FRAMEWORK} را به مسیر نصب فریم‌ورک تنظیم کنید. این دستورها از محیط \lr{Python/CUDA} فریم‌ورک و نسخه‌ی لینوکس \code{onnx2c} استفاده می‌کنند. برای بررسی دستورها، مدل‌ها را در یک پوشه‌ی کاری تازه روی \lr{Ubuntu 24.04} در \lr{WSL2} با \lr{RTX 3060} و \lr{PyTorch 2.11.0+cu128} اجرا کردم. اعداد جدول‌های گزارش مربوط به اجرای اصلی و فایل‌های داخل \lr{ZIP} هستند.
+\begin{latin}
+\begin{lstlisting}
+project="$(pwd -P)"
+framework="$(realpath "${EAIOT_FRAMEWORK:-../EAIoT-Frontend}")"
+py="$framework/.venv-cuda/bin/python"
+converter="$framework/onnx2c/build/onnx2c"
 \end{lstlisting}
 \end{latin}
 
@@ -562,7 +593,7 @@ $out = "$project/output"
   --output-dir "$out/eaiot_mlp_pruning_20/during"
 \end{lstlisting}
 \end{latin}
-دستورهای مقایسه‌ی زوجی، جست‌وجوی نرخ هرس و ساخت فایل‌های \lr{ONNX} از ریشه‌ی بسته اجرا شدند.
+دستورهای مقایسه‌ی زوجی، جست‌وجوی نرخ هرس و ساخت فایل‌های \lr{ONNX} از پوشه‌ی استخراج‌شده از \lr{ZIP} اجرا شدند.
 \begin{latin}
 \begin{lstlisting}
 Set-Location $project
@@ -577,6 +608,36 @@ Set-Location $project
   --output-dir output/eaiot_mlp_compression_results
 & $py -u `
   mnist_mlp/run_mlp_compression.py --framework-dir $framework `
+  --check-after-percent 40 --output-dir output/eaiot_mlp_after_40_check
+\end{lstlisting}
+\end{latin}
+
+\par\textbf{\lr{Ubuntu (Bash)}}\par
+\begin{latin}
+\begin{lstlisting}
+cd "$framework"
+mlp=(
+  --model-file models/mnist_mlp.py --dataset-file datasets/mnist.py
+  --data-path "$project/data" --classification true --device cuda
+)
+out="$project/output"
+"$py" -u main.py "${mlp[@]}" --train true --epochs 5 \
+  --prune none --quantize none --output-dir "$out/eaiot_mlp_baseline"
+pruning=(
+  --prune-amount 0.2 --prune-method l1_unstructured --prune-layers linear
+  --prune-scope local --prune-bias false --prune-finalize true --quantize none
+)
+"$py" -u main.py "${mlp[@]}" "${pruning[@]}" --train false \
+  --weights-path "$out/eaiot_mlp_baseline/mnist_mlp.pt" \
+  --prune after --output-dir "$out/eaiot_mlp_pruning_20/after"
+"$py" -u main.py "${mlp[@]}" "${pruning[@]}" --train true --epochs 5 \
+  --prune during --prune-start-epoch 2 --prune-frequency 2 \
+  --output-dir "$out/eaiot_mlp_pruning_20/during"
+cd "$project"
+"$py" -u mnist_mlp/run_mlp_paired_study.py --framework-dir "$framework"
+"$py" -u mnist_mlp/run_mlp_compression.py --framework-dir "$framework" \
+  --output-dir output/eaiot_mlp_compression_results
+"$py" -u mnist_mlp/run_mlp_compression.py --framework-dir "$framework" \
   --check-after-percent 40 --output-dir output/eaiot_mlp_after_40_check
 \end{lstlisting}
 \end{latin}
@@ -609,7 +670,7 @@ $convert = @('--onnx-path', "$r/pruned/mnist_cnn_pruned.onnx",
   --quantize static --output-dir "$r/static"
 \end{lstlisting}
 \end{latin}
-کامپایل و اجرای برنامه‌ها از ریشه‌ی بسته انجام شد.
+کامپایل و اجرای برنامه‌ها از پوشه‌ی استخراج‌شده از \lr{ZIP} انجام شد.
 \begin{latin}
 \begin{lstlisting}
 Set-Location $project
@@ -619,12 +680,42 @@ gcc -std=c11 -O2 mnist_cnn/main.c "$r/fp32/mnist_cnn_pruned.c" `
 & "$r/fp32/mnist_cnn.exe" "$r/fp32/mnist_input.bin"
 gcc -std=c11 -O2 mnist_cnn/main.c "$r/static/mnist_cnn_pruned_quant.c" `
   -o "$r/static/mnist_cnn.exe" -lm
-& "$r/static/mnist_cnn.exe" "$r/static/mnist_input.bin"
+& "$r/static/mnist_cnn.exe" "$r/fp32/mnist_input.bin"
+\end{lstlisting}
+\end{latin}
+
+\par\textbf{\lr{Ubuntu (Bash)}}\par
+\begin{latin}
+\begin{lstlisting}
+cd "$framework"
+export PROJECT_ROOT="$project"
+r="$project/output/eaiot_mnist_cnn"
+data=(--dataset-file datasets/mnist.py --data-path "$project/data")
+cnn=(--model-file models/mnist_cnn.py --classification true --device cuda)
+"$py" -u main.py "${data[@]}" "${cnn[@]}" --train true --epochs 5 \
+  --prune none --quantize none --output-dir "$r/baseline"
+"$py" -u main.py "${data[@]}" "${cnn[@]}" --train false \
+  --weights-path "$r/baseline/mnist_cnn.pt" --prune after --prune-amount 0.2 \
+  --prune-method l1_unstructured --prune-layers both --quantize none \
+  --output-dir "$r/pruned"
+convert=(
+  --onnx-path "$r/pruned/mnist_cnn_pruned.onnx"
+  --export-c --quant-c false --onnx2c-executable "$converter"
+)
+"$py" -u main.py "${data[@]}" "${convert[@]}" --quantize none --output-dir "$r/fp32"
+"$py" -u main.py "${data[@]}" "${convert[@]}" --quantize static --output-dir "$r/static"
+cd "$project"
+gcc -std=c11 -O2 mnist_cnn/main.c "$r/fp32/mnist_cnn_pruned.c" \
+  -o "$r/fp32/mnist_cnn" -lm
+"$r/fp32/mnist_cnn" "$r/fp32/mnist_input.bin"
+gcc -std=c11 -O2 mnist_cnn/main.c "$r/static/mnist_cnn_pruned_quant.c" \
+  -o "$r/static/mnist_cnn" -lm
+"$r/static/mnist_cnn" "$r/fp32/mnist_input.bin"
 \end{lstlisting}
 \end{latin}
 
 \subsection*{اجرای \lr{Sine LSTM}}
-این دستورها از ریشه‌ی بسته اجرا شدند.
+این دستورها از پوشه‌ی استخراج‌شده از \lr{ZIP} اجرا شدند.
 \begin{latin}
 \begin{lstlisting}
 $r = 'output/eaiot_sine_lstm'
@@ -635,9 +726,19 @@ $r = 'output/eaiot_sine_lstm'
 \end{lstlisting}
 \end{latin}
 
+\par\textbf{\lr{Ubuntu (Bash)}}\par
+\begin{latin}
+\begin{lstlisting}
+cd "$project"
+r=output/eaiot_sine_lstm
+"$py" -u sine_lstm/run.py --framework-dir "$framework" --output-dir "$r"
+"$py" -u sine_lstm/deploy.py --framework-dir "$framework" --output-dir "$r"
+\end{lstlisting}
+\end{latin}
+
 \clearpage
 \subsection*{اجرای \lr{CIFAR-10 CNN}}
-دستورها را از ریشه‌ی بسته اجرا کردم. اجرای \code{baseline} دقت و فایل‌های مدل پایه را ثبت می‌کند. مرحله‌ی \code{prune} نرخ‌ها را می‌سنجد و دو مدل منتخب را ذخیره می‌کند. اسکریپت \code{deploy.py} روی مدل منتخب \lr{static quantization} انجام می‌دهد و پس از تولید فایل \lr{C}، آن را با \lr{GCC} کامپایل و با ورودی تولیدشده اجرا می‌کند.
+دستورها را از پوشه‌ی استخراج‌شده از \lr{ZIP} اجرا کردم. اجرای \code{baseline} دقت و فایل‌های مدل پایه را ثبت می‌کند. مرحله‌ی \code{prune} نرخ‌ها را می‌سنجد و دو مدل منتخب را ذخیره می‌کند. اسکریپت \code{deploy.py} روی مدل منتخب \lr{static quantization} انجام می‌دهد و پس از تولید فایل \lr{C}، آن را با \lr{GCC} کامپایل و با ورودی تولیدشده اجرا می‌کند.
 
 \begin{latin}
 \begin{lstlisting}
@@ -672,11 +773,32 @@ $r = 'output/eaiot_cifar10'
 \end{lstlisting}
 \end{latin}
 
-فایل‌های نتایج در پوشه‌ی خروجی شامل \code{baseline.json}، \code{pruning.json} و \code{deployment.json} هستند.
+نتایج مدل پایه و هرس در \code{baseline.json} و \code{pruning.json} ثبت شدند. نتایج تبدیل و اجرا در \code{deployment.json} آمده‌اند. هر سه فایل در \code{output/eaiot\_cifar10/} قرار دارند.
+
+\par\textbf{\lr{Ubuntu (Bash)}}\par
+\begin{latin}
+\begin{lstlisting}
+cd "$project"
+r=output/eaiot_cifar10
+"$py" -u cifar10_cnn/run.py baseline --framework-dir "$framework" --output-dir "$r"
+"$py" -u cifar10_cnn/run.py prune --framework-dir "$framework" --output-dir "$r"
+"$py" -u cifar10_cnn/deploy.py --framework-dir "$framework" --output-dir "$r"
+cifar=(
+  --model-file cifar10_cnn/model.py --dataset-file cifar10_cnn/dataset.py
+  --data-path data --weights-path "$r/baseline.pt" --classification true
+  --device cuda --batch-size 128 --test-batch-size 256 --quantize none
+)
+"$py" -u "$framework/main.py" "${cifar[@]}" --train false --prune none \
+  --output-dir "$r/cli_baseline"
+"$py" -u "$framework/main.py" "${cifar[@]}" --train true --epochs 2 \
+  --learning-rate 0.0001 --prune during --prune-amount 0.4 \
+  --prune-start-epoch 1 --prune-frequency 2 --output-dir "$r/cli_during"
+\end{lstlisting}
+\end{latin}
 
 \clearpage
 \subsection*{اجرای \lr{Transformer} کوچک روی \lr{TREC}}
-از ریشه‌ی بسته سه دستور زیر را اجرا کردم. دستور آخر \lr{quantization}، ارزیابی \lr{ONNX}، تولید فایل \lr{C} و اجرای آن را انجام می‌دهد.
+از پوشه‌ی استخراج‌شده از \lr{ZIP} سه دستور زیر را اجرا کردم. دستور آخر \lr{quantization}، ارزیابی \lr{ONNX}، تولید فایل \lr{C} و اجرای آن را انجام می‌دهد.
 \begin{latin}
 \begin{lstlisting}
 $r = 'output/eaiot_small_transformer'
@@ -686,7 +808,7 @@ $r = 'output/eaiot_small_transformer'
 \end{lstlisting}
 \end{latin}
 
-برای بررسی مدل پایه با رابط فریم‌ورک، پس از اضافه کردن پوشه‌ی مدل به \code{PYTHONPATH}، دستور زیر را اجرا کردم.
+برای بررسی مدل پایه با رابط فریم‌ورک، پس از اضافه کردن \code{small\_transformer/} به \code{PYTHONPATH}، دستور زیر را اجرا کردم.
 \begin{latin}
 \begin{lstlisting}
 $previousPath = $env:PYTHONPATH
@@ -703,15 +825,53 @@ try {
 \end{lstlisting}
 \end{latin}
 
-واژگان در \code{vocab.json} و نتایج مراحل در \code{baseline.json}، \code{pruning.json} و \code{deployment.json} ذخیره شدند.
+فایل \code{vocab.json} نگاشت توکن‌ها به شناسه‌های ورودی را نگه می‌دارد تا بتوان پرسش‌های تازه را با همان واژگان مدل به عدد تبدیل کرد. فایل واژگان و سه فایل نتایج \code{baseline.json}، \code{pruning.json} و \code{deployment.json} در \code{output/eaiot\_small\_transformer/} قرار دارند.
+
+\par\textbf{\lr{Ubuntu (Bash)}}\par
+\begin{latin}
+\begin{lstlisting}
+cd "$project"
+r=output/eaiot_small_transformer
+"$py" -u small_transformer/run.py baseline --framework-dir "$framework" --output-dir "$r"
+"$py" -u small_transformer/run.py prune --framework-dir "$framework" --output-dir "$r"
+"$py" -u small_transformer/deploy.py --framework-dir "$framework" --output-dir "$r"
+PYTHONPATH="$project/small_transformer${PYTHONPATH:+:$PYTHONPATH}" \
+  "$py" -u "$framework/main.py" --model-file small_transformer/model.py \
+  --dataset-file small_transformer/dataset.py --data-path data \
+  --weights-path "$r/baseline.pt" --train false --classification true \
+  --device cuda --seq-len 32 --prune none --quantize none \
+  --output-dir "$r/cli_baseline"
+\end{lstlisting}
+\end{latin}
 
 \subsection*{ارزیابی برنامه‌های \lr{C}}
-پس از ساخت فایل‌های هر مدل، دستور زیر را از ریشه‌ی بسته اجرا کردم. نتیجه‌ی هر برنامه روی کل مجموعه‌ی آزمون در \code{output/c\_evaluation.json} ثبت شد.
+دستور زیر را پس از ساخت فایل‌های مدل و از پوشه‌ی استخراج‌شده از \lr{ZIP} اجرا کردم. اسکریپت هر برنامه‌ی \lr{C} را کامپایل می‌کند و روی همه‌ی نمونه‌های آزمون اجرا می‌کند. دقت مدل‌های دسته‌بندی و \lr{MSE} مدل سینوسی در \code{output/c\_evaluation.json} ثبت می‌شوند تا بتوان آن‌ها را با نتیجه‌ی \lr{ONNX Runtime} مقایسه کرد.
 \begin{latin}
 \begin{lstlisting}
 & $py -u `
   evaluate_c_programs.py --framework-dir $framework
 \end{lstlisting}
 \end{latin}
-برای ساخت خروجی \lr{C} در ویندوز، \code{onnx2c} باید ورودی \lr{ONNX} را در حالت \code{std::ios::binary} بخواند. فایل‌های اجرایی \lr{C} با \lr{GCC} از سورس‌های داخل بسته ساخته می‌شوند. آزمون نمونه با ورودی‌های داخل بسته قابل اجراست. آزمون کامل به داده‌های \lr{MNIST}، \lr{CIFAR-10} و \lr{TREC} در پوشه‌ی \code{data} نیاز دارد.
+\clearpage
+\par\textbf{\lr{Ubuntu (Bash)}}\par
+\begin{latin}
+\begin{lstlisting}
+cd "$project"
+"$py" -u evaluate_c_programs.py --framework-dir "$framework"
+\end{lstlisting}
+\end{latin}
+
+برای ساخت خروجی \lr{C} در ویندوز، \code{onnx2c} باید ورودی \lr{ONNX} را در حالت \code{std::ios::binary} بخواند. فایل‌های اجرایی \lr{C} با \lr{GCC} از سورس‌های داخل \lr{ZIP} ساخته می‌شوند. آزمون نمونه با ورودی‌های داخل \lr{ZIP} قابل اجراست. آزمون کامل به داده‌های \lr{MNIST}، \lr{CIFAR-10} و \lr{TREC} در پوشه‌ی \code{data} نیاز دارد.
+
+\subsection*{اجرای مستقیم نمونه‌ی تحویلی روی \lr{Ubuntu}}
+از پوشه‌ی استخراج‌شده از \lr{ZIP}، نمونه‌ی \lr{Transformer} را با دستورهای زیر کامپایل و اجرا کنید.
+\begin{latin}
+\begin{lstlisting}
+r=output/eaiot_small_transformer
+gcc -std=c11 -O2 small_transformer/main.c "$r/pruned_dynamic.c" \
+  -o /tmp/trec_transformer -lm
+/tmp/trec_transformer "$r/trec_input.bin"
+\end{lstlisting}
+\end{latin}
+برای تولید دوباره‌ی این فایل، اسکریپت گزینه‌ی \code{--optimizations=fold\_casts} را به مبدل می‌دهد.
 \end{document}
